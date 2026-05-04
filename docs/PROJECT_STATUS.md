@@ -1,239 +1,239 @@
-# Voicebox Project Status & Roadmap
+# Voicebox 项目状态与路线图
 
-> Last updated: 2026-04-18 | Current version: **v0.4.1** | 232 open issues | 12 open PRs
-
----
-
-## Table of Contents
-
-1. [Architecture Overview](#architecture-overview)
-2. [Current State](#current-state)
-3. [Open PRs — Triage & Analysis](#open-prs--triage--analysis)
-4. [Open Issues — Categorized](#open-issues--categorized)
-5. [Existing Plan Documents — Status](#existing-plan-documents--status)
-6. [New Model Integration — Landscape](#new-model-integration--landscape)
-7. [Architectural Bottlenecks](#architectural-bottlenecks)
-8. [Recommended Priorities](#recommended-priorities)
+> 最后更新：2026-04-18 | 当前版本：**v0.4.1** | 232 个未解决问题 | 12 个未合并拉取请求
 
 ---
 
-## Architecture Overview
+## 目录
 
-**Tauri shell (Rust)** hosts a **React frontend** (`app/`) that talks over HTTP on `localhost:17493` to a **FastAPI backend** (`backend/`).
+1. [架构概览](#架构概览)
+2. [当前状态](#当前状态)
+3. [未合并拉取请求 — 分类与分析](#未合并拉取请求--分类与分析)
+4. [未解决问题 — 分类整理](#未解决问题--分类整理)
+5. [现有计划文档 — 状态](#现有计划文档--状态)
+6. [新模型集成 — 全景概览](#新模型集成--全景概览)
+7. [架构瓶颈](#架构瓶颈)
+8. [推荐优先级](#推荐优先级)
 
-The backend exposes:
+---
 
-- **`TTSBackend` Protocol** with seven concrete engine implementations:
-  - Qwen3-TTS (PyTorch or MLX depending on platform)
-  - Qwen CustomVoice (predefined speakers with instruct)
-  - LuxTTS (fast, CPU-friendly)
-  - Chatterbox Multilingual (23 languages)
-  - Chatterbox Turbo (English, paralinguistic tags)
-  - TADA (1B English, 3B multilingual via HumeAI)
-  - Kokoro 82M (pre-built voices, CPU realtime)
-- **`STTBackend` Protocol** for Whisper (PyTorch or MLX-Whisper)
-- **Profiles / History / Stories** services for persistence and timeline editing
+## 架构概览
 
-### Key Files
+**Tauri 外壳 (Rust)** 承载一个 **React 前端** (`app/`)，通过 HTTP 在 `localhost:17493` 上与 **FastAPI 后端** (`backend/`) 通信。
 
-| Layer | File | Purpose |
+后端暴露以下内容：
+
+- **`TTSBackend` 协议**，包含七个具体的引擎实现：
+  - Qwen3-TTS（根据平台使用 PyTorch 或 MLX）
+  - Qwen CustomVoice（预定义说话人，支持指令）
+  - LuxTTS（快速，CPU 友好）
+  - Chatterbox Multilingual（23 种语言）
+  - Chatterbox Turbo（英语，副语言标签）
+  - TADA（1B 英语，3B 多语言，通过 HumeAI）
+  - Kokoro 82M（预构建语音，CPU 实时）
+- **`STTBackend` 协议**，用于 Whisper（PyTorch 或 MLX-Whisper）
+- **Profiles / History / Stories** 服务，用于持久化和时间线编辑
+
+### 关键文件
+
+| 层 | 文件 | 用途 |
 |-------|------|---------|
-| Backend entry | `backend/main.py` | FastAPI app, all API routes (~2850 lines) |
-| TTS protocol | `backend/backends/__init__.py:32-101` | `TTSBackend` Protocol definition |
-| Model registry | `backend/backends/__init__.py:17-29,153-366` | `ModelConfig` dataclass + registry helpers |
-| TTS factory | `backend/backends/__init__.py:382-426` | Thread-safe engine registry (double-checked locking) |
-| PyTorch TTS | `backend/backends/pytorch_backend.py` | Qwen3-TTS via `qwen_tts` package |
-| MLX TTS | `backend/backends/mlx_backend.py` | Qwen3-TTS via `mlx_audio.tts` |
-| LuxTTS | `backend/backends/luxtts_backend.py` | LuxTTS — fast, CPU-friendly |
-| Chatterbox MTL | `backend/backends/chatterbox_backend.py` | Chatterbox Multilingual — 23 languages |
-| Chatterbox Turbo | `backend/backends/chatterbox_turbo_backend.py` | Chatterbox Turbo — English, paralinguistic tags |
-| TADA | `backend/backends/hume_backend.py` | HumeAI TADA — 1B English + 3B Multilingual |
-| Kokoro | `backend/backends/kokoro_backend.py` | Kokoro 82M — CPU realtime, pre-built voices |
-| Qwen CustomVoice | `backend/backends/qwen_custom_voice_backend.py` | Qwen CustomVoice — predefined speakers with instruct |
-| Platform detect | `backend/platform_detect.py` | Apple Silicon → MLX, else → PyTorch |
-| API types | `backend/models.py` | Pydantic request/response models |
-| HF progress | `backend/utils/hf_progress.py` | HFProgressTracker (tqdm patching for download progress) |
-| Audio utils | `backend/utils/audio.py` | `trim_tts_output()`, normalize, load/save audio |
-| Frontend API | `app/src/lib/api/client.ts` | Hand-written fetch wrapper |
-| Frontend types | `app/src/lib/api/types.ts` | TypeScript API types |
-| Engine selector | `app/src/components/Generation/EngineModelSelector.tsx` | Shared engine/model dropdown |
-| Generation form | `app/src/components/Generation/GenerationForm.tsx` | TTS generation UI |
-| Floating gen box | `app/src/components/Generation/FloatingGenerateBox.tsx` | Compact generation UI |
-| Model manager | `app/src/components/ServerSettings/ModelManagement.tsx` | Model download/status/progress UI |
-| GPU acceleration | `app/src/components/ServerSettings/GpuAcceleration.tsx` | CUDA backend swap UI |
-| Gen form hook | `app/src/lib/hooks/useGenerationForm.ts` | Form validation + submission |
-| Language constants | `app/src/lib/constants/languages.ts` | Per-engine language maps |
+| 后端入口 | `backend/main.py` | FastAPI 应用，所有 API 路由（约 2850 行） |
+| TTS 协议 | `backend/backends/__init__.py:32-101` | `TTSBackend` 协议定义 |
+| 模型注册表 | `backend/backends/__init__.py:17-29,153-366` | `ModelConfig` 数据类 + 注册表辅助函数 |
+| TTS 工厂 | `backend/backends/__init__.py:382-426` | 线程安全的引擎注册表（双重检查锁定） |
+| PyTorch TTS | `backend/backends/pytorch_backend.py` | 通过 `qwen_tts` 包实现的 Qwen3-TTS |
+| MLX TTS | `backend/backends/mlx_backend.py` | 通过 `mlx_audio.tts` 实现的 Qwen3-TTS |
+| LuxTTS | `backend/backends/luxtts_backend.py` | LuxTTS — 快速，CPU 友好 |
+| Chatterbox MTL | `backend/backends/chatterbox_backend.py` | Chatterbox Multilingual — 23 种语言 |
+| Chatterbox Turbo | `backend/backends/chatterbox_turbo_backend.py` | Chatterbox Turbo — 英语，副语言标签 |
+| TADA | `backend/backends/hume_backend.py` | HumeAI TADA — 1B 英语 + 3B 多语言 |
+| Kokoro | `backend/backends/kokoro_backend.py` | Kokoro 82M — CPU 实时，预构建语音 |
+| Qwen CustomVoice | `backend/backends/qwen_custom_voice_backend.py` | Qwen CustomVoice — 预定义说话人，支持指令 |
+| 平台检测 | `backend/platform_detect.py` | Apple Silicon → MLX，否则 → PyTorch |
+| API 类型 | `backend/models.py` | Pydantic 请求/响应模型 |
+| HF 进度 | `backend/utils/hf_progress.py` | HFProgressTracker（用于下载进度的 tqdm 补丁） |
+| 音频工具 | `backend/utils/audio.py` | `trim_tts_output()`，归一化，加载/保存音频 |
+| 前端 API | `app/src/lib/api/client.ts` | 手写 fetch 封装 |
+| 前端类型 | `app/src/lib/api/types.ts` | TypeScript API 类型 |
+| 引擎选择器 | `app/src/components/Generation/EngineModelSelector.tsx` | 共享的引擎/模型下拉菜单 |
+| 生成表单 | `app/src/components/Generation/GenerationForm.tsx` | TTS 生成 UI |
+| 浮动生成框 | `app/src/components/Generation/FloatingGenerateBox.tsx` | 紧凑型生成 UI |
+| 模型管理器 | `app/src/components/ServerSettings/ModelManagement.tsx` | 模型下载/状态/进度 UI |
+| GPU 加速 | `app/src/components/ServerSettings/GpuAcceleration.tsx` | CUDA 后端切换 UI |
+| 生成表单钩子 | `app/src/lib/hooks/useGenerationForm.ts` | 表单验证 + 提交 |
+| 语言常量 | `app/src/lib/constants/languages.ts` | 按引擎划分的语言映射 |
 
-### How TTS Generation Works (Current Flow)
+### TTS 生成工作方式（当前流程）
 
 ```
 POST /generate
-  1. Look up voice profile from DB
-  2. Resolve engine from request (qwen | qwen_custom_voice | luxtts | chatterbox | chatterbox_turbo | tada | kokoro)
-  3. Get backend: get_tts_backend_for_engine(engine)  # thread-safe singleton per engine
-  4. Check model cache → if missing, trigger background download, return HTTP 202
-  5. Load model (lazy): tts_backend.load_model(model_size)
-  6. Create voice prompt: profiles.create_voice_prompt_for_profile(engine=engine)
+  1. 从数据库查找语音配置文件
+  2. 从请求中解析引擎（qwen | qwen_custom_voice | luxtts | chatterbox | chatterbox_turbo | tada | kokoro）
+  3. 获取后端：get_tts_backend_for_engine(engine)  # 每个引擎的线程安全单例
+  4. 检查模型缓存 → 如果缺失，触发后台下载，返回 HTTP 202
+  5. 加载模型（懒加载）：tts_backend.load_model(model_size)
+  6. 创建语音提示：profiles.create_voice_prompt_for_profile(engine=engine)
        → tts_backend.create_voice_prompt(audio_path, reference_text)
-  7. Generate: tts_backend.generate(text, voice_prompt, language, seed, instruct)
-  8. Post-process: trim_tts_output() for Chatterbox engines
-  9. Save WAV → data/generations/{id}.wav
-  10. Insert history record in SQLite
-  11. Return GenerationResponse
+  7. 生成：tts_backend.generate(text, voice_prompt, language, seed, instruct)
+  8. 后处理：对 Chatterbox 引擎执行 trim_tts_output()
+  9. 保存 WAV → data/generations/{id}.wav
+  10. 在 SQLite 中插入历史记录
+  11. 返回 GenerationResponse
 ```
 
 ---
 
-## Current State
+## 当前状态
 
-### What's Shipped (v0.4.x)
+### 已发布功能（v0.4.x）
 
-**New since v0.3.0:**
-- Kokoro 82M TTS engine + voice profile type system (PR #325)
-- Qwen CustomVoice preset engine — predefined speakers with instruct support (PR #328)
-- Intel Arc (XPU) GPU support (PR #320)
-- Blackwell GPU (sm_120) CUDA support (PR #401)
-- Generation cancellation flow (PR #444)
-- Frontend quality gates + TypeScript hardening (PR #418)
-- macOS Intel (x86_64) PyTorch compatibility (PR #416)
-- Frozen-binary import fixes for Kokoro / Chatterbox Multilingual / scipy / transformers (PR #438)
-- Linux PipeWire/PulseAudio monitor detection (PR #457)
-- Server survives GUI close on Windows (PR #402)
-- GPU arch compatibility warning on startup (catches unsupported PyTorch builds)
-- cpal Stream playback reliability (PR #405), clip-splitting stability (PR #403)
-- torch.from_numpy crash with numpy 2.x in frozen binary (PR #361)
-- Async CUDA download lock (PR #428), NUMBA_CACHE_DIR env var (PR #425)
-- "Clear failed" history button (PR #412)
-- External server GUI startup + data refresh (PR #319)
-- Force offline mode for cached Qwen/Whisper models (PR #318)
-- macOS 11 ScreenCaptureKit launch crash fix (PR #424)
+**v0.3.0 以来的新增功能：**
+- Kokoro 82M TTS 引擎 + 语音配置文件类型系统（PR #325）
+- Qwen CustomVoice 预设引擎 — 预定义说话人，支持指令（PR #328）
+- Intel Arc (XPU) GPU 支持（PR #320）
+- Blackwell GPU (sm_120) CUDA 支持（PR #401）
+- 生成取消流程（PR #444）
+- 前端质量门禁 + TypeScript 强化（PR #418）
+- macOS Intel (x86_64) PyTorch 兼容性（PR #416）
+- 冻结二进制导入修复，针对 Kokoro / Chatterbox Multilingual / scipy / transformers（PR #438）
+- Linux PipeWire/PulseAudio 监听器检测（PR #457）
+- Windows 上关闭 GUI 后服务器保持运行（PR #402）
+- 启动时 GPU 架构兼容性警告（捕获不支持的 PyTorch 构建）
+- cpal Stream 播放可靠性（PR #405），片段分割稳定性（PR #403）
+- 冻结二进制中 numpy 2.x 导致的 torch.from_numpy 崩溃（PR #361）
+- 异步 CUDA 下载锁（PR #428），NUMBA_CACHE_DIR 环境变量（PR #425）
+- "清除失败" 历史记录按钮（PR #412）
+- 外部服务器 GUI 启动 + 数据刷新（PR #319）
+- 强制离线模式加载缓存的 Qwen/Whisper 模型（PR #318）
+- macOS 11 ScreenCaptureKit 启动崩溃修复（PR #424）
 
-**Core TTS (cumulative):**
-- Qwen3-TTS voice cloning (1.7B and 0.6B models, MLX + PyTorch)
-- Qwen CustomVoice (preset speakers, instruct)
-- LuxTTS — fast, CPU-friendly English TTS (PR #254)
-- Chatterbox Multilingual — 23 languages including Hebrew (PR #257)
-- Chatterbox Turbo — paralinguistic tags, low latency English (PR #258)
-- HumeAI TADA — 1B English + 3B Multilingual (PR #296)
-- Kokoro 82M — CPU-realtime, 8 languages, Apache 2.0 (PR #325)
-- Multi-engine architecture with thread-safe backend registry (PR #254)
-- Chunked TTS generation — engine-agnostic, removes ~500 char limit (PR #266)
-- Async generation queue (PR #269)
-- Post-processing audio effects system (PR #271)
-- Voice profile type system (preset vs cloned, engine compatibility gating)
-- Centralized `ModelConfig` registry — no per-engine dispatch maps
-- Shared `EngineModelSelector` component
+**核心 TTS（累计）：**
+- Qwen3-TTS 语音克隆（1.7B 和 0.6B 模型，MLX + PyTorch）
+- Qwen CustomVoice（预设说话人，指令）
+- LuxTTS — 快速、CPU 友好的英语 TTS（PR #254）
+- Chatterbox Multilingual — 23 种语言，包括希伯来语（PR #257）
+- Chatterbox Turbo — 副语言标签，低延迟英语（PR #258）
+- HumeAI TADA — 1B 英语 + 3B 多语言（PR #296）
+- Kokoro 82M — CPU 实时，8 种语言，Apache 2.0（PR #325）
+- 多引擎架构，带线程安全后端注册表（PR #254）
+- 分块 TTS 生成 — 引擎无关，移除约 500 字符限制（PR #266）
+- 异步生成队列（PR #269）
+- 后处理音频效果系统（PR #271）
+- 语音配置文件类型系统（预设 vs 克隆，引擎兼容性门控）
+- 集中式 `ModelConfig` 注册表 — 无需按引擎分发映射
+- 共享的 `EngineModelSelector` 组件
 
-**Infrastructure (cumulative):**
-- CUDA backend swap via binary download (PR #252), cu128 upgrade (PR #316), Blackwell/sm_120 (PR #401)
-- CUDA backend split into independently versioned server + libs archives (PR #298)
-- Intel Arc XPU support (PR #320)
-- Docker + web deployment (PR #161)
-- Backend refactor: modular architecture, style guide, tooling (PR #285)
-- Settings overhaul: routed sub-tabs, server logs, changelog, about page (PR #294)
-- Windows support: CUDA detection, cross-platform justfile, server lifecycle (PR #272, #402)
-- Linux audio capture via pactl monitor detection (PR #457)
-- macOS Intel x86_64 compatibility (PR #416)
-- Voice profiles with multi-sample support
-- Stories editor (multi-track DAW timeline)
-- Whisper transcription (base, small, medium, large, turbo variants)
-- Model management UI with inline download progress + folder migration (PR #268)
-- Download cancel/clear UI with error panel (PR #238)
-- Generation history with caching and cancellation (PR #444)
-- Streaming generation endpoint (MLX only)
-- Audio player freeze fix + UX improvements (PR #293)
-- CORS restriction to known local origins (PR #88)
+**基础设施（累计）：**
+- 通过二进制下载实现 CUDA 后端切换（PR #252），cu128 升级（PR #316），Blackwell/sm_120（PR #401）
+- CUDA 后端拆分为独立版本化的服务器 + 库归档（PR #298）
+- Intel Arc XPU 支持（PR #320）
+- Docker + Web 部署（PR #161）
+- 后端重构：模块化架构、风格指南、工具（PR #285）
+- 设置大修：路由子标签、服务器日志、更新日志、关于页面（PR #294）
+- Windows 支持：CUDA 检测、跨平台 justfile、服务器生命周期（PR #272, #402）
+- 通过 pactl 监听器检测实现 Linux 音频捕获（PR #457）
+- macOS Intel x86_64 兼容性（PR #416）
+- 支持多样本的语音配置文件
+- 故事编辑器（多轨 DAW 时间线）
+- Whisper 转录（base、small、medium、large、turbo 变体）
+- 模型管理 UI，带内联下载进度 + 文件夹迁移（PR #268）
+- 下载取消/清除 UI，带错误面板（PR #238）
+- 生成历史记录，带缓存和取消功能（PR #444）
+- 流式生成端点（仅 MLX）
+- 音频播放器冻结修复 + UX 改进（PR #293）
+- CORS 限制为已知的本地源（PR #88）
 
-### Abandoned / Backlogged Integrations
+### 已放弃 / 积压的集成
 
-| Model | PR / Branch | Reason |
+| 模型 | PR / 分支 | 原因 |
 |-------|-------------|--------|
-| **CosyVoice2/3** | PR #311 | Output quality too poor. Heavy deps, no PyPI, needed 5+ shims. PR should be closed. |
-| **VoxCPM 1.5 / VoxCPM2** | `voicebox-new-models` research (2026-04-18) | **Backlogged.** See detailed analysis below. |
+| **CosyVoice2/3** | PR #311 | 输出质量太差。依赖项繁重，无 PyPI，需要 5 个以上的适配层。应关闭 PR。 |
+| **VoxCPM 1.5 / VoxCPM2** | `voicebox-new-models` 研究（2026-04-18） | **已积压。** 详见下方分析。 |
 
-#### VoxCPM — Evaluation Notes (2026-04-18)
+#### VoxCPM — 评估说明（2026-04-18）
 
-**Project:** [OpenBMB/VoxCPM](https://github.com/OpenBMB/VoxCPM) — tokenizer-free TTS, 2B params (VoxCPM2), end-to-end diffusion autoregressive architecture, 30 languages, 48 kHz output, Apache 2.0, `pip install voxcpm`.
+**项目：** [OpenBMB/VoxCPM](https://github.com/OpenBMB/VoxCPM) — 无分词器 TTS，2B 参数（VoxCPM2），端到端扩散自回归架构，30 种语言，48 kHz 输出，Apache 2.0，`pip install voxcpm`。
 
-**Why it looked interesting:**
-- Clean PyPI install (`pip install voxcpm`)
-- Apache 2.0 — commercially safe
-- Voice cloning via `reference_wav_path` with optional `prompt_wav_path` + `prompt_text` for "ultimate" cloning
-- Streaming API via `generate_streaming()`
-- Zero-shot cloning + style control via parenthetical prefixes in text (`(slightly faster, cheerful tone)...`)
-- Relatively high-quality output per demos
+**为何看起来有趣：**
+- 干净的 PyPI 安装（`pip install voxcpm`）
+- Apache 2.0 — 商业安全
+- 通过 `reference_wav_path` 实现语音克隆，可选 `prompt_wav_path` + `prompt_text` 实现"终极"克隆
+- 通过 `generate_streaming()` 实现流式 API
+- 零样本克隆 + 通过文本中的括号前缀实现风格控制（`(slightly faster, cheerful tone)...`）
+- 根据演示，输出质量相对较高
 
-**Why we backlogged it:**
-- **Effectively CUDA-only.** README states `CUDA ≥ 12.0` as hard requirement. Source code's `from_pretrained(device=None|"auto")` claims "preferring CUDA, then MPS, then CPU," but in practice:
-  - **MPS (Apple Silicon) broken upstream** — OpenBMB/VoxCPM issues #232 (`NotImplementedError: Output channels > 65536 not supported at the MPS device`) and #248 (`IndexError` on M3 Mac) are both open with no resolution.
-  - **CPU unsupported in the Python package** — issue #256 shows `voxcpm --device cpu` rejected with `unrecognized arguments`. The only CPU path is the third-party **VoxCPM.cpp** GGML engine, which is a separate ecosystem project, not `pip install voxcpm`.
-  - **macOS source install fails** — issue #233 open with no resolution.
-- Would require CUDA-only gating in UI (new `requires_cuda` flag on `ModelConfig`, lock icon + "Requires NVIDIA GPU" in `ModelManagement.tsx` / `EngineModelSelector.tsx`) plus a hard error at `load_model()` as safety net. Doable but adds first-class platform gating that doesn't exist for any other engine today.
-- Voicebox's user base skews Apple Silicon (MLX is a primary backend). Shipping a CUDA-only model sets a precedent worth a separate scoping discussion (see issues #419 engine sprawl, #420 platform tiers, PR #465).
+**为何我们将其积压：**
+- **实际上仅限 CUDA。** README 声明 `CUDA ≥ 12.0` 是硬性要求。源代码的 `from_pretrained(device=None|"auto")` 声称"优先使用 CUDA，然后是 MPS，最后是 CPU"，但实际上：
+  - **MPS（Apple Silicon）上游损坏** — OpenBMB/VoxCPM 的 issue #232（`NotImplementedError: Output channels > 65536 not supported at the MPS device`）和 #248（M3 Mac 上的 `IndexError`）均未解决。
+  - **Python 包不支持 CPU** — issue #256 显示 `voxcpm --device cpu` 被拒绝，提示 `unrecognized arguments`。唯一的 CPU 路径是第三方 **VoxCPM.cpp** GGML 引擎，这是一个独立的生态系统项目，而非 `pip install voxcpm`。
+  - **macOS 源码安装失败** — issue #233 未解决。
+- 需要在 UI 中进行仅 CUDA 的门控（`ModelConfig` 上新增 `requires_cuda` 标志，在 `ModelManagement.tsx` / `EngineModelSelector.tsx` 中显示锁定图标 + "需要 NVIDIA GPU"），并在 `load_model()` 处添加硬错误作为安全网。可行，但会引入当前任何其他引擎都不存在的头等平台门控。
+- Voicebox 的用户群偏向 Apple Silicon（MLX 是主要后端）。发布一个仅 CUDA 的模型会开创一个先例，需要单独的范围界定讨论（参见 issue #419 引擎膨胀、#420 平台层级、PR #465）。
 
-**What would change the decision:**
-- Upstream fixes MPS crashes (watch issues #232, #248).
-- We define an "experimental / CUDA-only" engine tier as part of issue #419 / PR #465, and decide it's acceptable to ship engines that are hidden on non-NVIDIA platforms.
-- VoxCPM.cpp matures into a viable CPU path we can wrap (currently separate project, C++/GGML, unclear ergonomics).
+**什么会改变决定：**
+- 上游修复 MPS 崩溃（关注 issue #232、#248）。
+- 我们将"实验性 / 仅 CUDA"引擎层级定义为 issue #419 / PR #465 的一部分，并决定在非 NVIDIA 平台上隐藏引擎是可以接受的。
+- VoxCPM.cpp 成熟为我们可以封装的可行的 CPU 路径（目前是独立项目，C++/GGML，可用性不明确）。
 
-**Integration shape if we revive it:** Zero-shot cloning maps naturally to the Chatterbox-style backend (store `ref_audio` + `ref_text` paths in the voice prompt dict, process at generate time). Est. ~250 lines for `voxcpm_backend.py` + one `ModelConfig` entry + engine registration in `backends/__init__.py`. Frontend UI gating is the bigger lift.
+**如果恢复集成，其形态：** 零样本克隆自然映射到 Chatterbox 风格的后端（在语音提示字典中存储 `ref_audio` + `ref_text` 路径，在生成时处理）。估计 `voxcpm_backend.py` 约 250 行 + 一个 `ModelConfig` 条目 + 在 `backends/__init__.py` 中注册引擎。前端 UI 门控是更大的工作量。
 
-### What's In-Flight
+### 进行中的工作
 
-| Feature | Branch/PR | Status |
+| 功能 | 分支/PR | 状态 |
 |---------|-----------|--------|
-| Platform support tiers | PR #465, issue #420 | Defining tier-1 (supported) vs tier-2 (community) platforms |
-| Engine sprawl cleanup | issue #419 | First-class vs experimental TTS backends distinction |
-| Frontend tech-debt burn-down | issue #421 | Biome + a11y debt before gating CI |
-| Docker registry auto-publish | PR #463, issue #453 | ghcr.io image on tag push |
-| New model research | `voicebox-new-models` branch | Evaluating Fish Speech, XTTS-v2, Pocket TTS, VibeVoice, Fish Audio S2, index-tts2 |
+| 平台支持层级 | PR #465, issue #420 | 定义一级（支持）vs 二级（社区）平台 |
+| 引擎膨胀清理 | issue #419 | 头等 vs 实验性 TTS 后端的区分 |
+| 前端技术债务清理 | issue #421 | 在门控 CI 之前处理 Biome + a11y 债务 |
+| Docker 注册表自动发布 | PR #463, issue #453 | 标签推送时发布 ghcr.io 镜像 |
+| 新模型研究 | `voicebox-new-models` 分支 | 评估 Fish Speech、XTTS-v2、Pocket TTS、VibeVoice、Fish Audio S2、index-tts2 |
 
-### TTS Engine Comparison
+### TTS 引擎对比
 
-| Engine | Model Name | Profile Type | Languages | Size | Key Features | Instruct Support |
+| 引擎 | 模型名称 | 配置文件类型 | 语言 | 大小 | 关键特性 | 指令支持 |
 |--------|-----------|--------------|-----------|------|-------------|-----------------|
-| Qwen3-TTS 1.7B | `qwen-tts-1.7B` | Cloned | 10 (zh, en, ja, ko, de, fr, ru, pt, es, it) | ~3.5 GB | Highest quality, voice cloning | None (Base model has no instruct path) |
-| Qwen3-TTS 0.6B | `qwen-tts-0.6B` | Cloned | 10 | ~1.2 GB | Lighter, faster | None |
-| Qwen CustomVoice 1.7B | `qwen-custom-voice-1.7B` | Preset | 10 | ~3.5 GB | Predefined speakers, instruct support | **Yes** |
-| Qwen CustomVoice 0.6B | `qwen-custom-voice-0.6B` | Preset | 10 | ~1.2 GB | Predefined speakers, instruct support | **Yes** |
-| LuxTTS | `luxtts` | Cloned | English | ~300 MB | CPU-friendly, 48 kHz, fast | None |
-| Chatterbox | `chatterbox-tts` | Cloned | 23 (incl. Hebrew, Arabic, Hindi, etc.) | ~3.2 GB | Zero-shot cloning, multilingual | Partial — `exaggeration` float (0-1) |
-| Chatterbox Turbo | `chatterbox-turbo` | Cloned | English | ~1.5 GB | Paralinguistic tags ([laugh], [cough]), 350M params, low latency | Partial — inline tags only |
-| TADA 1B | `tada-1b` | Cloned | English | ~4 GB | HumeAI speech-language model, 700s+ coherent audio | None |
-| TADA 3B Multilingual | `tada-3b-ml` | Cloned | 10 (en, ar, zh, de, es, fr, it, ja, pl, pt) | ~8 GB | Multilingual, text-acoustic dual alignment | None |
-| Kokoro 82M | `kokoro` | Preset | 8 (en, es, fr, hi, it, pt, ja, zh) | ~350 MB | 82M params, CPU realtime, Apache 2.0, pre-built voices | None |
+| Qwen3-TTS 1.7B | `qwen-tts-1.7B` | 克隆 | 10（中、英、日、韩、德、法、俄、葡、西、意） | ~3.5 GB | 最高质量，语音克隆 | 无（基础模型无指令路径） |
+| Qwen3-TTS 0.6B | `qwen-tts-0.6B` | 克隆 | 10 | ~1.2 GB | 更轻量，更快 | 无 |
+| Qwen CustomVoice 1.7B | `qwen-custom-voice-1.7B` | 预设 | 10 | ~3.5 GB | 预定义说话人，指令支持 | **是** |
+| Qwen CustomVoice 0.6B | `qwen-custom-voice-0.6B` | 预设 | 10 | ~1.2 GB | 预定义说话人，指令支持 | **是** |
+| LuxTTS | `luxtts` | 克隆 | 英语 | ~300 MB | CPU 友好，48 kHz，快速 | 无 |
+| Chatterbox | `chatterbox-tts` | 克隆 | 23（包括希伯来语、阿拉伯语、印地语等） | ~3.2 GB | 零样本克隆，多语言 | 部分 — `exaggeration` 浮点数（0-1） |
+| Chatterbox Turbo | `chatterbox-turbo` | 克隆 | 英语 | ~1.5 GB | 副语言标签（[laugh]、[cough]），350M 参数，低延迟 | 部分 — 仅内联标签 |
+| TADA 1B | `tada-1b` | 克隆 | 英语 | ~4 GB | HumeAI 语音-语言模型，700 秒以上连贯音频 | 无 |
+| TADA 3B Multilingual | `tada-3b-ml` | 克隆 | 10（英、阿、中、德、西、法、意、日、波、葡） | ~8 GB | 多语言，文本-声学双重对齐 | 无 |
+| Kokoro 82M | `kokoro` | 预设 | 8（英、西、法、印、意、葡、日、中） | ~350 MB | 82M 参数，CPU 实时，Apache 2.0，预构建语音 | 无 |
 
-### Multi-Engine Architecture (Shipped)
+### 多引擎架构（已发布）
 
-- **Thread-safe backend registry** (`_tts_backends` dict + `_tts_backends_lock`) with double-checked locking
-- **Per-engine backend instances** — each engine gets its own singleton, loaded lazily
-- **Engine field on GenerationRequest** — frontend sends `engine: 'qwen' | 'qwen_custom_voice' | 'luxtts' | 'chatterbox' | 'chatterbox_turbo' | 'tada' | 'kokoro'`
-- **Per-engine language filtering** — `ENGINE_LANGUAGES` map in frontend, backend regex accepts all languages
-- **Per-engine voice prompts** — `create_voice_prompt_for_profile()` dispatches to the correct backend
-- **Profile type system** — preset vs cloned profiles, UI grays out incompatible engines and auto-switches on selection
-- **Trim post-processing** — `trim_tts_output()` for Chatterbox engines (cuts trailing silence/hallucination)
+- **线程安全后端注册表**（`_tts_backends` 字典 + `_tts_backends_lock`），带双重检查锁定
+- **按引擎的后端实例** — 每个引擎获得自己的单例，懒加载
+- **GenerationRequest 上的引擎字段** — 前端发送 `engine: 'qwen' | 'qwen_custom_voice' | 'luxtts' | 'chatterbox' | 'chatterbox_turbo' | 'tada' | 'kokoro'`
+- **按引擎的语言过滤** — 前端的 `ENGINE_LANGUAGES` 映射，后端正则表达式接受所有语言
+- **按引擎的语音提示** — `create_voice_prompt_for_profile()` 分派到正确的后端
+- **配置文件类型系统** — 预设 vs 克隆配置文件，UI 灰显不兼容的引擎并在选择时自动切换
+- **修剪后处理** — 对 Chatterbox 引擎执行 `trim_tts_output()`（剪切尾部静音/幻觉）
 
-### Known Limitations
+### 已知限制
 
-- **HF XET progress**: Large files downloaded via `hf-xet` (HuggingFace's new transfer backend) report `n=0` in tqdm updates. Progress bars may appear stuck for large `.safetensors` files even though the download is proceeding. This is a known upstream limitation.
-- **Chatterbox Turbo upstream token bug**: `from_pretrained()` passes `token=os.getenv("HF_TOKEN") or True` which fails without a stored HF token. Our backend works around this by calling `snapshot_download(token=None)` + `from_local()`.
-- **chatterbox-tts must install with `--no-deps`**: It pins `numpy<1.26`, `torch==2.6.0`, `transformers==4.46.3` — all incompatible with our stack (Python 3.12, torch 2.10, transformers 4.57.3). Sub-deps listed explicitly in `requirements.txt`.
-- **Instruct parameter partially shipped** (#224, #303): Qwen CustomVoice (PR #328) now provides real instruct support via predefined speakers. Other backends still silently drop the instruct field — the UI exposes the field broadly but most engines ignore it. The floating generate box was patched to restore instruct for CustomVoice (commit `106aec4`).
-- **Streaming generation** only works for Qwen on MLX. Other engines use the non-streaming `/generate` endpoint.
-- **dicta-onnx** (Hebrew diacritization) not included — upstream Chatterbox bug requires `model_path` arg but calls `Dicta()` with none. Hebrew works fine without it.
-- **Blackwell (RTX 50-series) CUDA**: cu128 + sm_120 kernel support shipped (PR #401, #316), but users still report `cudaErrorNoKernelImageForDevice` (#417, #400, #396, #395, #390, #362) — likely a stale CUDA binary on upgraded installs. Needs a follow-up diagnostic / forced re-download path.
-- **Long text 50k character limit** (#464, #365, #354): Still hit on GPU despite chunking (PR #266). Chunking reliability needs another pass.
-- **ROCm on RDNA 3/4** (#469): `HSA_OVERRIDE_GFX_VERSION` is hardcoded and harms newer cards.
-- **`flash-attn is not installed` warning on every platform (cosmetic, common user complaint)**: Our transformer-based engines (Chatterbox / Qwen) emit `Warning: flash-attn is not installed. Will only run the manual PyTorch version. Please install flash-attn for faster inference.` on every startup, on every platform — we don't pin `flash-attn` in requirements because installing it is fragile and version-sensitive. Fallback is PyTorch SDPA, which is near-FA2 throughput on Ampere+ and is what actually runs. **Per-platform reality:** (a) **macOS/Apple Silicon** — FlashAttention is CUDA-only, irrelevant here; MLX has its own attention kernels. (b) **Linux** — `pip install flash-attn --no-build-isolation` works but takes 20+ min to compile. (c) **Windows** — no official support (Dao-AILab README still says only "Might work"; source builds routinely fail on recent CUDA/MSVC, issues #1715, #1828, #2395). Windows users can install community prebuilt wheels from `kingbri1/flash-attention` or `bdashore3/flash-attention` (latest v2.8.3, Aug 2025; `win_amd64` wheels for CUDA 12.4/12.8, Torch 2.6–2.9, Python 3.10–3.13) matching their exact CUDA/Torch/Python, or use WSL2. **Native-Windows alternatives worth considering as a build-time swap:** SageAttention (thu-ml, Apache 2.0, claims 2–5× over FA2) and xformers (official Windows wheels). **Action for us:** troubleshooting doc now covers it (see `docs/content/docs/overview/troubleshooting.mdx`), and we should optionally suppress the warning via `logging.getLogger(...).setLevel(ERROR)` at backend import since the fallback is functionally fine.
-- **WebAudio playback dies after audio-session interruption** (#41, plus an internal repro where the app is backgrounded long enough): WaveSurfer's `AudioContext` gets suspended by macOS — either because another app grabs the audio output, or because the WKWebView throttles when backgrounded. `play()` resolves and `timeupdate` can still fire, but no audio reaches the output. Only app restart fixes it. **Things already tried that didn't work:** (a) swapping WaveSurfer backend away from WebAudio — introduced more bugs, not an option; (b) remount hook on the player — doesn't help because a freshly-created `AudioContext` is born suspended and only resumes on a user gesture. PR #293 was a prior partial fix that doesn't cover this path. **Next thing to try** (not yet attempted — confirmed via grep of `AudioPlayer.tsx`): call `wavesurfer.getMediaElement().getGainNode().context.resume()` on the play button click (the click itself is a valid user gesture), plus a `visibilitychange` + `statechange` listener as belt-and-suspenders. The `ctx.resume()` pattern already exists in the codebase at `useStoryPlayback.ts:52` — just not wired into the main player.
+- **HF XET 进度**：通过 `hf-xet`（HuggingFace 的新传输后端）下载的大文件在 tqdm 更新中报告 `n=0`。对于大型 `.safetensors` 文件，即使下载正在进行，进度条也可能看起来卡住。这是已知的上游限制。
+- **Chatterbox Turbo 上游令牌错误**：`from_pretrained()` 传递 `token=os.getenv("HF_TOKEN") or True`，如果没有存储的 HF 令牌则会失败。我们的后端通过调用 `snapshot_download(token=None)` + `from_local()` 来解决此问题。
+- **chatterbox-tts 必须使用 `--no-deps` 安装**：它固定了 `numpy<1.26`、`torch==2.6.0`、`transformers==4.46.3` — 所有这些都与我们的技术栈不兼容（Python 3.12、torch 2.10、transformers 4.57.3）。子依赖项在 `requirements.txt` 中显式列出。
+- **Instruct 参数部分发布**（#224、#303）：Qwen CustomVoice（PR #328）现在通过预定义说话人提供真正的指令支持。其他后端仍然静默丢弃 instruct 字段 — UI 广泛暴露该字段，但大多数引擎忽略它。浮动生成框已打补丁以恢复 CustomVoice 的指令功能（commit `106aec4`）。
+- **流式生成**仅适用于 MLX 上的 Qwen。其他引擎使用非流式 `/generate` 端点。
+- **dicta-onnx**（希伯来语注音符号）未包含 — 上游 Chatterbox 错误需要 `model_path` 参数，但调用 `Dicta()` 时未提供。希伯来语在没有它的情况下也能正常工作。
+- **Blackwell (RTX 50 系列) CUDA**：cu128 + sm_120 内核支持已发布（PR #401、#316），但用户仍然报告 `cudaErrorNoKernelImageForDevice`（#417、#400、#396、#395、#390、#362）— 可能是升级安装上的陈旧 CUDA 二进制文件。需要后续诊断/强制重新下载路径。
+- **长文本 50k 字符限制**（#464、#365、#354）：尽管有分块（PR #266），在 GPU 上仍然会触发。分块可靠性需要再次检查。
+- **RDNA 3/4 上的 ROCm**（#469）：`HSA_OVERRIDE_GFX_VERSION` 是硬编码的，会损害较新的显卡。
+- **`flash-attn is not installed` 警告出现在所有平台上（外观问题，常见用户投诉）**：我们基于 transformer 的引擎（Chatterbox / Qwen）在每次启动时、在每个平台上都会发出 `Warning: flash-attn is not installed. Will only run the manual PyTorch version. Please install flash-attn for faster inference.` — 我们没有在 requirements 中固定 `flash-attn`，因为安装它很脆弱且对版本敏感。回退是 PyTorch SDPA，它在 Ampere+ 上的吞吐量接近 FA2，并且是实际运行的。**按平台的实际情况：** (a) **macOS/Apple Silicon** — FlashAttention 仅限 CUDA，与此无关；MLX 有自己的注意力内核。 (b) **Linux** — `pip install flash-attn --no-build-isolation` 有效，但需要 20 多分钟编译。 (c) **Windows** — 没有官方支持（Dao-AILab README 仍然只说"可能有效"；源码构建在最近的 CUDA/MSVC 上经常失败，issues #1715、#1828、#2395）。Windows 用户可以从 `kingbri1/flash-attention` 或 `bdashore3/flash-attention`（最新 v2.8.3，2025 年 8 月；适用于 CUDA 12.4/12.8、Torch 2.6–2.9、Python 3.10–3.13 的 `win_amd64` wheels）安装社区预构建的 wheels，匹配其确切的 CUDA/Torch/Python 版本，或者使用 WSL2。**值得考虑作为构建时替换的原生 Windows 替代方案：** SageAttention（thu-ml，Apache 2.0，声称比 FA2 快 2–5 倍）和 xformers（官方 Windows wheels）。**我们的行动：** 故障排除文档现已涵盖此内容（参见 `docs/content/docs/overview/troubleshooting.mdx`），并且我们应该考虑在后台导入时通过 `logging.getLogger(...).setLevel(ERROR)` 可选地抑制该警告，因为回退在功能上是可以的。
+- **WebAudio 播放因音频会话中断而停止**（#41，加上一个内部复现，即应用程序被后台化足够长时间）：WaveSurfer 的 `AudioContext` 被 macOS 挂起 — 要么是因为另一个应用程序抢占了音频输出，要么是因为 WKWebView 在后台化时限制了资源。`play()` 可以解析，`timeupdate` 仍然可以触发，但没有音频到达输出。只有重新启动应用程序才能修复。**已经尝试过但不起作用的方法：** (a) 将 WaveSurfer 后端从 WebAudio 切换出去 — 引入了更多错误，不是一个选项； (b) 在播放器上重新挂载 hook — 没有帮助，因为新创建的 `AudioContext` 生来就是挂起的，只有在用户手势下才能恢复。PR #293 是之前的局部修复，不涵盖此路径。**接下来要尝试的方法**（尚未尝试 — 通过 grep `AudioPlayer.tsx` 确认）：在播放按钮点击时调用 `wavesurfer.getMediaElement().getGainNode().context.resume()`（点击本身是有效的用户手势），再加上一个 `visibilitychange` + `statechange` 监听器作为双重保障。`ctx.resume()` 模式已经存在于代码库的 `useStoryPlayback.ts:52` 中 — 只是没有连接到主播放器。
 
 ---
 
-## Open PRs — Triage & Analysis
+## 未合并拉取请求 — 分类与分析
 
-### Recently Merged (Since Last Update — 2026-03-18 → 2026-04-18)
+### 最近合并的（自上次更新以来 — 2026-03-18 → 2026-04-18）
 
-| PR | Title | Merged |
+| PR | 标题 | 合并日期 |
 |----|-------|--------|
 | **#481** | fix(build): pin transformers in MLX requirements to prevent 5.x upgrade | 2026-04-19 |
 | **#470** | fix(api-client): declare moved + errors on migrateModels response type | 2026-04-18 |
@@ -268,367 +268,367 @@ POST /generate
 | **#318** | fix: force offline mode when loading cached models (Qwen TTS & Whisper) | 2026-03-21 |
 | **#316** | Upgrade CUDA backend from cu126 to cu128, fix GPU settings UI | 2026-03-18 |
 
-### Currently Open (12 PRs)
+### 当前打开的（12 个 PR）
 
-| PR | Title | Status | Notes |
+| PR | 标题 | 状态 | 备注 |
 |----|-------|--------|-------|
-| **#465** | docs: define tier-1 and tier-2 platform support targets | Community PR | Pairs with issue #420. Important for scoping. |
-| **#463** | feat(actions): add docker-registry.yml for automatic ghcr.io publishing | Community PR | Pairs with issue #453. Low risk. |
-| **#443** | fix: prevent infinite retry loop in offline mode (#434) | Community PR | Fixes reported bug. |
-| **#430** | feat: add MiniMax TTS provider support | Community PR | Cloud TTS provider — new direction (external API). Superset of #331? |
-| **#331** | feat: add MiniMax Cloud TTS as a built-in engine | Community PR | Likely superseded by #430. Dedupe. |
-| **#311** | feat: add CosyVoice2/3 TTS engine | **Close** | Abandoned — output quality too poor. |
-| **#253** | Enhance speech tokenizer with 48kHz version | Community PR | Qwen tokenizer upgrade. Still worth reviewing. |
-| **#227** | fix: harden input validation & file safety | Community PR | Coupled to #225 (custom models). |
-| **#225** | feat: custom HuggingFace voice model support | Community PR | Needs rework for multi-engine arch. |
-| **#195** | feat: per-profile LoRA fine-tuning | Draft | Complex. 15 new endpoints. |
-| **#154** | feat: Audiobook tab | Community PR | Chunked generation now shipped (#266). |
-| **#91** | fix: CoreAudio device enumeration | Draft | macOS audio device handling. |
+| **#465** | docs: define tier-1 and tier-2 platform support targets | 社区 PR | 与 issue #420 配对。对范围界定很重要。 |
+| **#463** | feat(actions): add docker-registry.yml for automatic ghcr.io publishing | 社区 PR | 与 issue #453 配对。低风险。 |
+| **#443** | fix: prevent infinite retry loop in offline mode (#434) | 社区 PR | 修复报告的错误。 |
+| **#430** | feat: add MiniMax TTS provider support | 社区 PR | 云 TTS 提供商 — 新方向（外部 API）。是 #331 的超集？ |
+| **#331** | feat: add MiniMax Cloud TTS as a built-in engine | 社区 PR | 可能被 #430 取代。去重。 |
+| **#311** | feat: add CosyVoice2/3 TTS engine | **关闭** | 已放弃 — 输出质量太差。 |
+| **#253** | Enhance speech tokenizer with 48kHz version | 社区 PR | Qwen 分词器升级。仍然值得审查。 |
+| **#227** | fix: harden input validation & file safety | 社区 PR | 与 #225（自定义模型）耦合。 |
+| **#225** | feat: custom HuggingFace voice model support | 社区 PR | 需要为多引擎架构重做。 |
+| **#195** | feat: per-profile LoRA fine-tuning | 草稿 | 复杂。15 个新端点。 |
+| **#154** | feat: Audiobook tab | 社区 PR | 分块生成现已发布（#266）。 |
+| **#91** | fix: CoreAudio device enumeration | 草稿 | macOS 音频设备处理。 |
 
 ---
 
-## Open Issues — Categorized
+## 未解决问题 — 分类整理
 
-### GPU / Hardware Detection — still the top category
+### GPU / 硬件检测 — 仍然是首要类别
 
-**RTX 50-series (Blackwell / sm_120) cluster — NEW:** #417, #400, #396, #395, #390, #362 all report `cudaErrorNoKernelImageForDevice` / "no kernel image available." sm_120 support shipped in PR #401 + cu128 in PR #316, but users on upgraded installs still hit it — likely stale CUDA binary. Needs a diagnostic that detects binary/GPU-arch mismatch and prompts re-download.
+**RTX 50 系列 (Blackwell / sm_120) 集群 — 新增：** #417、#400、#396、#395、#390、#362 都报告 `cudaErrorNoKernelImageForDevice` / "no kernel image available." sm_120 支持已在 PR #401 中发布，cu128 在 PR #316 中发布，但升级安装的用户仍然遇到此问题 — 可能是陈旧的 CUDA 二进制文件。需要一种诊断方法来检测二进制/GPU 架构不匹配并提示重新下载。
 
-**AMD / ROCm — NEW:** #469 `HSA_OVERRIDE_GFX_VERSION` is hardcoded and breaks RDNA 3/4 cards. #313 DirectML on AMD Ryzen AI Max+ 395 not working.
+**AMD / ROCm — 新增：** #469 `HSA_OVERRIDE_GFX_VERSION` 是硬编码的，会破坏 RDNA 3/4 显卡。#313 在 AMD Ryzen AI Max+ 395 上的 DirectML 无法工作。
 
-**Intel Arc:** PR #320 shipped XPU support — may resolve #119.
+**Intel Arc：** PR #320 发布了 XPU 支持 — 可能解决 #119。
 
-**General GPU-not-detected (older):** #368, #310, #330, #324, #326, #355 (multi-GPU / eGPU).
+**一般 GPU 未检测到（较旧的）：** #368、#310、#330、#324、#326、#355（多 GPU / eGPU）。
 
-**Fix path:** CUDA backend swap (PR #252) + cu128 (PR #316) + sm_120 (PR #401) + GPU-arch warning (`73170d0`) are all in. Remaining work is diagnostics + re-download prompts for users whose binary predates the kernel updates.
+**修复路径：** CUDA 后端切换（PR #252）+ cu128（PR #316）+ sm_120（PR #401）+ GPU 架构警告（`73170d0`）都已到位。剩余工作是诊断 + 为二进制文件早于内核更新的用户提供重新下载提示。
 
-### Model Downloads
+### 模型下载
 
-Still reported. Users get stuck downloads, can't resume, offline mode edge cases.
+仍然有报告。用户遇到下载卡住、无法恢复、离线模式边缘情况。
 
-**Key issues:** #475 (MAC CustomVoice install error), #449 (infinite loading macOS), #445 (can't download CustomVoice), #462 (Qwen requires internet even when loaded — regression from #150), #434 (infinite retry loop offline — PR #443 open), #432 (storage location change hangs when empty — partly fixed by PR #439/#433), #348 (TADA 3B Multilingual download fails), #336 (TADA model not listed in app), #275 (`No module named 'chatterbox'` on download), #304 (whisper-base feature extractor load error), #287 (macOS ARM `check_model_inputs` ImportError on new version), #181, #180.
+**关键问题：** #475（MAC CustomVoice 安装错误）、#449（macOS 无限加载）、#445（无法下载 CustomVoice）、#462（Qwen 即使已加载也需要互联网 — 从 #150 回归）、#434（离线无限重试循环 — PR #443 打开）、#432（存储位置更改在空时挂起 — 部分由 PR #439/#433 修复）、#348（TADA 3B Multilingual 下载失败）、#336（TADA 模型未在应用中列出）、#275（下载时 `No module named 'chatterbox'`）、#304（whisper-base 特征提取器加载错误）、#287（macOS ARM 上新版本的 `check_model_inputs` ImportError）、#181、#180。
 
-**Fix path:** PR #443 addresses infinite offline retry. CustomVoice-specific download failures (#475, #445) need triage — likely related to frozen-binary import fixes in PR #438. TADA cluster (#336, #348) and macOS ARM import regressions (#287, #275, #304) need a dedicated triage pass.
+**修复路径：** PR #443 解决了无限离线重试问题。CustomVoice 特定的下载失败（#475、#445）需要分类 — 可能与 PR #438 中的冻结二进制导入修复有关。TADA 集群（#336、#348）和 macOS ARM 导入回归（#287、#275、#304）需要专门的分类检查。
 
-**Qwen 0.6B-downloads-1.7B reports:** **#485** (2026-04-19), **#423** (macOS M1), **#329**. Originally a stale-fallback bug: `mlx-community/Qwen3-TTS-12Hz-0.6B-Base-bf16` wasn't published when MLX support shipped, so the 0.6B slot was aliased to the 1.7B repo. The 0.6B bf16 conversion is live now and both `backend/backends/mlx_backend.py` and `backend/backends/__init__.py` point at their correct repos. Qwen CustomVoice is unaffected — it runs via PyTorch on all platforms, both sizes always have dedicated repos.
+**Qwen 0.6B 下载 1.7B 的报告：** **#485**（2026-04-19）、**#423**（macOS M1）、**#329**。最初是一个陈旧的回退错误：当 MLX 支持发布时，`mlx-community/Qwen3-TTS-12Hz-0.6B-Base-bf16` 尚未发布，因此 0.6B 槽位被别名为 1.7B 仓库。0.6B bf16 转换现已上线，`backend/backends/mlx_backend.py` 和 `backend/backends/__init__.py` 都指向它们正确的仓库。Qwen CustomVoice 不受影响 — 它在所有平台上通过 PyTorch 运行，两种大小始终有专用仓库。
 
-### Language Requests (ongoing)
+### 语言请求（持续进行）
 
-Strong demand: Hungarian (#479), Indonesian (#458, #247), Thai (#455), Bangla (#454), Arabic (#379), Persian (#162), IndicF5 (#339 — Indian languages), Ukrainian (#109), Chinese UI (#392, #261).
+强烈需求：匈牙利语（#479）、印度尼西亚语（#458、#247）、泰语（#455）、孟加拉语（#454）、阿拉伯语（#379）、波斯语（#162）、IndicF5（#339 — 印度语言）、乌克兰语（#109）、中文 UI（#392、#261）。
 
-**Fix path:** Chatterbox Multilingual (PR #257) covers Arabic, Danish, German, Greek, Finnish, Hebrew, Hindi, Dutch, Norwegian, Polish, Swedish, Swahili, Turkish. Still missing: Hungarian, Indonesian, Thai, Bangla, Ukrainian. Issue #411 offers a PR for UI i18n foundation.
+**修复路径：** Chatterbox Multilingual（PR #257）涵盖阿拉伯语、丹麦语、德语、希腊语、芬兰语、希伯来语、印地语、荷兰语、挪威语、波兰语、瑞典语、斯瓦希里语、土耳其语。仍然缺失：匈牙利语、印度尼西亚语、泰语、孟加拉语、乌克兰语。Issue #411 为 UI i18n 基础提供了一个 PR。
 
-### New Model Requests (growing)
+### 新模型请求（增长中）
 
-| Issue | Model Requested |
+| Issue | 请求的模型 |
 |-------|----------------|
-| #478 | CosyVoice3 (we tried & abandoned CosyVoice2/3 — see #311) |
-| #407, #347 | RVC-style voice-to-voice / seed voice conversion (STS) |
+| #478 | CosyVoice3（我们尝试并放弃了 CosyVoice2/3 — 参见 #311） |
+| #407, #347 | RVC 风格的语音到语音 / 种子语音转换（STS） |
 | #385 | Fish Audio S2 |
 | #380 | OmniVoice |
 | #370 | index-tts2 |
 | #364 | Voxtral-TTS |
 | #335 | Faster-Qwen-TTS |
-| #346 | Multi-model batch request |
-| #381 | Microsoft MAI models |
+| #346 | 多模型批量请求 |
+| #381 | Microsoft MAI 模型 |
 | #339 | IndicF5 |
-| #226 | GGUF support |
+| #226 | GGUF 支持 |
 | #172 | VibeVoice |
-| #138 | Export to ONNX/Piper format |
-| #132 | LavaSR (transcription) |
+| #138 | 导出为 ONNX/Piper 格式 |
+| #132 | LavaSR（转录） |
 | #147 | Facebook Omnilingual ASR |
-| #338 | Default voices |
+| #338 | 默认语音 |
 
-The multi-engine architecture makes integration straightforward — see [`content/docs/developer/tts-engines.mdx`](content/docs/developer/tts-engines.mdx). Platform-specific gating (e.g. VoxCPM CUDA-only) doesn't exist yet and would need design.
+多引擎架构使集成变得直接 — 参见 [`content/docs/developer/tts-engines.mdx`](content/docs/developer/tts-engines.mdx)。特定于平台的限制（例如 VoxCPM 仅 CUDA）尚不存在，需要设计。
 
-### Platform Scope & Quality Debt — NEW category
+### 平台范围与质量债务 — 新增类别
 
-Awareness issues filed this cycle — ties into engine sprawl and platform tier work.
+本周期提交的意识问题 — 与引擎膨胀和平台层级工作相关。
 
-- **#419** — Engine sprawl: define first-class vs experimental TTS backends
-- **#420** — Formalize tier-1 vs tier-2 platform support targets (PR #465 open)
-- **#421** — Track & burn down frontend Biome + a11y debt before gating CI
-- **#422** — Code-split web build (main bundle > 1 MB)
+- **#419** — 引擎膨胀：定义头等 vs 实验性 TTS 后端
+- **#420** — 正式化一级 vs 二级平台支持目标（PR #465 打开）
+- **#421** — 跟踪并清理前端 Biome + a11y 债务，然后再门控 CI
+- **#422** — 代码分割 Web 构建（主包 > 1 MB）
 
-### Long-Form / Chunking
+### 长文本 / 分块
 
-Still reported despite chunking + queue being merged.
+尽管分块和队列已合并，仍然有报告。
 
-**Key issues:** #464 (50k char limit on GPU despite 16 GB VRAM — v0.4.0), #365 (FR: >50k chars), #363 (smart chunking to prevent robotic artifacts), #354 (50k limit v0.3.0).
+**关键问题：** #464（尽管有 16 GB VRAM，GPU 上仍有 50k 字符限制 — v0.4.0）、#365（FR：>50k 字符）、#363（智能分块以防止机器人伪影）、#354（50k 限制 v0.3.0）。
 
-**Fix path:** Chunking (#266) and queue (#269) shipped. Remaining work is raising/removing the 50k guard and tuning chunk boundaries for prosody.
+**修复路径：** 分块（#266）和队列（#269）已发布。剩余工作是提高/移除 50k 保护并调整分块边界以改善韵律。
 
-### Feature Requests (ongoing)
+### 功能请求（持续进行）
 
-Notable:
-- **#480** — Noise removal on uploaded recordings
-- **#448** — API for non-Qwen models (external integrations)
-- **#427** — Task status control
-- **#407, #347** — Voice-to-voice / audio-to-audio conversion
-- **#387** — Location of downloaded generated voices
-- **#383** — Concatenate partial reference audio into generated audio
-- **#382** — Lightning.ai support
-- **#376** — Remote mode
-- **#353** — Audio transcoding
-- **#317** — Voice pitch control
-- **#189** — "Auto" language option
-- **#173** — Vocal intonation/inflection control
-- **#165, #270** — Audiobook mode (PR #154 open)
-- **#242** — Seed value pinning
-- **#228** — Always use 0.6B option
-- **#235** — Finetuned Qwen3-TTS tokenizer (PR #253 open)
-- **#144** — Copy text to clipboard
+值得注意的：
+- **#480** — 对上传录音进行降噪
+- **#448** — 非 Qwen 模型的 API（外部集成）
+- **#427** — 任务状态控制
+- **#407, #347** — 语音到语音 / 音频到音频转换
+- **#387** — 下载的生成语音的位置
+- **#383** — 将部分参考音频连接到生成的音频中
+- **#382** — Lightning.ai 支持
+- **#376** — 远程模式
+- **#353** — 音频转码
+- **#317** — 语音音调控制
+- **#189** — "自动"语言选项
+- **#173** — 语音语调/抑扬控制
+- **#165, #270** — 有声书模式（PR #154 打开）
+- **#242** — 种子值固定
+- **#228** — 始终使用 0.6B 选项
+- **#235** — 微调 Qwen3-TTS 分词器（PR #253 打开）
+- **#144** — 复制文本到剪贴板
 
-### Housekeeping / Triage Needed
+### 日常维护 / 需要分类
 
-| Issue | Reason |
+| Issue | 原因 |
 |-------|--------|
-| **#431**, **#408** | Spam — Chinese "free Claude API" promos. Close. |
-| **#398** ("Excelente") | Non-issue. Close. |
-| **#357** | Informational — project featured in Awesome MLX. Close after acknowledgement. |
-| **#374**, **#377** | Version-release questions, no bug. Close. |
-| **#306** ("voice model"), **#389** ("New model"), **#473** ("New functionality") | Title-only issues, no content. Request details or close. |
-| **#309** | Uninstall/cleanup question. Answer and close. |
-| **#241** | "How to use in Colab" — support question, not a bug. |
-| **#423** / **#485** / **#329** | Stale MLX fallback to 1.7B repo — fixed; 0.6B bf16 conversion now live on `mlx-community`, registry points at correct repo on both backends. |
-| **#336** / **#348** | TADA download/registration cluster — triage together. |
-| **#287** / **#275** / **#304** | macOS ARM import regressions on new version — likely one root cause. |
-| **#292**, **#349** | Possibly already fixed by merged PRs (#321/#412 and #345). Verify + close. |
+| **#431**, **#408** | 垃圾信息 — 中文"免费 Claude API"推广。关闭。 |
+| **#398** ("Excelente") | 非问题。关闭。 |
+| **#357** | 信息性 — 项目在 Awesome MLX 中展示。确认后关闭。 |
+| **#374**, **#377** | 版本发布问题，非错误。关闭。 |
+| **#306** ("voice model"), **#389** ("New model"), **#473** ("New functionality") | 仅标题问题，无内容。请求详细信息或关闭。 |
+| **#309** | 卸载/清理问题。回答并关闭。 |
+| **#241** | "如何在 Colab 中使用" — 支持问题，非错误。 |
+| **#423** / **#485** / **#329** | 陈旧的 MLX 回退到 1.7B 仓库 — 已修复；0.6B bf16 转换现已上线 `mlx-community`，注册表在两个后端上都指向正确的仓库。 |
+| **#336** / **#348** | TADA 下载/注册集群 — 一起分类。 |
+| **#287** / **#275** / **#304** | 新版本上的 macOS ARM 导入回归 — 可能是一个根本原因。 |
+| **#292**, **#349** | 可能已被合并的 PR（#321/#412 和 #345）修复。验证 + 关闭。 |
 
-**~70 older issues (pre-#170) not individually categorized above.** Most are long-tail support questions or duplicates of problems now addressed by the multi-engine / model-registry work. A dedicated backlog-sweep pass is overdue.
+**~70 个较旧的问题（#170 之前）未在上面单独分类。** 大多数是长期存在的支持问题或现在已通过多引擎/模型注册表工作解决的问题的重复。专门的积压清理检查已逾期。
 
-### Bugs (ongoing)
+### 错误（持续进行）
 
-| Category | Issues |
+| 类别 | Issues |
 |----------|--------|
-| Generation failures | #476, #467, #452, #459 (voice clone fetch error), #468 (tada-1b marked error), #437, #300, #301, #282 |
-| Audio quality | #456 (clipping errors v0.4.0), #436 (emotion labels), #333 (pitch/echo), #307 (by-model breakdown), #340 (all generations say "www...") |
-| Transcription | #371 (fails every time), #291 (extract transcription from generated audio) |
-| Effects / presets | #349 ("Failed to save" when creating effects presets — possibly fixed by merged #345) |
-| File ops | #477 (spacy_pkuseg dict missing on frozen Windows build), #472 (storage location change), #283 (allow longer files for voice creation + in-app trim), #350 (failed to add sample) |
-| History | #292 (can't delete failed generations — possibly fixed by merged #321/#412) |
-| Windows | #466 (install problem), #375 (WinError 5 access denied), #273 (port 8000 conflict), #201 (model doesn't stay loaded) |
-| Linux | #471 (thread-safe PULSE_SOURCE), #413 (Arch build), #409 (Kubuntu build), #351, #341 |
-| macOS | #441 (older macOS), #369 (malware flag), #334 (microphone permission), #287 (`check_model_inputs` ImportError — regression), #171 (ARM64 binary won't open) |
-| Profile/UI | #360 (Kokoro profile hides others — partly addressed by auto-switch), #299 (drag-drop on Win11), #329 (size selector state bug), #393 (stuck loading screen after reinstall to new dir) |
-| Integrations | #397 (SAMMI-bot 422 Unprocessable Entity) |
-| Audio playback / session | **#41** (macOS: Voicebox goes silent after another app takes audio output; restart restores it) — see deep-dive below |
-| Database | #174 (sqlite3 IntegrityError) |
+| 生成失败 | #476, #467, #452, #459（语音克隆获取错误）, #468（tada-1b 标记为错误）, #437, #300, #301, #282 |
+| 音频质量 | #456（v0.4.0 剪辑错误）, #436（情感标签）, #333（音调/回声）, #307（按模型细分）, #340（所有生成都说"www..."） |
+| 转录 | #371（每次都失败）, #291（从生成的音频中提取转录） |
+| 效果 / 预设 | #349（创建效果预设时"保存失败" — 可能已被合并的 #345 修复） |
+| 文件操作 | #477（冻结的 Windows 构建上缺少 spacy_pkuseg 字典）, #472（存储位置更改）, #283（允许更长的文件用于语音创建 + 应用内修剪）, #350（添加样本失败） |
+| 历史记录 | #292（无法删除失败的生成 — 可能已被合并的 #321/#412 修复） |
+| Windows | #466（安装问题）, #375（WinError 5 访问被拒绝）, #273（端口 8000 冲突）, #201（模型未保持加载状态） |
+| Linux | #471（线程安全的 PULSE_SOURCE）, #413（Arch 构建）, #409（Kubuntu 构建）, #351, #341 |
+| macOS | #441（较旧的 macOS）, #369（恶意软件标记）, #334（麦克风权限）, #287（`check_model_inputs` ImportError — 回归）, #171（ARM64 二进制文件无法打开） |
+| 配置文件/UI | #360（Kokoro 配置文件隐藏其他 — 部分通过自动切换解决）, #299（Win11 上的拖放）, #329（大小选择器状态错误）, #393（重新安装到新目录后加载屏幕卡住） |
+| 集成 | #397（SAMMI-bot 422 Unprocessable Entity） |
+| 音频播放 / 会话 | **#41**（macOS：另一个应用程序抢占音频输出后 Voicebox 静音；重新启动可恢复）— 参见下方深入分析 |
+| 数据库 | #174（sqlite3 IntegrityError） |
 
 ---
 
-## Existing Plan Documents — Status
+## 现有计划文档 — 状态
 
-| Document | Target Version | Status | Relevance |
+| 文档 | 目标版本 | 状态 | 相关性 |
 |----------|---------------|--------|-----------|
-| `TTS_PROVIDER_ARCHITECTURE.md` | v0.1.13 | **Partially superseded** by multi-engine arch + CUDA swap | Core concepts implemented differently than planned |
-| `CUDA_BACKEND_SWAP.md` | — | **Shipped** (PR #252) | CUDA binary download + backend restart |
-| `CUDA_BACKEND_SWAP_FINAL.md` | — | **Shipped** (PR #252) | Final implementation plan |
-| `EXTERNAL_PROVIDERS.md` | v0.2.0 | **Not started** | Remote server support |
-| `MLX_AUDIO.md` | — | **Shipped** | MLX backend is live |
-| `DOCKER_DEPLOYMENT.md` | v0.2.0 | **Shipped** (PR #161) | Docker + web deployment |
-| `OPENAI_SUPPORT.md` | v0.2.0 | **Not started** | OpenAI-compatible API layer |
-| `PR33_CUDA_PROVIDER_REVIEW.md` | — | **Reference** | Analysis of the original provider approach |
+| `TTS_PROVIDER_ARCHITECTURE.md` | v0.1.13 | **部分被取代**，由多引擎架构 + CUDA 切换取代 | 核心概念实现方式与计划不同 |
+| `CUDA_BACKEND_SWAP.md` | — | **已发布**（PR #252） | CUDA 二进制下载 + 后端重启 |
+| `CUDA_BACKEND_SWAP_FINAL.md` | — | **已发布**（PR #252） | 最终实施计划 |
+| `EXTERNAL_PROVIDERS.md` | v0.2.0 | **未开始** | 远程服务器支持 |
+| `MLX_AUDIO.md` | — | **已发布** | MLX 后端已上线 |
+| `DOCKER_DEPLOYMENT.md` | v0.2.0 | **已发布**（PR #161） | Docker + Web 部署 |
+| `OPENAI_SUPPORT.md` | v0.2.0 | **未开始** | OpenAI 兼容 API 层 |
+| `PR33_CUDA_PROVIDER_REVIEW.md` | — | **参考** | 对原始提供商方法的分析 |
 
 ---
 
-## New Model Integration — Landscape
+## 新模型集成 — 全景概览
 
-### Status Snapshot (2026-04-18)
+### 状态快照（2026-04-18）
 
-| Model | Cloning | Speed | Sample Rate | Languages | VRAM | Instruct | Cross-platform? | Status |
+| 模型 | 克隆 | 速度 | 采样率 | 语言 | VRAM | 指令 | 跨平台？ | 状态 |
 |-------|---------|-------|-------------|-----------|------|----------|-----------------|--------|
-| **Qwen3-TTS** | 10s zero-shot | Medium | 24 kHz | 10 | Medium | None | MLX + PyTorch | **Shipped** |
-| **Qwen CustomVoice** | Preset speakers | Medium | 24 kHz | 10 | Medium | **Yes** | PyTorch | **Shipped** (PR #328) |
-| **LuxTTS** | 3s zero-shot | 150x RT, CPU ok | 48 kHz | English | <1 GB | None | All | **Shipped** (PR #254) |
-| **Chatterbox MTL** | 5s zero-shot | Medium | 24 kHz | 23 | Medium | Partial — `exaggeration` | CPU/CUDA | **Shipped** (PR #257) |
-| **Chatterbox Turbo** | 5s zero-shot | Fast | 24 kHz | English | Low | Partial — inline tags | CPU/CUDA | **Shipped** (PR #258) |
-| **HumeAI TADA 1B/3B** | Zero-shot | 5x faster than LLM-TTS | 24 kHz | EN (1B), 10 (3B) | Medium | Partial — prosody | PyTorch | **Shipped** (PR #296) |
-| **Kokoro-82M** | Preset voices | CPU realtime | 24 kHz | 8 | Tiny (82M) | None | All | **Shipped** (PR #325) |
-| ~~**CosyVoice2-0.5B**~~ | 3-10s zero-shot | Very fast | 24 kHz | Multilingual | Low | **Yes** | — | **Abandoned** (PR #311) — poor output quality |
-| ~~**VoxCPM2**~~ | Zero-shot | ~0.15 RTF streaming | 48 kHz | 30 | Medium | Partial — parenthetical style | **CUDA-only in practice** | **Backlogged** (2026-04-18) — see notes above |
-| **Fish Speech** | 10-30s few-shot | Real-time | 24-44 kHz | 50+ | Medium | **Yes** — word-level inline | All | Candidate — license TBD |
-| **Fish Audio S2** | — | — | — | — | — | — | — | Candidate (#385) |
-| **XTTS-v2** | 6s zero-shot | Mid-GPU | 24 kHz | 17+ | Medium | Partial — style transfer from ref | All | Candidate — CPML license likely blocker |
-| **Pocket TTS** (Kyutai) | Zero-shot + streaming | >1x RT on CPU | — | English + several European (FR/DE/PT/IT/ES added by Feb 2026) | ~100M | None | CPU-first | Candidate — MIT |
-| **MOSS-TTS-Nano** | Zero-shot | **Realtime on 4 CPU cores** | 48 kHz stereo | 20 | 0.1B | Partial — MOSS-VoiceGenerator companion does text-to-voice design | All (ONNX CPU path dropped 2026-04-17) | **Top candidate** — Apache 2.0, released 2026-04-13, streaming |
-| **VibeVoice** (Microsoft) | — | — | — | Multi-speaker long-form (up to 90 min, 4 speakers) | 1.5B | — | — | Candidate (#172) — Stories-editor fit |
-| **index-tts2** | — | — | — | — | — | — | — | Candidate (#370) |
-| **Voxtral TTS** (Mistral) | Zero-shot (short clips) + 20 preset voices | Single-GPU | — | — | 4B (`Voxtral-4B-TTS-2603`) | Presets + cloning | CUDA (16 GB+ VRAM) | Candidate (#364) — frontier quality claim, open-weight |
-| **Dia / Dia2** | — | — | — | — | — | — | — | Watch — emotion-forward, but "rough edges" / artifacts per April reviews |
-| **IndicF5** | — | — | — | Indian languages | — | — | — | Candidate (#339) — fills Indic gap |
-| **MiniMax Cloud TTS** | — | Cloud | — | — | N/A (API) | — | N/A | Community PR #430, #331 — new direction (external API) |
-| **OmniVoice** | — | — | — | — | — | — | — | Candidate (#380) |
-| **RVC voice conversion** | N/A (STS) | — | — | — | — | N/A | All | New modality, not TTS (#407, #347) |
+| **Qwen3-TTS** | 10 秒零样本 | 中等 | 24 kHz | 10 | 中等 | 无 | MLX + PyTorch | **已发布** |
+| **Qwen CustomVoice** | 预设说话人 | 中等 | 24 kHz | 10 | 中等 | **是** | PyTorch | **已发布**（PR #328） |
+| **LuxTTS** | 3 秒零样本 | 150x RT, CPU 可 | 48 kHz | 英语 | <1 GB | 无 | 全部 | **已发布**（PR #254） |
+| **Chatterbox MTL** | 5 秒零样本 | 中等 | 24 kHz | 23 | 中等 | 部分 — `exaggeration` | CPU/CUDA | **已发布**（PR #257） |
+| **Chatterbox Turbo** | 5 秒零样本 | 快速 | 24 kHz | 英语 | 低 | 部分 — 内联标签 | CPU/CUDA | **已发布**（PR #258） |
+| **HumeAI TADA 1B/3B** | 零样本 | 比 LLM-TTS 快 5 倍 | 24 kHz | EN (1B), 10 (3B) | 中等 | 部分 — 韵律 | PyTorch | **已发布**（PR #296） |
+| **Kokoro-82M** | 预设语音 | CPU 实时 | 24 kHz | 8 | 极小 (82M) | 无 | 全部 | **已发布**（PR #325） |
+| ~~**CosyVoice2-0.5B**~~ | 3-10 秒零样本 | 非常快 | 24 kHz | 多语言 | 低 | **是** | — | **已放弃**（PR #311）— 输出质量差 |
+| ~~**VoxCPM2**~~ | 零样本 | ~0.15 RTF 流式 | 48 kHz | 30 | 中等 | 部分 — 括号风格 | **实际上仅 CUDA** | **已积压**（2026-04-18）— 参见上方说明 |
+| **Fish Speech** | 10-30 秒少样本 | 实时 | 24-44 kHz | 50+ | 中等 | **是** — 词级内联 | 全部 | 候选 — 许可证待定 |
+| **Fish Audio S2** | — | — | — | — | — | — | — | 候选（#385） |
+| **XTTS-v2** | 6 秒零样本 | 中端 GPU | 24 kHz | 17+ | 中等 | 部分 — 从参考进行风格迁移 | 全部 | 候选 — CPML 许可证可能是障碍 |
+| **Pocket TTS** (Kyutai) | 零样本 + 流式 | >1x RT 在 CPU 上 | — | 英语 + 几种欧洲语言（截至 2026 年 2 月增加了 FR/DE/PT/IT/ES） | ~100M | 无 | 优先 CPU | 候选 — MIT |
+| **MOSS-TTS-Nano** | 零样本 | **在 4 个 CPU 核心上实时** | 48 kHz 立体声 | 20 | 0.1B | 部分 — MOSS-VoiceGenerator 伴侣进行文本到语音设计 | 全部（ONNX CPU 路径于 2026-04-17 移除） | **首选候选** — Apache 2.0，2026-04-13 发布，流式 |
+| **VibeVoice** (Microsoft) | — | — | — | 多说话人长文本（最长 90 分钟，4 个说话人） | 1.5B | — | — | 候选（#172）— 适合故事编辑器 |
+| **index-tts2** | — | — | — | — | — | — | — | 候选（#370） |
+| **Voxtral TTS** (Mistral) | 零样本（短视频）+ 20 个预设语音 | 单 GPU | — | — | 4B (`Voxtral-4B-TTS-2603`) | 预设 + 克隆 | CUDA（16 GB+ VRAM） | 候选（#364）— 声称前沿质量，开放权重 |
+| **Dia / Dia2** | — | — | — | — | — | — | — | 关注 — 情感优先，但根据 4 月评论有"粗糙边缘"/伪影 |
+| **IndicF5** | — | — | — | 印度语言 | — | — | — | 候选（#339）— 填补印度语言空白 |
+| **MiniMax Cloud TTS** | — | 云 | — | — | 不适用（API） | — | 不适用 | 社区 PR #430, #331 — 新方向（外部 API） |
+| **OmniVoice** | — | — | — | — | — | — | — | 候选（#380） |
+| **RVC voice conversion** | 不适用（STS） | — | — | — | — | 不适用 | 全部 | 新模态，非 TTS（#407, #347） |
 
-**Watch list:** MioTTS-2.6B (fast LLM-based EN/JP, vLLM compatible), Oolel-Voices (Soynade Research, expressive modular control), Faster-Qwen-TTS (#335), Orpheus / Sesame CSM (on-device fine-tuning discussions), Fish Audio S2 Pro / Fish Speech V1.5 (benchmark leader but research/non-commercial license — same blocker as Fish Speech).
+**关注列表：** MioTTS-2.6B（基于 LLM 的快速 EN/JP，兼容 vLLM）、Oolel-Voices（Soynade Research，表现力模块化控制）、Faster-Qwen-TTS（#335）、Orpheus / Sesame CSM（设备端微调讨论）、Fish Audio S2 Pro / Fish Speech V1.5（基准领先但研究/非商业许可证 — 与 Fish Speech 相同的障碍）。
 
-**Deep-research pass (2026-04-18):** MOSS-TTS-Nano identified as the freshest high-alignment candidate — verified via [OpenMOSS/MOSS-TTS](https://github.com/OpenMOSS/MOSS-TTS) README (0.1B params, Apache 2.0, 48 kHz stereo, 4-core CPU realtime, streaming, released 2026-04-13). Dedicated repo: [OpenMOSS/MOSS-TTS-Nano](https://github.com/OpenMOSS/MOSS-TTS-Nano). Voxtral TTS verified on HF as `mistralai/Voxtral-4B-TTS-2603`.
+**深度研究检查（2026-04-18）：** MOSS-TTS-Nano 被确定为最新鲜的高对齐候选 — 通过 [OpenMOSS/MOSS-TTS](https://github.com/OpenMOSS/MOSS-TTS) README 验证（0.1B 参数，Apache 2.0，48 kHz 立体声，4 核 CPU 实时，流式，2026-04-13 发布）。专用仓库：[OpenMOSS/MOSS-TTS-Nano](https://github.com/OpenMOSS/MOSS-TTS-Nano)。Voxtral TTS 在 HF 上验证为 `mistralai/Voxtral-4B-TTS-2603`。
 
-#### Active Evaluation Criteria (learned from cycle)
+#### 活跃评估标准（从周期中学习）
 
-1. **Cross-platform first.** MLX is a primary backend for our Apple Silicon user base. CUDA-only models require platform gating that doesn't exist yet — shipping one sets a precedent (see VoxCPM notes, issues #419/#420).
-2. **PyPI + Apache/MIT licensing preferred.** Heavy deps, git-only installs, and `--no-deps` workarounds are expensive to maintain (Chatterbox taught us this).
-3. **Output quality is non-negotiable.** CosyVoice was abandoned despite the best instruct API.
-4. **Instruct support fills a real gap** (#173, #224, #303). Qwen CustomVoice partially addresses it with preset speakers; zero-shot clone-with-instruct is still unmet.
-5. **Long-form + streaming are user-requested** (#363, #365, #464). Candidates with native streaming (Pocket TTS, Fish Speech) get extra weight.
+1. **跨平台优先。** MLX 是我们 Apple Silicon 用户群的主要后端。仅 CUDA 的模型需要尚不存在的平台门控 — 发布一个会开创先例（参见 VoxCPM 说明，issues #419/#420）。
+2. **首选 PyPI + Apache/MIT 许可。** 繁重的依赖项、仅 git 的安装和 `--no-deps` 变通方法维护成本高（Chatterbox 教会了我们这一点）。
+3. **输出质量不可妥协。** CosyVoice 尽管有最好的指令 API，但仍被放弃。
+4. **指令支持填补了真正的空白**（#173、#224、#303）。Qwen CustomVoice 通过预设说话人部分解决了这个问题；零样本克隆带指令仍然未满足。
+5. **长文本 + 流式是用户要求的**（#363、#365、#464）。具有原生流式的候选（Pocket TTS、Fish Speech）获得额外权重。
 
-### Adding a New Engine (Now Straightforward)
+### 添加新引擎（现在很简单）
 
-With the model config registry and shared `EngineModelSelector` component, adding a new TTS engine requires:
+借助模型配置注册表和共享的 `EngineModelSelector` 组件，添加新的 TTS 引擎需要：
 
-1. **Create `backend/backends/<engine>_backend.py`** — implement `TTSBackend` protocol (~200-300 lines)
-2. **Register in `backend/backends/__init__.py`** — add `ModelConfig` entry + `TTS_ENGINES` entry + factory elif
-3. **Update `backend/models.py`** — add engine name to regex
-4. **Update frontend** — add to engine union type, `EngineModelSelector` options, form schema, language map, profile type gating (icons/labels ~9 files per grep of `kokoro`)
+1. **创建 `backend/backends/<engine>_backend.py`** — 实现 `TTSBackend` 协议（约 200-300 行）
+2. **在 `backend/backends/__init__.py` 中注册** — 添加 `ModelConfig` 条目 + `TTS_ENGINES` 条目 + 工厂 elif
+3. **更新 `backend/models.py`** — 将引擎名称添加到正则表达式
+4. **更新前端** — 添加到引擎联合类型、`EngineModelSelector` 选项、表单模式、语言映射、配置文件类型门控（图标/标签，根据对 `kokoro` 的 grep 约 9 个文件）
 
-`main.py` requires **zero changes** — the registry handles all dispatch automatically.
+`main.py` **需要零更改** — 注册表自动处理所有分派。
 
-**Platform gating doesn't exist yet.** If we add a CUDA-only model (e.g. VoxCPM), we need a new `requires_cuda` (or more generally `requires: list[device]`) flag on `ModelConfig`, plumbed through `/models` API and surfaced in `ModelManagement.tsx` and `EngineModelSelector.tsx` as a lock icon + "Requires NVIDIA GPU" state. Backend should hard-error at `load_model()` as a safety net.
+**平台门控尚不存在。** 如果我们添加仅 CUDA 的模型（例如 VoxCPM），我们需要在 `ModelConfig` 上添加一个新的 `requires_cuda`（或更通用的 `requires: list[device]`）标志，通过 `/models` API 连接，并在 `ModelManagement.tsx` 和 `EngineModelSelector.tsx` 中显示为锁定图标 + "需要 NVIDIA GPU" 状态。后端应在 `load_model()` 处硬错误作为安全网。
 
-Total effort: **~1 day** for a well-documented model with a PyPI package, cross-platform. **~2 days** if platform gating is required. See [`content/docs/developer/tts-engines.mdx`](content/docs/developer/tts-engines.mdx) for the full guide.
-
----
-
-## Architectural Bottlenecks
-
-### ~~1. Single Backend Singleton~~ — RESOLVED
-
-The singleton TTS backend was replaced with a thread-safe per-engine registry in PR #254. Multiple engines can now be loaded simultaneously.
-
-### ~~2. `main.py` Dispatch Point Duplication~~ — RESOLVED
-
-Previously, each engine required updates to 6+ hardcoded dispatch maps across `main.py` (~320 lines of if/elif chains). A model config registry in `backend/backends/__init__.py` now centralizes all model metadata (`ModelConfig` dataclass) with helper functions (`load_engine_model()`, `check_model_loaded()`, `engine_needs_trim()`, etc.). Adding a new engine requires zero changes to `main.py`.
-
-### ~~3. Model Config is Scattered~~ — RESOLVED
-
-Model identifiers, HF repo IDs, display names, and engine metadata are now consolidated in the `ModelConfig` registry. Backend-aware branching (e.g. MLX vs PyTorch Qwen repo IDs) happens inside the registry. Frontend model options are centralized in `EngineModelSelector.tsx`.
-
-### 4. Voice Prompt Cache Assumes PyTorch Tensors
-
-`backend/utils/cache.py` uses `torch.save()` / `torch.load()`. LuxTTS, Chatterbox, and Kokoro backends work around this by storing reference audio paths (or preset voice IDs) instead of tensors in their voice prompt dicts. Not ideal but functional.
-
-### 5. ~~Frontend Assumes Qwen Model Sizes~~ — RESOLVED
-
-The generation form now uses a flat model dropdown with engine-based routing. Per-engine language filtering is in place. Model size is only sent for Qwen / Qwen CustomVoice.
-
-### 6. No Platform Gating on Models — NEW
-
-`ModelConfig` has no way to express hardware requirements. Every engine is shown to every user, regardless of whether it'll actually load. Users on non-CUDA platforms discover failure at load time (or not at all — some fall back silently to CPU and never complete). Blocks shipping CUDA-only engines (VoxCPM) and would improve the Intel Arc / ROCm / CPU-only UX today. See `ModelConfig` TODO: add `requires: list[Literal["cuda", "mps", "xpu", "cpu", "rocm"]]` or equivalent, plumb through `/models` API, render in `ModelManagement.tsx` + `EngineModelSelector.tsx`.
-
-### 7. Engine Sprawl — NEW
-
-Seven TTS engines shipped, more candidates queued. Issue #419 asks for a first-class vs experimental distinction. Related: issue #420 asks for formalized platform support tiers. Combined, these would let us ship more engines more confidently with clearer expectations for users.
+总工作量：**约 1 天**，对于文档完善且具有 PyPI 包、跨平台的模型。**约 2 天**，如果需要平台门控。参见 [`content/docs/developer/tts-engines.mdx`](content/docs/developer/tts-engines.mdx) 获取完整指南。
 
 ---
 
-## Recommended Priorities
+## 架构瓶颈
 
-### Tier 1 — Ship Now
+### ~~1. 单一后端单例~~ — 已解决
 
-| Priority | PR/Item | Impact | Effort |
-|----------|---------|--------|--------|
-| 1 | **RTX 50-series / Blackwell diagnostic** — detect stale CUDA binary vs GPU arch, prompt re-download (#417, #400, #396, #395, #390, #362) | Large cluster of user-blocking errors | Medium |
-| 2 | **CustomVoice download failures** (#475, #445) | New engine blocked on MAC/Win — regression triage | Medium |
-| 3 | **50k char limit on GPU** (#464) | Regression — chunking should handle this | Medium |
-| 4 | Close PR #311 (CosyVoice) and dedupe #331/#430 (MiniMax) | Housekeeping | None |
-| 5 | **PR #443** — infinite offline retry loop | Bug fix, reviewable | Low |
-| 6 | **PR #465** — define tier-1 / tier-2 platforms | Unblocks engine-sprawl decision (#419) | Low |
-| 7 | **PR #463** — docker registry auto-publish | Community PR, low risk | Low |
-| 8 | **#253** — 48kHz speech tokenizer | Quality improvement for Qwen | Medium |
-| 9 | **Kokoro profile UX** (#360) — partially addressed by auto-switch | Polish | Low |
+单一 TTS 后端已在 PR #254 中被线程安全的按引擎注册表取代。现在可以同时加载多个引擎。
 
-### Tier 2 — Feature Work
+### ~~2. `main.py` 分派点重复~~ — 已解决
 
-| Priority | Item | Impact | Effort |
+以前，每个引擎都需要更新 `main.py` 中 6 个以上的硬编码分派映射（约 320 行的 if/elif 链）。`backend/backends/__init__.py` 中的模型配置注册表现在集中了所有模型元数据（`ModelConfig` 数据类），并带有辅助函数（`load_engine_model()`、`check_model_loaded()`、`engine_needs_trim()` 等）。添加新引擎需要对 `main.py` 进行零更改。
+
+### ~~3. 模型配置分散~~ — 已解决
+
+模型标识符、HF 仓库 ID、显示名称和引擎元数据现在合并到 `ModelConfig` 注册表中。后端感知的分支（例如 MLX vs PyTorch Qwen 仓库 ID）在注册表内部发生。前端模型选项集中在 `EngineModelSelector.tsx` 中。
+
+### 4. 语音提示缓存假设 PyTorch 张量
+
+`backend/utils/cache.py` 使用 `torch.save()` / `torch.load()`。LuxTTS、Chatterbox 和 Kokoro 后端通过在其语音提示字典中存储参考音频路径（或预设语音 ID）而不是张量来解决此问题。不理想但功能正常。
+
+### 5. ~~前端假设 Qwen 模型大小~~ — 已解决
+
+生成表单现在使用扁平模型下拉菜单，并带有基于引擎的路由。按引擎的语言过滤已到位。模型大小仅针对 Qwen / Qwen CustomVoice 发送。
+
+### 6. 模型上无平台门控 — 新增
+
+`ModelConfig` 无法表达硬件要求。每个引擎都显示给每个用户，无论它是否真的能加载。非 CUDA 平台上的用户在加载时发现失败（或者根本发现不了 — 有些静默回退到 CPU 并且永远不会完成）。阻止发布仅 CUDA 的引擎（VoxCPM），并且会改善今天 Intel Arc / ROCm / 仅 CPU 的 UX。参见 `ModelConfig` TODO：添加 `requires: list[Literal["cuda", "mps", "xpu", "cpu", "rocm"]]` 或等效项，通过 `/models` API 连接，在 `ModelManagement.tsx` + `EngineModelSelector.tsx` 中渲染。
+
+### 7. 引擎膨胀 — 新增
+
+已发布七个 TTS 引擎，更多候选在排队。Issue #419 要求区分头等和实验性。相关：issue #420 要求正式化平台支持层级。结合起来，这些将使我们能够更自信地发布更多引擎，并为用户提供更清晰的期望。
+
+---
+
+## 推荐优先级
+
+### 第一层 — 立即发布
+
+| 优先级 | PR/项目 | 影响 | 工作量 |
+|----------|---------|--------|----------|
+| 1 | **RTX 50 系列 / Blackwell 诊断** — 检测陈旧的 CUDA 二进制文件与 GPU 架构，提示重新下载（#417、#400、#396、#395、#390、#362） | 大量用户阻塞错误集群 | 中等 |
+| 2 | **CustomVoice 下载失败**（#475、#445） | 新引擎在 MAC/Win 上被阻塞 — 回归分类 | 中等 |
+| 3 | **GPU 上的 50k 字符限制**（#464） | 回归 — 分块应该处理这个 | 中等 |
+| 4 | 关闭 PR #311（CosyVoice）并对 #331/#430（MiniMax）去重 | 日常维护 | 无 |
+| 5 | **PR #443** — 无限离线重试循环 | 错误修复，可审查 | 低 |
+| 6 | **PR #465** — 定义一级 / 二级平台 | 解除引擎膨胀决策的阻塞（#419） | 低 |
+| 7 | **PR #463** — Docker 注册表自动发布 | 社区 PR，低风险 | 低 |
+| 8 | **#253** — 48kHz 语音分词器 | Qwen 的质量改进 | 中等 |
+| 9 | **Kokoro 配置文件 UX**（#360）— 部分通过自动切换解决 | 打磨 | 低 |
+
+### 第二层 — 功能工作
+
+| 优先级 | 项目 | 影响 | 工作量 |
 |----------|------|--------|--------|
-| 1 | **Engine tier system** (#419) — first-class vs experimental, platform gating in `ModelConfig` | Unblocks CUDA-only engines (VoxCPM, etc.) and frontend polish | Medium |
-| 2 | **Frontend tech-debt burn-down** (#421) + code-split (#422) | Before gating CI on Biome | Medium |
-| 3 | **#154** — Audiobook tab | Long-form users. Chunking + queue shipped. | Medium |
-| 4 | **UI i18n** (#411 PR offer, #392, #261) | Chinese UI + general localization | Medium |
-| 5 | **#225** — Custom HuggingFace models | User-supplied models. Needs rework. | High |
-| 6 | OpenAI-compatible API (plan doc exists) — see also #448 (API for non-Qwen) | Low effort once API is stable | Low |
-| 7 | LoRA fine-tuning (PR #195) | Complex, needs rework for multi-engine | Very High |
-| 8 | Streaming for non-MLX engines | Currently MLX-only | Medium |
-| 9 | Voice-to-voice / RVC (#407, #347) | New modality — different arch shape | High |
+| 1 | **引擎层级系统**（#419）— 头等 vs 实验性，`ModelConfig` 中的平台门控 | 解除仅 CUDA 引擎（VoxCPM 等）的阻塞并打磨前端 | 中等 |
+| 2 | **前端技术债务清理**（#421）+ 代码分割（#422） | 在门控 CI 使用 Biome 之前 | 中等 |
+| 3 | **#154** — 有声书标签 | 长文本用户。分块 + 队列已发布。 | 中等 |
+| 4 | **UI i18n**（#411 PR 提议、#392、#261） | 中文 UI + 通用本地化 | 中等 |
+| 5 | **#225** — 自定义 HuggingFace 模型 | 用户提供的模型。需要重做。 | 高 |
+| 6 | OpenAI 兼容 API（计划文档存在）— 另见 #448（非 Qwen 的 API） | API 稳定后工作量低 | 低 |
+| 7 | LoRA 微调（PR #195） | 复杂，需要为多引擎重做 | 非常高 |
+| 8 | 非 MLX 引擎的流式 | 目前仅 MLX | 中等 |
+| 9 | 语音到语音 / RVC（#407、#347） | 新模态 — 不同的架构形态 | 高 |
 
-### Tier 3 — Future Engines (cross-platform preferred)
+### 第三层 — 未来引擎（首选跨平台）
 
-| Priority | Item | Notes |
+| 优先级 | 项目 | 备注 |
 |----------|------|-------|
-| 1 | **MOSS-TTS-Nano** | 0.1B, Apache 2.0, 4-core CPU realtime, 48 kHz stereo, streaming, 20 langs, released 2026-04-13. Best alignment with our criteria. Verify install ergonomics before committing. |
-| 2 | **Pocket TTS** (Kyutai) | CPU-first 100M model. MIT. Fills streaming gap without CUDA dependency. Several European langs added by Feb 2026. |
-| 3 | **IndicF5** | Fills Indian-language gap (#339). Closes many language-request issues. |
-| 4 | **VibeVoice** (Microsoft, #172) | 1.5B, long-form multi-speaker (up to 90 min, 4 speakers). Strong Stories-editor fit. |
-| 5 | **Voxtral TTS** (Mistral, #364) | 4B presets+cloning. Frontier quality claim, but 16 GB+ VRAM — would need the platform-tier work first. |
-| 6 | **Fish Speech / Fish Audio S2** | 50+ langs, word-level instruct. **License clarification first.** (#385) |
-| 7 | **XTTS-v2** | 17+ langs, mature pip. CPML likely kills commercial use — verify. |
-| 8 | **index-tts2** (#370) | Unvetted. |
-| — | ~~**VoxCPM2**~~ | **Backlogged** — CUDA-only upstream. Revisit when tier system ships or MPS bugs are fixed upstream. |
+| 1 | **MOSS-TTS-Nano** | 0.1B，Apache 2.0，4 核 CPU 实时，48 kHz 立体声，流式，20 种语言，2026-04-13 发布。与我们标准的最佳对齐。在承诺之前验证安装可用性。 |
+| 2 | **Pocket TTS** (Kyutai) | 优先 CPU 的 100M 模型。MIT。填补流式空白，无需 CUDA 依赖。截至 2026 年 2 月增加了几种欧洲语言。 |
+| 3 | **IndicF5** | 填补印度语言空白（#339）。关闭许多语言请求问题。 |
+| 4 | **VibeVoice** (Microsoft, #172) | 1.5B，长文本多说话人（最长 90 分钟，4 个说话人）。非常适合故事编辑器。 |
+| 5 | **Voxtral TTS** (Mistral, #364) | 4B 预设+克隆。声称前沿质量，但需要 16 GB+ VRAM — 需要先完成平台层级工作。 |
+| 6 | **Fish Speech / Fish Audio S2** | 50+ 种语言，词级指令。**首先澄清许可证。**（#385） |
+| 7 | **XTTS-v2** | 17+ 种语言，成熟的 pip。CPML 可能扼杀商业用途 — 验证。 |
+| 8 | **index-tts2**（#370） | 未经审查。 |
+| — | ~~**VoxCPM2**~~ | **已积压** — 上游仅 CUDA。当层级系统发布或 MPS 错误在上游修复时重新审视。 |
 
-### ~~Previously Prioritized — Now Done~~
+### ~~先前优先 — 现已完成~~
 
-- ~~Kokoro 82M — finish integration~~ **Shipped** (PR #325)
-- ~~Qwen CustomVoice~~ **Shipped** (PR #328)
-- ~~Intel Arc (XPU) support~~ **Shipped** (PR #320)
-- ~~Blackwell CUDA~~ **Shipped** (PR #401, follow-up work open)
-- ~~Generation cancellation~~ **Shipped** (PR #444)
-- ~~macOS Intel x86_64~~ **Shipped** (PR #416)
+- ~~Kokoro 82M — 完成集成~~ **已发布**（PR #325）
+- ~~Qwen CustomVoice~~ **已发布**（PR #328）
+- ~~Intel Arc (XPU) 支持~~ **已发布**（PR #320）
+- ~~Blackwell CUDA~~ **已发布**（PR #401，后续工作开放）
+- ~~生成取消~~ **已发布**（PR #444）
+- ~~macOS Intel x86_64~~ **已发布**（PR #416）
 
 ---
 
-## Branch Inventory
+## 分支清单
 
-| Branch | PR | Status | Notes |
+| 分支 | PR | 状态 | 备注 |
 |--------|-----|--------|-------|
-| `voicebox-new-models` | — | **Active** | New model research (Fish Speech, Pocket TTS, VibeVoice, etc.); VoxCPM evaluated & backlogged |
-| `fix/kokoro-pyinstaller-source-files` | — | Active | Kokoro frozen-build source bundling (parent of `voicebox-new-models`) |
-| `feat/cosyvoice-engine` | #311 | Open — closing | CosyVoice2/3 — abandoned, poor quality |
-| `feat/kokoro` | #325 | **Merged** | Kokoro 82M + voice profile type system |
-| `feat/qwen-custom-voice` | #328 | **Merged** | Qwen CustomVoice preset engine |
-| `feat/chatterbox-turbo` | #258 | **Merged** | Chatterbox Turbo + per-engine languages |
-| `feat/chatterbox` | #257 | **Merged** | Chatterbox Multilingual |
-| `feat/luxtts` | #254 | **Merged** | LuxTTS + multi-engine arch |
+| `voicebox-new-models` | — | **活跃** | 新模型研究（Fish Speech、Pocket TTS、VibeVoice 等）；VoxCPM 已评估并积压 |
+| `fix/kokoro-pyinstaller-source-files` | — | 活跃 | Kokoro 冻结构建源码打包（`voicebox-new-models` 的父分支） |
+| `feat/cosyvoice-engine` | #311 | 打开 — 关闭中 | CosyVoice2/3 — 已放弃，质量差 |
+| `feat/kokoro` | #325 | **已合并** | Kokoro 82M + 语音配置文件类型系统 |
+| `feat/qwen-custom-voice` | #328 | **已合并** | Qwen CustomVoice 预设引擎 |
+| `feat/chatterbox-turbo` | #258 | **已合并** | Chatterbox Turbo + 按引擎语言 |
+| `feat/chatterbox` | #257 | **已合并** | Chatterbox Multilingual |
+| `feat/luxtts` | #254 | **已合并** | LuxTTS + 多引擎架构 |
 
 ---
 
-## Quick Reference: API Endpoints
+## 快速参考：API 端点
 
 <details>
-<summary>All current endpoints</summary>
+<summary>所有当前端点</summary>
 
-| Endpoint | Method | Purpose |
+| 端点 | 方法 | 用途 |
 |----------|--------|---------|
-| `/health` | GET | Health check, model/GPU status |
-| `/profiles` | POST, GET | Create/list voice profiles |
-| `/profiles/{id}` | GET, PUT, DELETE | Profile CRUD |
-| `/profiles/{id}/samples` | POST, GET | Add/list voice samples |
-| `/profiles/{id}/avatar` | POST, GET, DELETE | Avatar management |
-| `/profiles/{id}/export` | GET | Export profile as ZIP |
-| `/profiles/import` | POST | Import profile from ZIP |
-| `/generate` | POST | Generate speech (engine param selects TTS backend) |
-| `/generate/stream` | POST | Stream speech (MLX only) |
-| `/history` | GET | List generation history |
-| `/history/{id}` | GET, DELETE | Get/delete generation |
-| `/history/{id}/export` | GET | Export generation ZIP |
-| `/history/{id}/export-audio` | GET | Export audio only |
-| `/transcribe` | POST | Transcribe audio (Whisper) |
-| `/models/status` | GET | All model statuses (Qwen, LuxTTS, Chatterbox, Chatterbox Turbo, TADA, Whisper) |
-| `/models/download` | POST | Trigger model download |
-| `/models/download/cancel` | POST | Cancel/dismiss download |
-| `/models/{name}` | DELETE | Delete downloaded model |
-| `/models/load` | POST | Load model into memory |
-| `/models/unload` | POST | Unload model |
-| `/models/progress/{name}` | GET | SSE download progress |
-| `/tasks/active` | GET | Active downloads/generations (with inline progress) |
-| `/stories` | POST, GET | Create/list stories |
-| `/stories/{id}` | GET, PUT, DELETE | Story CRUD |
-| `/stories/{id}/items` | POST, GET | Story items CRUD |
-| `/stories/{id}/export` | GET | Export story audio |
-| `/channels` | POST, GET | Audio channel CRUD |
-| `/channels/{id}` | PUT, DELETE | Channel update/delete |
-| `/cache/clear` | POST | Clear voice prompt cache |
-| `/server/cuda/status` | GET | CUDA binary availability |
-| `/server/cuda/download` | POST | Download CUDA binary |
-| `/server/cuda/switch` | POST | Switch to CUDA backend |
+| `/health` | GET | 健康检查，模型/GPU 状态 |
+| `/profiles` | POST, GET | 创建/列出语音配置文件 |
+| `/profiles/{id}` | GET, PUT, DELETE | 配置文件 CRUD |
+| `/profiles/{id}/samples` | POST, GET | 添加/列出语音样本 |
+| `/profiles/{id}/avatar` | POST, GET, DELETE | 头像管理 |
+| `/profiles/{id}/export` | GET | 将配置文件导出为 ZIP |
+| `/profiles/import` | POST | 从 ZIP 导入配置文件 |
+| `/generate` | POST | 生成语音（engine 参数选择 TTS 后端） |
+| `/generate/stream` | POST | 流式语音（仅 MLX） |
+| `/history` | GET | 列出生成历史记录 |
+| `/history/{id}` | GET, DELETE | 获取/删除生成记录 |
+| `/history/{id}/export` | GET | 导出生成记录 ZIP |
+| `/history/{id}/export-audio` | GET | 仅导出音频 |
+| `/transcribe` | POST | 转录音频（Whisper） |
+| `/models/status` | GET | 所有模型状态（Qwen、LuxTTS、Chatterbox、Chatterbox Turbo、TADA、Whisper） |
+| `/models/download` | POST | 触发模型下载 |
+| `/models/download/cancel` | POST | 取消/关闭下载 |
+| `/models/{name}` | DELETE | 删除已下载的模型 |
+| `/models/load` | POST | 将模型加载到内存中 |
+| `/models/unload` | POST | 卸载模型 |
+| `/models/progress/{name}` | GET | SSE 下载进度 |
+| `/tasks/active` | GET | 活跃的下载/生成（带内联进度） |
+| `/stories` | POST, GET | 创建/列出故事 |
+| `/stories/{id}` | GET, PUT, DELETE | 故事 CRUD |
+| `/stories/{id}/items` | POST, GET | 故事项目 CRUD |
+| `/stories/{id}/export` | GET | 导出故事音频 |
+| `/channels` | POST, GET | 音频通道 CRUD |
+| `/channels/{id}` | PUT, DELETE | 通道更新/删除 |
+| `/cache/clear` | POST | 清除语音提示缓存 |
+| `/server/cuda/status` | GET | CUDA 二进制文件可用性 |
+| `/server/cuda/download` | POST | 下载 CUDA 二进制文件 |
+| `/server/cuda/switch` | POST | 切换到 CUDA 后端 |
 
 </details>

@@ -5,26 +5,26 @@
 <h1 align="center">Voicebox</h1>
 
 <p align="center">
-  <strong>The open-source AI voice studio.</strong><br/>
-  Clone any voice. Generate speech. Dictate into any app. Talk to agents in voices you own.<br/>
-  The full voice I/O stack, running locally on your machine.
+  <strong>开源 AI 语音工作室。</strong><br/>
+  克隆任意声音。生成语音。在任何应用中听写。用你拥有的声音与智能体对话。<br/>
+  完整的语音输入/输出栈，在你的本地机器上运行。
 </p>
 
 <p align="center">
   <a href="https://github.com/jamiepine/voicebox/releases">
-    <img src="https://img.shields.io/github/downloads/jamiepine/voicebox/total?style=flat&color=blue" alt="Downloads" />
+    <img src="https://img.shields.io/github/downloads/jamiepine/voicebox/total?style=flat&color=blue" alt="下载量" />
   </a>
   <a href="https://github.com/jamiepine/voicebox/releases/latest">
-    <img src="https://img.shields.io/github/v/release/jamiepine/voicebox?style=flat" alt="Release" />
+    <img src="https://img.shields.io/github/v/release/jamiepine/voicebox?style=flat" alt="版本" />
   </a>
   <a href="https://github.com/jamiepine/voicebox/stargazers">
-    <img src="https://img.shields.io/github/stars/jamiepine/voicebox?style=flat" alt="Stars" />
+    <img src="https://img.shields.io/github/stars/jamiepine/voicebox?style=flat" alt="星标" />
   </a>
   <a href="https://github.com/jamiepine/voicebox/blob/main/LICENSE">
-    <img src="https://img.shields.io/github/license/jamiepine/voicebox?style=flat" alt="License" />
+    <img src="https://img.shields.io/github/license/jamiepine/voicebox?style=flat" alt="许可证" />
   </a>
   <a href="https://deepwiki.com/jamiepine/voicebox">
-    <img src="https://img.shields.io/static/v1?label=Ask&message=DeepWiki&color=5B6EF7" alt="Ask DeepWiki" />
+    <img src="https://img.shields.io/static/v1?label=提问&message=DeepWiki&color=5B6EF7" alt="向 DeepWiki 提问" />
   </a>
 </p>
 
@@ -34,282 +34,279 @@
 
 <p align="center">
   <a href="https://voicebox.sh">voicebox.sh</a> •
-  <a href="https://docs.voicebox.sh">Docs</a> •
-  <a href="#download">Download</a> •
-  <a href="#features">Features</a> •
+  <a href="https://docs.voicebox.sh">文档</a> •
+  <a href="#download">下载</a> •
+  <a href="#features">功能特性</a> •
   <a href="#api">API</a> •
-  <a href="docs/content/docs/overview/troubleshooting.mdx">Troubleshooting</a>
+  <a href="docs/content/docs/overview/troubleshooting.mdx">故障排除</a>
 </p>
 
 <br/>
 
 <p align="center">
   <a href="https://voicebox.sh">
-    <img src="landing/public/assets/app-screenshot-1.webp" alt="Voicebox App Screenshot" width="800" />
+    <img src="landing/public/assets/app-screenshot-1.webp" alt="Voicebox 应用截图" width="800" />
   </a>
 </p>
 
 <p align="center">
-  <em>Click the image above to watch the demo video on <a href="https://voicebox.sh">voicebox.sh</a></em>
+  <em>点击上方图片在 <a href="https://voicebox.sh">voicebox.sh</a> 观看演示视频</em>
 </p>
 
 <br/>
 
 <p align="center">
-  <img src="landing/public/assets/app-screenshot-2.webp" alt="Voicebox Screenshot 2" width="800" />
+  <img src="landing/public/assets/app-screenshot-2.webp" alt="Voicebox 截图 2" width="800" />
 </p>
 
 <p align="center">
-  <img src="landing/public/assets/app-screenshot-3.webp" alt="Voicebox Screenshot 3" width="800" />
+  <img src="landing/public/assets/app-screenshot-3.webp" alt="Voicebox 截图 3" width="800" />
 </p>
 
 <br/>
 
-## What is Voicebox?
+## Voicebox 是什么？
 
-Voicebox is a **local-first AI voice studio** — a free and open-source alternative to **ElevenLabs** and **WisprFlow** in one app. Clone voices from a few seconds of audio, generate speech in 23 languages across 7 TTS engines, dictate into any text field with a global hotkey, and give any MCP-aware AI agent a voice of your choosing.
+Voicebox 是一个**本地优先的 AI 语音工作室** —— 一个集成了 **ElevenLabs** 和 **WisprFlow** 功能的免费开源替代品。从几秒钟的音频中克隆声音，在 7 个 TTS 引擎中支持 23 种语言生成语音，使用全局热键在任何文本字段中听写，并为你选择的任何支持 MCP 的 AI 智能体赋予声音。
 
-The two cloud incumbents sit on opposite halves of the voice I/O loop — ElevenLabs on output, WisprFlow on input. Voicebox does both, bridges them with a bundled local LLM for refinement and per-profile personas, and runs the whole thing on your machine.
+目前的两大云服务商分别占据语音输入/输出循环的两端 —— ElevenLabs 负责输出，WisprFlow 负责输入。Voicebox 两者兼顾，通过一个捆绑的本地 LLM 进行精炼和按配置文件设置角色，将它们连接起来，并在你的机器上运行所有功能。
 
-- **Complete privacy** — models, voice data, and captures never leave your machine
-- **7 TTS engines** — Qwen3-TTS, Qwen CustomVoice, LuxTTS, Chatterbox Multilingual, Chatterbox Turbo, HumeAI TADA, and Kokoro
-- **Voice cloning and preset voices** — zero-shot cloning from a reference sample, or 50+ curated preset voices via Kokoro and Qwen CustomVoice
-- **23 languages** — from English to Arabic, Japanese, Hindi, Swahili, and more
-- **Post-processing effects** — pitch shift, reverb, delay, chorus, compression, and filters
-- **Expressive speech** — paralinguistic tags like `[laugh]`, `[sigh]`, `[gasp]` via Chatterbox Turbo; natural-language delivery control via Qwen CustomVoice
-- **Unlimited length** — auto-chunking with crossfade for scripts, articles, and chapters
-- **Stories editor** — multi-track timeline for conversations, podcasts, and narratives
-- **Voice input** — global dictation hotkey with push-to-talk and toggle modes, accessibility-verified auto-paste on macOS, in-app mic on every text field, Whisper-based STT
-- **Agent voice output** — one tool call (`voicebox.speak`) and any MCP-aware agent (Claude Code, Cursor, Cline) speaks to you in a voice you've cloned
-- **Voice personalities** — attach a free-form persona to any voice profile, then Compose, Rewrite, or Respond via a bundled local LLM — agents can invoke the same modes over MCP
-- **API-first** — REST API plus a built-in MCP server for integrating voice I/O into your own apps and agents
-- **Native performance** — built with Tauri (Rust), not Electron
-- **Runs everywhere** — macOS (MLX/Metal), Windows (CUDA), Linux, AMD ROCm, Intel Arc, Docker
-
----
-
-## Download
-
-| Platform              | Download                                               |
-| --------------------- | ------------------------------------------------------ |
-| macOS (Apple Silicon) | [Download DMG](https://voicebox.sh/download/mac-arm)   |
-| macOS (Intel)         | [Download DMG](https://voicebox.sh/download/mac-intel) |
-| Windows               | [Download MSI](https://voicebox.sh/download/windows)   |
-| Docker                | `docker compose up`                                    |
-
-> **[View all binaries →](https://github.com/jamiepine/voicebox/releases/latest)**
-
-> **Linux** — Pre-built binaries are not yet available. See [voicebox.sh/linux-install](https://voicebox.sh/linux-install) for build-from-source instructions.
-
-> **Having trouble?** See the [Troubleshooting Guide](docs/content/docs/overview/troubleshooting.mdx) for common install, generation, model-download, and GPU issues.
+- **完全隐私** —— 模型、语音数据和捕获内容永远不会离开你的机器
+- **7 个 TTS 引擎** —— Qwen3-TTS、Qwen CustomVoice、LuxTTS、Chatterbox Multilingual、Chatterbox Turbo、HumeAI TADA 和 Kokoro
+- **语音克隆和预设声音** —— 从参考样本进行零样本克隆，或通过 Kokoro 和 Qwen CustomVoice 使用 50 多个精选预设声音
+- **23 种语言** —— 从英语到阿拉伯语、日语、印地语、斯瓦希里语等
+- **后处理效果** —— 音高偏移、混响、延迟、合唱、压缩和滤波器
+- **富有表现力的语音** —— 通过 Chatterbox Turbo 支持副语言标签如 `[laugh]`、`[sigh]`、`[gasp]`；通过 Qwen CustomVoice 支持自然语言交付控制
+- **无限长度** —— 对脚本、文章和章节进行自动分块和交叉淡入淡出
+- **故事编辑器** —— 用于对话、播客和叙事的多轨时间线
+- **语音输入** —— 全局听写热键，支持按讲和切换模式，macOS 上经过无障碍验证的自动粘贴，每个文本字段内的应用内麦克风，基于 Whisper 的 STT
+- **智能体语音输出** —— 一次工具调用 (`voicebox.speak`) 即可让任何支持 MCP 的智能体（Claude Code、Cursor、Cline）用你克隆的声音与你对话
+- **语音角色** —— 为任何语音配置文件附加一个自由形式的角色，然后通过捆绑的本地 LLM 进行撰写、重写或回复 —— 智能体可以通过 MCP 调用相同的模式
+- **API 优先** —— REST API 加上内置的 MCP 服务器，用于将语音输入/输出集成到你自己的应用和智能体中
+- **原生性能** —— 使用 Tauri (Rust) 构建，而非 Electron
+- **随处运行** —— macOS (MLX/Metal)、Windows (CUDA)、Linux、AMD ROCm、Intel Arc、Docker
 
 ---
 
-## Features
+## 下载
 
-### Multi-Engine Voice Cloning
+| 平台                    | 下载                                                       |
+| ----------------------- | ---------------------------------------------------------- |
+| macOS (Apple Silicon)   | [下载 DMG](https://voicebox.sh/download/mac-arm)           |
+| macOS (Intel)           | [下载 DMG](https://voicebox.sh/download/mac-intel)         |
+| Windows                 | [下载 MSI](https://voicebox.sh/download/windows)           |
+| Docker                  | `docker compose up`                                        |
 
-Seven TTS engines with different strengths, switchable per-generation:
+> **[查看所有二进制文件 →](https://github.com/jamiepine/voicebox/releases/latest)**
 
-| Engine                      | Languages | Strengths                                                                                                                                |
-| --------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| **Qwen3-TTS** (0.6B / 1.7B) | 10        | High-quality multilingual cloning, delivery instructions ("speak slowly", "whisper")                                                     |
-| **Qwen CustomVoice**        | 10        | 9 curated preset voices with natural-language delivery control — no reference audio required                                             |
-| **LuxTTS**                  | English   | Lightweight (~1GB VRAM), 48kHz output, 150x realtime on CPU                                                                              |
-| **Chatterbox Multilingual** | 23        | Broadest language coverage — Arabic, Danish, Finnish, Greek, Hebrew, Hindi, Malay, Norwegian, Polish, Swahili, Swedish, Turkish and more |
-| **Chatterbox Turbo**        | English   | Fast 350M model with paralinguistic emotion/sound tags                                                                                   |
-| **TADA** (1B / 3B)          | 10        | HumeAI speech-language model — 700s+ coherent audio, text-acoustic dual alignment                                                        |
-| **Kokoro**                  | 8         | 50 curated preset voices, tiny 82M model, fast CPU inference                                                                             |
+> **Linux** —— 预构建的二进制文件尚不可用。请参阅 [voicebox.sh/linux-install](https://voicebox.sh/linux-install) 获取从源代码构建的说明。
 
-### Emotions & Paralinguistic Tags
+> **遇到问题？** 请参阅[故障排除指南](docs/content/docs/overview/troubleshooting.mdx)了解常见的安装、生成、模型下载和 GPU 问题。
 
-Only **Chatterbox Turbo** interprets paralinguistic tags like `[laugh]` and
-`[sigh]`. Qwen3-TTS, LuxTTS, Chatterbox Multilingual, and HumeAI TADA read them
-literally as text.
+---
 
-With **Chatterbox Turbo** selected, type `/` in the text input to open the tag
-inserter and add expressive tags inline with speech:
+## 功能特性
+
+### 多引擎语音克隆
+
+七个 TTS 引擎各有优势，可按生成任务切换：
+
+| 引擎                           | 语言数 | 优势                                                                                                                                    |
+| ------------------------------ | ------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| **Qwen3-TTS** (0.6B / 1.7B)   | 10     | 高质量多语言克隆，交付指令（"说慢点"、"耳语"）                                                                                          |
+| **Qwen CustomVoice**           | 10     | 9 个精选预设声音，支持自然语言交付控制 —— 无需参考音频                                                                                  |
+| **LuxTTS**                     | 英语   | 轻量级（~1GB VRAM），48kHz 输出，CPU 上 150 倍实时速度                                                                                  |
+| **Chatterbox Multilingual**    | 23     | 最广泛的语言覆盖 —— 阿拉伯语、丹麦语、芬兰语、希腊语、希伯来语、印地语、马来语、挪威语、波兰语、斯瓦希里语、瑞典语、土耳其语等          |
+| **Chatterbox Turbo**           | 英语   | 快速的 350M 模型，支持副语言情感/声音标签                                                                                               |
+| **TADA** (1B / 3B)             | 10     | HumeAI 语音-语言模型 —— 700 秒以上连贯音频，文本-声学双对齐                                                                             |
+| **Kokoro**                     | 8      | 50 个精选预设声音，小巧的 82M 模型，快速的 CPU 推理                                                                                     |
+
+### 情感与副语言标签
+
+只有 **Chatterbox Turbo** 能解释像 `[laugh]` 和 `[sigh]` 这样的副语言标签。Qwen3-TTS、LuxTTS、Chatterbox Multilingual 和 HumeAI TADA 会将其作为文字逐字朗读。
+
+选择 **Chatterbox Turbo** 后，在文本输入框中键入 `/` 可打开标签插入器，并在语音中内联添加表达性标签：
 
 `[laugh]` `[chuckle]` `[gasp]` `[cough]` `[sigh]` `[groan]` `[sniff]` `[shush]` `[clear throat]`
 
-### Post-Processing Effects
+### 后处理效果
 
-8 audio effects powered by Spotify's `pedalboard` library. Apply after generation, preview in real time, build reusable presets.
+由 Spotify 的 `pedalboard` 库驱动的 8 种音频效果。在生成后应用，实时预览，构建可重用的预设。
 
-| Effect           | Description                                   |
-| ---------------- | --------------------------------------------- |
-| Pitch Shift      | Up or down by up to 12 semitones              |
-| Reverb           | Configurable room size, damping, wet/dry mix  |
-| Delay            | Echo with adjustable time, feedback, and mix  |
-| Chorus / Flanger | Modulated delay for metallic or lush textures |
-| Compressor       | Dynamic range compression                     |
-| Gain             | Volume adjustment (-40 to +40 dB)             |
-| High-Pass Filter | Remove low frequencies                        |
-| Low-Pass Filter  | Remove high frequencies                       |
+| 效果             | 描述                                       |
+| ---------------- | ------------------------------------------ |
+| 音高偏移         | 向上或向下最多 12 个半音                   |
+| 混响             | 可配置的房间大小、阻尼、湿/干混合          |
+| 延迟             | 回声，可调节时间、反馈和混合               |
+| 合唱 / 镶边      | 调制延迟，产生金属或丰满的质感             |
+| 压缩器           | 动态范围压缩                               |
+| 增益             | 音量调整（-40 到 +40 dB）                  |
+| 高通滤波器       | 移除低频                                   |
+| 低通滤波器       | 移除高频                                   |
 
-Ships with 4 built-in presets (Robotic, Radio, Echo Chamber, Deep Voice) and supports custom presets. Effects can be assigned per-profile as defaults.
+内置 4 个预设（机器人音、收音机音、回声室音、深沉嗓音），并支持自定义预设。效果可以按配置文件分配为默认值。
 
-### Unlimited Generation Length
+### 无限生成长度
 
-Text is automatically split at sentence boundaries and each chunk is generated independently, then crossfaded together. Works with all engines.
+文本在句子边界自动分割，每个块独立生成，然后交叉淡入淡出在一起。适用于所有引擎。
 
-- Configurable auto-chunking limit (100–5,000 chars)
-- Crossfade slider (0–200ms) for smooth transitions
-- Max text length: 50,000 characters
-- Smart splitting respects abbreviations, CJK punctuation, and `[tags]`
+- 可配置的自动分块限制（100–5,000 字符）
+- 交叉淡入淡出滑块（0–200ms）实现平滑过渡
+- 最大文本长度：50,000 字符
+- 智能分割尊重缩写、中日韩标点符号和 `[tags]`
 
-### Generation Versions
+### 生成版本
 
-Every generation supports multiple versions with provenance tracking:
+每次生成都支持多个版本，并带有来源追踪：
 
-- **Original** — clean TTS output, always preserved
-- **Effects versions** — apply different effects chains from any source version
-- **Takes** — regenerate with a new seed for variation
-- **Source tracking** — each version records its lineage
-- **Favorites** — star generations for quick access
+- **原始版** —— 干净的 TTS 输出，始终保留
+- **效果版** —— 从任何源版本应用不同的效果链
+- **录音版** —— 使用新种子重新生成以获得变化
+- **来源追踪** —— 每个版本记录其谱系
+- **收藏** —— 标记生成的星标以便快速访问
 
-### Async Generation Queue
+### 异步生成队列
 
-Generation is non-blocking. Submit and immediately start typing the next one.
+生成是非阻塞的。提交后即可立即开始输入下一个。
 
-- Serial execution queue prevents GPU contention
-- Real-time SSE status streaming
-- Failed generations can be retried
-- Stale generations from crashes auto-recover on startup
+- 串行执行队列防止 GPU 争用
+- 实时 SSE 状态流式传输
+- 失败的生成可以重试
+- 崩溃导致的陈旧生成在启动时自动恢复
 
-### Voice Profile Management
+### 语音配置文件管理
 
-- Create profiles from audio files or record directly in-app
-- Import/export profiles to share or back up
-- Multi-sample support for higher quality cloning
-- Per-profile default effects chains
-- Organize with descriptions and language tags
+- 从音频文件创建配置文件或直接在应用内录制
+- 导入/导出配置文件以共享或备份
+- 支持多个样本以获得更高质量的克隆
+- 每个配置文件的默认效果链
+- 使用描述和语言标签进行组织
 
-### Stories Editor
+### 故事编辑器
 
-Multi-voice timeline editor for conversations, podcasts, and narratives.
+用于对话、播客和叙事的多语音时间线编辑器。
 
-- Multi-track composition with drag-and-drop
-- Inline audio trimming and splitting
-- Auto-playback with synchronized playhead
-- Version pinning per track clip
+- 支持拖放的多轨合成
+- 内联音频修剪和分割
+- 带同步播放头的自动播放
+- 每个轨道片段的版本固定
 
-### Global Dictation & Voice Input
+### 全局听写与语音输入
 
-The other half of the voice I/O loop. Hold a hotkey anywhere on your system, speak, release — on macOS the transcript pastes straight into the focused text field. Or hit the mic on any Voicebox text input and dictate directly into the app.
+语音输入/输出循环的另一半。在系统任意位置按住热键，说话，松开 —— 在 macOS 上，转录文本会直接粘贴到焦点文本字段中。或者点击任意 Voicebox 文本输入框上的麦克风，直接在应用内听写。
 
-- **Configurable chord bindings** — hold-to-speak and tap-to-toggle chords, each rebindable in the in-app chord picker. Holding push-to-talk and tapping `Space` mid-hold upgrades into a toggle session without a gap in audio
-- **Target-aware paste (macOS)** — accessibility-verified injection into the focused text field, with atomic clipboard save/restore so your clipboard isn't clobbered
-- **First-run permissions UX** — in-app gates walk you through the macOS Accessibility and Input Monitoring grants with deep-links to System Settings
-- **In-app mic button** on every Voicebox text field — generation form, profile descriptions, story titles, anywhere you'd type
-- **LLM refinement** — optional cleanup of ums, stutters, and false starts before paste
-- **On-screen pill** — floating overlay surfacing `recording`, `transcribing`, `refining`, and `speaking` states. Same pill agents use when they speak to you, so there's one mental model for both directions of the loop
+- **可配置的组合键绑定** —— 按住说话和点击切换的组合键，每个都可以在应用内的组合键选择器中重新绑定。按住说话时，在按住期间点击 `Space` 会升级为切换会话，而音频不会中断
+- **目标感知粘贴 (macOS)** —— 通过无障碍验证注入到焦点文本字段，具有原子级剪贴板保存/恢复功能，因此你的剪贴板不会被覆盖
+- **首次运行权限 UX** —— 应用内引导带你完成 macOS 无障碍和输入监控授权，并带有系统设置的深层链接
+- **应用内麦克风按钮** 位于每个 Voicebox 文本字段上 —— 生成表单、配置文件描述、故事标题，任何你输入的地方
+- **LLM 精炼** —— 在粘贴前可选地清理嗯、口吃和错误开头
+- **屏幕药丸** —— 浮动覆盖层，显示 `recording`、`transcribing`、`refining` 和 `speaking` 状态。智能体与你说话时也使用相同的药丸，因此循环的两个方向共享一个心智模型
 
-### Speech-to-Text
+### 语音转文本
 
-Voicebox runs OpenAI Whisper for transcription — the same model that backs dictation, the Captures tab, and the `/transcribe` API. Running on MLX (Apple Silicon) or PyTorch (CUDA / ROCm / DirectML / CPU) depending on your platform.
+Voicebox 运行 OpenAI Whisper 进行转录 —— 与支持听写、捕获标签页和 `/transcribe` API 的模型相同。根据你的平台，在 MLX (Apple Silicon) 或 PyTorch (CUDA / ROCm / DirectML / CPU) 上运行。
 
-| Size                          | Notes                                              |
-| ----------------------------- | -------------------------------------------------- |
-| Base / Small / Medium / Large | Standard Whisper quality ladder                    |
-| Turbo                         | ~8x faster than Whisper Large, minimal quality loss |
+| 大小                            | 说明                                              |
+| ------------------------------- | ------------------------------------------------- |
+| Base / Small / Medium / Large   | 标准 Whisper 质量阶梯                             |
+| Turbo                           | 比 Whisper Large 快约 8 倍，质量损失极小          |
 
-More engines (Parakeet v3, Qwen3-ASR) are planned — see [Roadmap](#roadmap).
+更多引擎（Parakeet v3、Qwen3-ASR）正在规划中 —— 请参阅[路线图](#roadmap)。
 
-### Captures
+### 捕获
 
-Every dictation, in-app recording, and uploaded audio file lands in the Captures tab — original audio paired with transcript, always preserved.
+每次听写、应用内录制和上传的音频文件都会进入捕获标签页 —— 原始音频与转录文本配对，始终保留。
 
-- **Replay, re-transcribe, refine** — rerun STT with any Whisper size, or re-run the raw transcript through the local LLM with different flags (filler cleanup, self-correction removal, technical-term preservation)
-- **Edit inline** — tweak the transcript and save on blur
-- **Play as voice profile** — turn any capture into speech with a cloned voice, one click
-- **Promote to voice sample** — use a capture's audio + transcript as a reference sample on any voice profile
-- **Local capture storage** — original audio and transcript stay in your Voicebox data directory, with a folder shortcut in Settings
+- **重放、重新转录、精炼** —— 使用任何 Whisper 大小重新运行 STT，或使用不同标志（填充词清理、自我纠正移除、技术术语保留）通过本地 LLM 重新运行原始转录文本
+- **内联编辑** —— 调整转录文本并在失焦时保存
+- **作为语音配置文件播放** —— 一键将任何捕获内容转换为带有克隆声音的语音
+- **提升为语音样本** —— 将捕获内容的音频 + 转录文本用作任何语音配置文件上的参考样本
+- **本地捕获存储** —— 原始音频和转录文本保留在你的 Voicebox 数据目录中，设置中带有文件夹快捷方式
 
-### Agent Voice Output
+### 智能体语音输出
 
-Every agent gets a voice. One tool call and any MCP-aware agent can speak to you in a voice you've cloned — task completions, questions, notifications. The same pill that surfaces during dictation surfaces during agent speech, so you always see what's coming out of your machine.
+每个智能体都有一个声音。一次工具调用，任何支持 MCP 的智能体就可以用你克隆的声音与你对话 —— 任务完成、提问、通知。听写时出现的药丸在智能体说话时也会出现，因此你始终能看到你的机器正在输出什么。
 
 ```ts
-// In any MCP-aware agent:
+// 在任何支持 MCP 的智能体中：
 await voicebox.speak({
-  text: "Deploy complete.",
+  text: "部署完成。",
   profile: "Morgan",
 });
 ```
 
-Also exposed as `POST /speak` for anything that doesn't speak MCP — ACP, A2A, shell scripts, custom harnesses.
+也作为 `POST /speak` 暴露，适用于任何不支持 MCP 的场景 —— ACP、A2A、Shell 脚本、自定义框架。
 
-- **Bidirectional pill** — `recording`, `transcribing`, `refining`, and `speaking` are all states of the same OS-level overlay, so dictation and agent speech share one surface
-- **Per-agent voice binding** — in **Settings → MCP**, pin Claude Code to Morgan and Cursor to Scarlett so you can tell which agent is talking without looking. Each client's `last_seen_at` timestamp confirms the install actually took
-- **Always visible** — no silent background TTS; every agent-initiated speak surfaces the pill with the voice profile name for the full duration
-- **HTTP + stdio transports** — install as a URL in Claude Code / Cursor / Windsurf / VS Code MCP, or point stdio-only clients at the bundled `voicebox-mcp` binary
+- **双向药丸** —— `recording`、`transcribing`、`refining` 和 `speaking` 都是同一操作系统级覆盖层的状态，因此听写和智能体语音共享一个界面
+- **每个智能体的语音绑定** —— 在 **设置 → MCP** 中，将 Claude Code 绑定到 Morgan，将 Cursor 绑定到 Scarlett，这样你不用看就能知道是哪个智能体在说话。每个客户端的 `last_seen_at` 时间戳确认安装确实生效
+- **始终可见** —— 没有静默的后台 TTS；每次智能体发起的说话都会在整个持续时间内显示带有语音配置文件名称的药丸
+- **HTTP + stdio 传输** —— 在 Claude Code / Cursor / Windsurf / VS Code MCP 中安装为 URL，或让仅支持 stdio 的客户端指向捆绑的 `voicebox-mcp` 二进制文件
 
-### Voice Personalities
+### 语音角色
 
-Attach a free-form personality to any voice profile — who this voice is, how they speak, what they care about. Two actions appear on the generate box when a personality is set, powered by a bundled Qwen3 LLM running entirely locally.
+为任何语音配置文件附加一个自由形式的角色 —— 这个声音是谁，他们如何说话，他们关心什么。当设置了角色时，生成框上会出现两个操作，由完全本地运行的捆绑 Qwen3 LLM 驱动。
 
-- **Compose** — a shuffle button that drops a fresh in-character line into the textarea; edit and speak, or click again for a different take
-- **Speak in character** — a toggle that routes your input text through the personality LLM to be rewritten in their voice before TTS
+- **撰写** —— 一个洗牌按钮，将一句符合角色的新台词放入文本区域；编辑并朗读，或再次点击以获取不同的版本
+- **按角色说话** —— 一个切换开关，在 TTS 之前将你的输入文本通过角色 LLM 路由，以他们的声音重写
 
-Agents can reach the same rewrite path over MCP by passing `personality: true` to `voicebox.speak`, turning the tool into a text-in → personality-LLM → TTS pipeline. The same LLM backs dictation's refinement step — one LLM in the app, one model cache, one GPU-memory footprint.
+智能体可以通过向 `voicebox.speak` 传递 `personality: true` 参数，通过 MCP 访问相同的重写路径，将该工具转变为文本输入 → 角色 LLM → TTS 管道。相同的 LLM 支持听写的精炼步骤 —— 应用内一个 LLM，一个模型缓存，一个 GPU 内存占用。
 
-**Local LLM options:** Qwen3 0.6B / 1.7B / 4B, sharing the TTS runtime (MLX on Apple Silicon, PyTorch elsewhere).
+**本地 LLM 选项：** Qwen3 0.6B / 1.7B / 4B，与 TTS 运行时共享（Apple Silicon 上为 MLX，其他平台为 PyTorch）。
 
-Use cases: agent dev loops (dictate a question, hear the answer in a cloned voice), interactive characters for games and narrative tools, speech assistance for people who can't speak in their original voice.
+用例：智能体开发循环（听写一个问题，用克隆的声音听到答案）、游戏和叙事工具的交互式角色、无法用原声说话的人的语音辅助。
 
-### Model Management
+### 模型管理
 
-- Per-model unload to free GPU memory without deleting downloads
-- Custom models directory via `VOICEBOX_MODELS_DIR`
-- Model folder migration with progress tracking
-- Download cancel/clear UI
+- 按模型卸载以释放 GPU 内存，无需删除下载
+- 通过 `VOICEBOX_MODELS_DIR` 自定义模型目录
+- 带进度追踪的模型文件夹迁移
+- 下载取消/清除界面
 
-### GPU Support
+### GPU 支持
 
-| Platform                 | Backend        | Notes                                          |
-| ------------------------ | -------------- | ---------------------------------------------- |
-| macOS (Apple Silicon)    | MLX (Metal)    | 4-5x faster via Neural Engine                  |
-| Windows / Linux (NVIDIA) | PyTorch (CUDA) | Auto-downloads CUDA binary from within the app |
-| Linux (AMD)              | PyTorch (ROCm) | Auto-configures HSA_OVERRIDE_GFX_VERSION       |
-| Windows (any GPU)        | DirectML       | Universal Windows GPU support                  |
-| Intel Arc                | IPEX/XPU       | Intel discrete GPU acceleration                |
-| Any                      | CPU            | Works everywhere, just slower                  |
+| 平台                      | 后端              | 说明                                          |
+| ------------------------- | ----------------- | --------------------------------------------- |
+| macOS (Apple Silicon)     | MLX (Metal)       | 通过神经引擎快 4-5 倍                         |
+| Windows / Linux (NVIDIA)  | PyTorch (CUDA)    | 从应用内自动下载 CUDA 二进制文件              |
+| Linux (AMD)               | PyTorch (ROCm)    | 自动配置 HSA_OVERRIDE_GFX_VERSION             |
+| Windows (任意 GPU)        | DirectML          | 通用的 Windows GPU 支持                       |
+| Intel Arc                 | IPEX/XPU          | Intel 独立 GPU 加速                           |
+| 任意                      | CPU               | 随处可用，但速度较慢                          |
 
 ---
 
 ## API
 
-Voicebox exposes a REST API for integrating voice I/O into your own apps and agents.
+Voicebox 暴露了一个 REST API，用于将语音输入/输出集成到你自己的应用和智能体中。
 
 ```bash
-# Generate speech
+# 生成语音
 curl -X POST http://127.0.0.1:17493/generate \
   -H "Content-Type: application/json" \
   -d '{"text": "Hello world", "profile_id": "abc123", "language": "en"}'
 
-# Agent voice output — any app or script can speak in a cloned voice
+# 智能体语音输出 —— 任何应用或脚本都可以用克隆的声音说话
 curl -X POST http://127.0.0.1:17493/speak \
   -H "Content-Type: application/json" \
   -H "X-Voicebox-Client-Id: my-script" \
-  -d '{"text": "Deploy complete.", "profile": "Morgan"}'
+  -d '{"text": "部署完成。", "profile": "Morgan"}'
 
-# Transcribe an audio file
+# 转录音频文件
 curl -X POST http://127.0.0.1:17493/transcribe \
   -F "audio=@recording.wav" \
   -F "model=whisper-turbo"
 
-# List voice profiles
+# 列出语音配置文件
 curl http://127.0.0.1:17493/profiles
 ```
 
-`POST /speak` accepts `profile` as a name (case-insensitive) or id, and resolves via the same precedence as the MCP tool: explicit arg → per-client binding → `capture_settings.default_playback_voice_id`.
+`POST /speak` 接受 `profile` 作为名称（不区分大小写）或 ID，并通过与 MCP 工具相同的优先级解析：显式参数 → 每个客户端绑定 → `capture_settings.default_playback_voice_id`。
 
-### MCP server
+### MCP 服务器
 
-Voicebox ships a built-in **Model Context Protocol** server so any MCP-aware agent (Claude Code, Cursor, Windsurf, Cline, VS Code MCP extensions) can speak, transcribe, and browse captures and profiles.
+Voicebox 附带一个内置的**模型上下文协议**服务器，因此任何支持 MCP 的智能体（Claude Code、Cursor、Windsurf、Cline、VS Code MCP 扩展）都可以说话、转录以及浏览捕获内容和配置文件。
 
-**Claude Code one-liner:**
+**Claude Code 一行命令：**
 
 ```
 claude mcp add voicebox \
@@ -318,7 +315,7 @@ claude mcp add voicebox \
   --header "X-Voicebox-Client-Id: claude-code"
 ```
 
-**Any HTTP MCP client** (Cursor, Windsurf, VS Code, etc.):
+**任何 HTTP MCP 客户端**（Cursor、Windsurf、VS Code 等）：
 
 ```json
 {
@@ -331,7 +328,7 @@ claude mcp add voicebox \
 }
 ```
 
-**Stdio fallback** for clients that don't speak HTTP MCP — point at the bundled `voicebox-mcp` binary inside the app:
+**Stdio 回退** 适用于不支持 HTTP MCP 的客户端 —— 指向应用内捆绑的 `voicebox-mcp` 二进制文件：
 
 ```json
 {
@@ -344,127 +341,127 @@ claude mcp add voicebox \
 }
 ```
 
-Four tools ship: `voicebox.speak`, `voicebox.transcribe`, `voicebox.list_captures`, `voicebox.list_profiles`. Per-client voice bindings are managed in **Voicebox → Settings → MCP**. See the [full MCP guide](docs/content/docs/overview/mcp-server.mdx) for tool signatures, resolution precedence, the speaking-pill contract, and security notes.
+提供四个工具：`voicebox.speak`、`voicebox.transcribe`、`voicebox.list_captures`、`voicebox.list_profiles`。每个客户端的语音绑定在 **Voicebox → 设置 → MCP** 中管理。请参阅[完整 MCP 指南](docs/content/docs/overview/mcp-server.mdx)了解工具签名、解析优先级、说话药丸合约和安全说明。
 
 ```ts
-// In any MCP-aware agent:
+// 在任何支持 MCP 的智能体中：
 await voicebox.speak({
-  text: "Tests passing. Ready to merge.",
-  profile: "Morgan",      // optional — falls back to the per-client binding
-  personality: true,      // optional — rewrites text through the profile's personality LLM first
+  text: "测试通过。可以合并。",
+  profile: "Morgan",      // 可选 —— 回退到每个客户端绑定
+  personality: true,      // 可选 —— 首先通过配置文件的角色 LLM 重写文本
 });
 ```
 
-**Use cases:** agent dev loops (voice in, voice out), game dialogue, podcast production, accessibility tools, voice assistants, content automation.
+**用例：** 智能体开发循环（语音输入，语音输出）、游戏对话、播客制作、无障碍工具、语音助手、内容自动化。
 
-Full API documentation available at `http://127.0.0.1:17493/docs`.
-
----
-
-## Tech Stack
-
-| Layer         | Technology                                                                      |
-| ------------- | ------------------------------------------------------------------------------- |
-| Desktop App   | Tauri (Rust)                                                                    |
-| Frontend      | React, TypeScript, Tailwind CSS                                                 |
-| State         | Zustand, React Query                                                            |
-| Backend       | FastAPI (Python)                                                                |
-| TTS Engines   | Qwen3-TTS, Qwen CustomVoice, LuxTTS, Chatterbox, Chatterbox Turbo, TADA, Kokoro |
-| STT           | Whisper / Whisper Turbo (PyTorch or MLX)                                        |
-| Local LLM     | Qwen3 (0.6B / 1.7B / 4B), shared runtime with TTS / STT                         |
-| MCP Server    | FastMCP mounted at `/mcp` (Streamable HTTP) + bundled stdio shim binary         |
-| Native Shim   | Rust (inside Tauri) for global hotkey, paste injection, focus introspection     |
-| Effects       | Pedalboard (Spotify)                                                            |
-| Inference     | MLX (Apple Silicon) / PyTorch (CUDA/ROCm/XPU/CPU)                               |
-| Database      | SQLite                                                                          |
-| Audio         | WaveSurfer.js, librosa                                                          |
+完整 API 文档可在 `http://127.0.0.1:17493/docs` 获取。
 
 ---
 
-## Roadmap
+## 技术栈
 
-| Feature                            | Description                                                              |
-| ---------------------------------- | ------------------------------------------------------------------------ |
-| **Windows / Linux auto-paste**     | Dictation paste parity — `SendInput` on Windows, `uinput` / AT-SPI on Linux |
-| **STT engine expansion**           | Parakeet v3 and Qwen3-ASR joining Whisper — 50+ languages, better non-English quality |
-| **Pipeline routing**               | Configurable source → transform → sink chains with webhook + MCP sinks and a preset editor |
-| **Streaming transcription**        | WebSocket `/transcribe/stream` for partial transcripts as you speak      |
-| **End-to-end speech LLMs**         | Moshi, GLM-4-Voice, Qwen2.5 Omni — real voice-to-voice, no text between  |
-| **Voice Design**                   | Create new voices from text descriptions                                 |
-| **Long-form capture**              | Dual-stream recorder (mic + system audio) with summary LLM transform     |
-| **Platform sinks**                 | Apple Notes, Obsidian, and other opt-in integrations                     |
-| **Plugin architecture**            | Extend with custom models, transforms, and sinks                         |
-| **Mobile companion**               | Control Voicebox from your phone                                         |
-
-For the **full engineering status, open-issue triage, and prioritized work queue**, see [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md) — a living document that tracks what's shipped, what's in-flight, candidate TTS engines under evaluation, and why we've accepted or backlogged specific integrations.
+| 层               | 技术                                                                              |
+| ---------------- | --------------------------------------------------------------------------------- |
+| 桌面应用         | Tauri (Rust)                                                                      |
+| 前端             | React, TypeScript, Tailwind CSS                                                   |
+| 状态管理         | Zustand, React Query                                                              |
+| 后端             | FastAPI (Python)                                                                  |
+| TTS 引擎         | Qwen3-TTS, Qwen CustomVoice, LuxTTS, Chatterbox, Chatterbox Turbo, TADA, Kokoro   |
+| STT              | Whisper / Whisper Turbo (PyTorch 或 MLX)                                          |
+| 本地 LLM         | Qwen3 (0.6B / 1.7B / 4B)，与 TTS / STT 共享运行时                                |
+| MCP 服务器       | FastMCP 挂载在 `/mcp` (Streamable HTTP) + 捆绑的 stdio shim 二进制文件            |
+| 原生桥接         | Rust (在 Tauri 内部) 用于全局热键、粘贴注入、焦点自省                            |
+| 效果             | Pedalboard (Spotify)                                                              |
+| 推理             | MLX (Apple Silicon) / PyTorch (CUDA/ROCm/XPU/CPU)                                 |
+| 数据库           | SQLite                                                                            |
+| 音频             | WaveSurfer.js, librosa                                                            |
 
 ---
 
-## Development
+## 路线图
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for detailed setup and contribution guidelines.
+| 功能                                | 说明                                                                              |
+| ----------------------------------- | --------------------------------------------------------------------------------- |
+| **Windows / Linux 自动粘贴**        | 听写粘贴功能对等 —— Windows 上使用 `SendInput`，Linux 上使用 `uinput` / AT-SPI    |
+| **STT 引擎扩展**                    | Parakeet v3 和 Qwen3-ASR 加入 Whisper —— 50 多种语言，更好的非英语质量            |
+| **管道路由**                        | 可配置的源 → 转换 → 接收器链，支持 webhook + MCP 接收器和预设编辑器               |
+| **流式转录**                        | WebSocket `/transcribe/stream` 用于说话时的部分转录                               |
+| **端到端语音 LLM**                  | Moshi, GLM-4-Voice, Qwen2.5 Omni —— 真正的语音到语音，中间无文本                  |
+| **语音设计**                        | 从文本描述创建新声音                                                              |
+| **长时捕获**                        | 双流录音机（麦克风 + 系统音频），带摘要 LLM 转换                                  |
+| **平台接收器**                      | Apple Notes、Obsidian 和其他可选集成                                               |
+| **插件架构**                        | 使用自定义模型、转换和接收器进行扩展                                              |
+| **移动端伴侣**                      | 从手机控制 Voicebox                                                               |
 
-### Quick Start
+有关**完整的工程状态、开放问题分类和优先级工作队列**，请参阅 [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md) —— 一个动态文档，追踪已发布、进行中、评估中的候选 TTS 引擎，以及我们接受或搁置特定集成的原因。
+
+---
+
+## 开发
+
+请参阅 [CONTRIBUTING.md](CONTRIBUTING.md) 获取详细的设置和贡献指南。
+
+### 快速开始
 
 ```bash
 git clone https://github.com/jamiepine/voicebox.git
 cd voicebox
 
-just setup   # creates Python venv, installs all deps
-just dev     # starts backend + desktop app
+just setup   # 创建 Python 虚拟环境，安装所有依赖
+just dev     # 启动后端 + 桌面应用
 ```
 
-Install [just](https://github.com/casey/just): `brew install just` or `cargo install just`. Run `just --list` to see all commands.
+安装 [just](https://github.com/casey/just)：`brew install just` 或 `cargo install just`。运行 `just --list` 查看所有命令。
 
-**Prerequisites:** [Bun](https://bun.sh), [Rust](https://rustup.rs), [Python 3.11+](https://python.org), [Tauri Prerequisites](https://v2.tauri.app/start/prerequisites/), and [Xcode](https://developer.apple.com/xcode/) on macOS.
+**前置要求：** [Bun](https://bun.sh)、[Rust](https://rustup.rs)、[Python 3.11+](https://python.org)、[Tauri 前置要求](https://v2.tauri.app/start/prerequisites/)，以及 macOS 上的 [Xcode](https://developer.apple.com/xcode/)。
 
-The repo ships a pre-wired `.mcp.json` at the root — running Claude Code inside this checkout picks up the Voicebox MCP tools automatically once the dev app is running.
+仓库根目录下附带一个预配置的 `.mcp.json` —— 在此检出目录中运行 Claude Code 时，一旦开发应用运行，它会自动拾取 Voicebox MCP 工具。
 
-### Building Locally
+### 本地构建
 
 ```bash
-just build          # Build CPU server binary + Tauri app
-just build-local    # (Windows) Build CPU + CUDA server binaries + Tauri app
+just build          # 构建 CPU 服务器二进制文件 + Tauri 应用
+just build-local    # (Windows) 构建 CPU + CUDA 服务器二进制文件 + Tauri 应用
 ```
 
-### Adding New Voice Models
+### 添加新的语音模型
 
-The multi-engine architecture makes adding new TTS engines straightforward. A [step-by-step guide](docs/content/docs/developer/tts-engines.mdx) covers the full process: dependency research, backend protocol implementation, frontend wiring, and PyInstaller bundling.
+多引擎架构使得添加新的 TTS 引擎变得简单。一份[逐步指南](docs/content/docs/developer/tts-engines.mdx)涵盖了完整流程：依赖研究、后端协议实现、前端接线和 PyInstaller 打包。
 
-The guide is optimized for AI coding agents. An [agent skill](.agents/skills/add-tts-engine/SKILL.md) can pick up a model name and handle the entire integration autonomously — you just test the build locally.
+该指南针对 AI 编码智能体进行了优化。一个[智能体技能](.agents/skills/add-tts-engine/SKILL.md)可以接收模型名称并自主处理整个集成 —— 你只需在本地测试构建。
 
-### Project Structure
+### 项目结构
 
 ```
 voicebox/
-├── app/              # Shared React frontend
-├── tauri/            # Desktop app (Tauri + Rust)
-├── web/              # Web deployment
-├── backend/          # Python FastAPI server
-├── landing/          # Marketing website
-└── scripts/          # Build & release scripts
+├── app/              # 共享的 React 前端
+├── tauri/            # 桌面应用 (Tauri + Rust)
+├── web/              # Web 部署
+├── backend/          # Python FastAPI 服务器
+├── landing/          # 营销网站
+└── scripts/          # 构建与发布脚本
 ```
 
 ---
 
-## Contributing
+## 贡献
 
-Contributions welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
+欢迎贡献！请参阅 [CONTRIBUTING.md](CONTRIBUTING.md) 了解指南。
 
-1. Fork the repo
-2. Create a feature branch
-3. Make your changes
-4. Submit a PR
+1. Fork 本仓库
+2. 创建功能分支
+3. 进行你的更改
+4. 提交 Pull Request（拉取请求）
 
-## Security
+## 安全
 
-Found a security vulnerability? Please report it responsibly. See [SECURITY.md](SECURITY.md) for details.
+发现安全漏洞？请负责任地报告。详情请参阅 [SECURITY.md](SECURITY.md)。
 
 ---
 
-## License
+## 许可证
 
-MIT License — see [LICENSE](LICENSE) for details.
+MIT 许可证 —— 详情请参阅 [LICENSE](LICENSE)。
 
 ---
 

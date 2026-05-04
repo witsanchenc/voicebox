@@ -1,675 +1,380 @@
-# Voice I/O
+# 语音输入/输出（Voice I/O）
 
-**Status:** Shipping — phases 1, 2, 4, 7 (macOS) complete · 3 partial · 5, 6, 7 (Windows/Linux), 8 pending
-**Touches:** backend, Tauri shell, frontend, a new native shim crate
-**Last reviewed:** 2026-04-21
+**状态：** 已发布 — 阶段 1、2、4、7（macOS）已完成 · 阶段 3 部分完成 · 阶段 5、6、7（Windows/Linux）、8 待处理
+**涉及范围：** 后端、Tauri shell、前端、一个新的原生 shim crate
+**最后审查：** 2026-04-21
 
-## Progress
+## 进度
 
-### Shipped
+### 已发布
 
-**Phase 1 — Groundwork.** Audio tab retired from the sidebar; its device / channel
-config lives under Settings. Captures tab is live at `/captures` with no feature
-flag.
+**阶段 1 — 基础工作。** 从侧边栏移除了音频（Audio）选项卡；其设备/通道配置位于设置（Settings）中。捕获（Captures）选项卡在 `/captures` 路径下上线，无功能标志。
 
-**Phase 2 — Local LLM backend.** `LLMBackend` protocol alongside the existing
-TTS/STT backends. `qwen_llm_backend.py`, `services/llm.py`, `routes/llm.py`, and
-a shared model-download / cache pipeline. Qwen3 0.6B / 1.7B / 4B registered and
-user-selectable via `capture_settings.llm_model`.
+**阶段 2 — 本地 LLM 后端。** `LLMBackend` 协议与现有的 TTS/STT 后端并存。包含 `qwen_llm_backend.py`、`services/llm.py`、`routes/llm.py` 以及一个共享的模型下载/缓存管道。Qwen3 0.6B / 1.7B / 4B 已注册，并可通过 `capture_settings.llm_model` 由用户选择。
 
-**Phase 4 — Captures tab.** List + detail view, source badges (dictation /
-recording / file), retranscribe, refine (flags + model resolved from a
-server-side `capture_settings` singleton), delete, and the Play-as-voice
-dropdown over every profile.
+**阶段 4 — 捕获（Captures）选项卡。** 列表 + 详情视图、来源徽章（听写/录音/文件）、重新转录、精炼（标志 + 模型通过服务端 `capture_settings` 单例解析）、删除，以及每个配置文件上的"以语音播放"下拉菜单。
 
-### Partial
+### 部分完成
 
-**Phase 3 — In-app voice input.** `CapturesTab` dictates end-to-end via
-`useCaptureRecordingSession`, which the Phase 7 floating pill also consumes.
-Outstanding: a universal mic button on other text inputs (Generate form,
-profile descriptions, story titles, etc.), and the streaming
-`/transcribe/stream` WebSocket — today's flow is a single `POST /captures`
-with the complete audio blob.
+**阶段 3 — 应用内语音输入。** `CapturesTab` 通过 `useCaptureRecordingSession` 实现端到端听写，阶段 7 的浮动药丸（pill）也使用该组件。待办事项：其他文本输入（生成表单、配置文件描述、故事标题等）上的通用麦克风按钮，以及流式 `/transcribe/stream` WebSocket — 当前流程是单个包含完整音频 blob 的 `POST /captures` 请求。
 
-**Phase 7 — External dictation shell (macOS).** Both halves shipped on macOS.
+**阶段 7 — 外部听写 shell（macOS）。** 两个部分已在 macOS 上发布。
 
-Hotkey half:
+热键部分：
 
-- `tauri/src-tauri/src/chord_engine.rs` — pure state machine. Unit tests green.
-- `tauri/src-tauri/src/hotkey_monitor.rs` — `rdev`-based global listener on a
-  background thread, with `set_is_main_thread(false)` applied to sidestep the
-  macOS 14+ TSM crash ([Narsil/rdev#165](https://github.com/Narsil/rdev/issues/165)).
-  Right-hand-only defaults preserve left-hand Cmd+Option+I devtools.
-- Default bindings hardcoded: `Cmd+Option` (push-to-talk) and
-  `Cmd+Option+Space` (toggle-to-talk). The PTT → Toggle upgrade transition is
-  preserved — adding Space mid-hold promotes the session without interrupting
-  audio.
-- `DictateWindow` — transparent, always-on-top, borderless 420×64 webview
-  pre-created hidden at app setup. Shows on chord-start, hides on
-  capture-cycle completion. Error state on the pill auto-dismisses and
-  copies-to-clipboard on click.
+- `tauri/src-tauri/src/chord_engine.rs` — 纯状态机。单元测试通过。
+- `tauri/src-tauri/src/hotkey_monitor.rs` — 基于 `rdev` 的后台线程全局监听器，应用了 `set_is_main_thread(false)` 以规避 macOS 14+ TSM 崩溃问题（[Narsil/rdev#165](https://github.com/Narsil/rdev/issues/165)）。默认仅使用右手按键，以保留左手 Cmd+Option+I 开发者工具快捷键。
+- 硬编码的默认绑定：`Cmd+Option`（按住说话）和 `Cmd+Option+Space`（切换说话）。保留了从 PTT 到 Toggle 的升级转换 — 在按住过程中添加 Space 键可提升会话而不中断音频。
+- `DictateWindow` — 透明、始终置顶、无边框的 420×64 webview，在应用启动时预先创建并隐藏。在和弦开始时显示，在捕获周期完成时隐藏。药丸上的错误状态会自动消失，点击时复制到剪贴板。
 
-Paste half (macOS):
+粘贴部分（macOS）：
 
-- `clipboard.rs` — `NSPasteboard` snapshot that walks `pasteboardItems` and
-  copies every `(uti, bytes)` pair so multi-type content (images, styled
-  text, file refs) survives the round-trip. `save_clipboard`,
-  `write_text`, `restore_clipboard`, `current_change_count`.
-- `synthetic_keys.rs` — `CGEventPost` at the HID tap with the full four-event
-  Cmd+V sequence (Cmd down → V down w/ flag → V up w/ flag → Cmd up).
-- `focus_capture.rs` — `AXUIElementCreateSystemWide` +
-  `AXUIElementCopyAttributeValue(kAXFocusedUIElement)` +
-  `AXUIElementGetPid`, with the AX attribute key CFStrings built at
-  runtime because they're CFSTR macros, not linkable symbols.
-  `NSRunningApplication.activateWithOptions:` for re-activation.
-- `accessibility.rs` — `AXIsProcessTrusted` gate.
-- `paste_final_text` command — activate → 120 ms settle → save clip →
-  write text → ⌘V → 400 ms → restore. Skips when focus was in Voicebox
-  itself.
-- Focus rides the `dictate:start` event payload; `DictateWindow` holds the
-  snapshot in a ref and consume-once-nulls on paste so a late-arriving
-  refine from an earlier session can't misfire.
-- Dictation recording no longer hard-caps at 29 s — the limit still
-  applies to voice-profile reference clips.
+- `clipboard.rs` — `NSPasteboard` 快照，遍历 `pasteboardItems` 并复制每个 `(uti, bytes)` 对，以便多类型内容（图像、富文本、文件引用）在往返过程中得以保留。包含 `save_clipboard`、`write_text`、`restore_clipboard`、`current_change_count`。
+- `synthetic_keys.rs` — 在 HID 点击处使用 `CGEventPost` 执行完整的四事件 Cmd+V 序列（Cmd 按下 → V 按下带标志 → V 释放带标志 → Cmd 释放）。
+- `focus_capture.rs` — 使用 `AXUIElementCreateSystemWide` + `AXUIElementCopyAttributeValue(kAXFocusedUIElement)` + `AXUIElementGetPid`，其中 AX 属性键 CFStrings 在运行时构建，因为它们是 CFSTR 宏，而非可链接符号。使用 `NSRunningApplication.activateWithOptions:` 进行重新激活。
+- `accessibility.rs` — `AXIsProcessTrusted` 门控。
+- `paste_final_text` 命令 — 激活 → 120 ms 稳定 → 保存剪贴板 → 写入文本 → ⌘V → 400 ms → 恢复。当焦点在 Voicebox 自身时跳过。
+- 焦点信息随 `dictate:start` 事件负载传递；`DictateWindow` 将快照保存在引用中，并在粘贴时消费一次并置空，以防止来自早期会话的延迟到达的精炼操作误触发。
+- 听写录音不再硬性限制为 29 秒 — 该限制仍适用于语音配置文件参考片段。
 
-Outstanding: Windows `SendInput` / UIAutomation / `SetForegroundWindow`
-equivalents, Linux `uinput` / AT-SPI equivalents (and the Wayland story),
-first-run Accessibility prompt UI with deep-link to System Settings,
-direct-injection path for focus-was-inside-Voicebox (step 6 — dictating
-into our own Generate tab currently falls back to the capture list).
+待办事项：Windows 的 `SendInput` / UIAutomation / `SetForegroundWindow` 等效实现、Linux 的 `uinput` / AT-SPI 等效实现（以及 Wayland 方案）、首次运行时的辅助功能提示 UI（带系统设置深层链接）、焦点在 Voicebox 内部时的直接注入路径（步骤 6 — 向自己的生成选项卡听写当前回退到捕获列表）。
 
-### Not started
+### 未开始
 
-- **Phase 5 — Agent voice output + persona loop.** No `/speak` endpoint, no
-  `voicebox.speak` MCP tool, no per-agent voice binding, no persona metadata
-  on profiles.
-- **Phase 6 — STT engine expansion.** Only Whisper (`mlx_backend.py`).
-  Parakeet v3, Qwen3-ASR, Kyutai — all unregistered.
-- **Phase 8 — Pipeline routing, sinks, long-form.** No preset primitive, no
-  MCP sink, no webhook sink, no dual-stream recorder, no summary transform.
+- **阶段 5 — 智能体语音输出 + 角色循环。** 无 `/speak` 端点，无 `voicebox.speak` MCP 工具，无按智能体绑定的语音，无配置文件上的角色元数据。
+- **阶段 6 — STT 引擎扩展。** 仅 Whisper（`mlx_backend.py`）。Parakeet v3、Qwen3-ASR、Kyutai — 均未注册。
+- **阶段 8 — 管道路由、接收端、长格式。** 无预设原语，无 MCP 接收端，无 webhook 接收端，无双流录音器，无摘要转换。
 
-### Additionally landed (not explicit in the original plan)
+### 额外完成项（原始计划中未明确）
 
-These fell out of the Phase 3/4/7 work but deserve their own mention:
+这些是阶段 3/4/7 工作的衍生成果，但值得单独提及：
 
-- **Server-authoritative settings.** Singleton `capture_settings` and
-  `generation_settings` tables. The client sends nothing but the audio; STT
-  model, refine flags, refine LLM, and the auto-refine flag are all resolved
-  server-side, so sibling Tauri webviews can't go stale.
-- **Backend audio normalisation.** `POST /captures` transcodes anything
-  librosa can decode (webm/opus, m4a, etc.) to WAV before handing it to
-  whisper, side-stepping miniaudio's format gaps inside mlx-audio.
-- **Short-recording guard.** Sub-300 ms blobs short-circuit client-side so a
-  fumbled chord tap never uploads an empty webm.
-- **Refinement prompt.** Rewritten with firmer anti-chatbot framing and
-  inline examples covering multi-sentence preservation and self-correction.
+- **服务端权威设置。** 单例 `capture_settings` 和 `generation_settings` 表。客户端仅发送音频；STT 模型、精炼标志、精炼 LLM 以及自动精炼标志均在服务端解析，因此兄弟 Tauri webview 不会出现状态过时。
+- **后端音频归一化。** `POST /captures` 将 librosa 能解码的任何格式（webm/opus、m4a 等）转码为 WAV，然后交给 whisper，从而规避 mlx-audio 中 miniaudio 的格式缺口。
+- **短录音保护。** 低于 300 ms 的 blob 在客户端短路处理，因此误触的和弦点击永远不会上传空的 webm。
+- **精炼提示。** 已重写，采用更严格的反聊天机器人框架，并包含涵盖多句保留和自我纠正的内联示例。
 
-### Near-term outstanding
+### 近期待办事项
 
-Called out in recent sessions but not yet in a phase:
+在最近的会议中提出但尚未纳入某个阶段：
 
-- **Configurable chord bindings.** Pass 2 of the hotkey work — persist
-  `push_to_talk_chord` / `toggle_to_talk_chord` in `capture_settings`,
-  surface a chord-picker UI in `CapturesPage`, and wire a Tauri
-  `update_chord_bindings` command so `HotkeyMonitor::update_bindings` picks
-  up user changes live.
-- **Generate-tab empty-state explainer.** The parallel aside to the Captures
-  explainer described in *Product surface → Parallel explainer on the
-  Generate tab*. Lands alongside Phase 3's universal mic button so both tabs
-  feel symmetric.
+- **可配置的和弦绑定。** 热键工作的第二轮 — 将 `push_to_talk_chord` / `toggle_to_talk_chord` 持久化到 `capture_settings` 中，在 `CapturesPage` 中展示和弦选择器 UI，并连接 Tauri 的 `update_chord_bindings` 命令，以便 `HotkeyMonitor::update_bindings` 实时获取用户更改。
+- **生成选项卡空状态说明。** 与《产品界面 → 生成选项卡的并行说明》中描述的捕获说明平行的内容。与阶段 3 的通用麦克风按钮一同发布，使两个选项卡感觉对称。
 
-## Overview
+## 概述
 
-Voicebox ships the output half of a voice I/O loop: clone a voice, generate
-speech, apply effects, compose multi-voice projects. The input half — speech to
-text, dictation, routing — exists today as a single Whisper model wired into the
-Recording & Transcription panel. This doc proposes making voice *input* a
-first-class pillar: more STT engines, a dictation shell (global hotkey, audio
-capture, paste, streaming), a local LLM backend, and a user-configurable
-pipeline from captured audio to whatever the user wants to do with it.
+Voicebox 提供了语音输入/输出循环的输出半部分：克隆语音、生成语音、应用效果、创作多语音项目。输入半部分 — 语音转文本、听写、路由 — 目前以单个 Whisper 模型的形式存在，连接到录音与转录面板。本文档提议将语音*输入*提升为一级支柱：更多 STT 引擎、一个听写 shell（全局热键、音频捕获、粘贴、流式传输）、一个本地 LLM 后端，以及一个用户可配置的管道，用于将捕获的音频路由到用户想要处理的任何目标。
 
-Positioning is the key move. **Voicebox becomes the local voice I/O layer for
-humans and AI agents** — a local alternative to cloud dictation tools, with the
-differentiator that we also do TTS and voice cloning. The same app that
-captures your voice can generate a response in any voice profile you've
-cloned. "Anything voice is Voicebox."
+定位是关键举措。**Voicebox 成为人类和 AI 智能体的本地语音输入/输出层** — 作为云端听写工具的本地替代方案，其差异化优势在于我们也提供 TTS 和语音克隆。同一个捕获您语音的应用，可以用您克隆的任何语音配置文件生成回复。"任何与语音相关的事，都是 Voicebox 的事。"
 
-### Positioning shift
+### 定位转变
 
-Before this plan, Voicebox was **"the open-source AI voice cloning studio."**
-Cloning was the headline capability.
+在此计划之前，Voicebox 是**"开源 AI 语音克隆工作室。"** 克隆是核心能力。
 
-After this plan, Voicebox is **"the open-source AI voice studio."** Cloning is
-one capability in a broader category that now spans input (STT, dictation),
-intelligence (local LLM, refinement, persona), output (TTS, cloning, effects,
-Stories), and routing. The word "cloning" drops out of the top-line descriptor
-because it's become a feature rather than the thesis.
+在此计划之后，Voicebox 是**"开源 AI 语音工作室。"** 克隆是更广泛类别中的一项能力，该类别现在涵盖输入（STT、听写）、智能（本地 LLM、精炼、角色）、输出（TTS、克隆、效果、故事）和路由。"克隆"一词从顶层描述中移除，因为它已成为一个功能而非核心理念。
 
-### Competitive frame
+### 竞争格局
 
-Voicebox ends up covering the territory of two separately-funded, separately
-branded cloud incumbents that operate on opposite sides of the same voice I/O
-loop:
+Voicebox 最终覆盖了两个独立融资、独立品牌、在同一语音输入/输出循环中对立运作的云端老牌厂商的领域：
 
-- **ElevenLabs** (~$3B+): voice cloning and TTS — the "agents speak" side
-- **WisprFlow** (~$70M raised): voice dictation for agents and power users —
-  the "users talk" side
+- **ElevenLabs**（估值约 $3B+）：语音克隆和 TTS — "智能体说话"一侧
+- **WisprFlow**（融资约 $70M）：面向智能体和高级用户的语音听写 — "用户说话"一侧
 
-Both are cloud-only. Voicebox becomes the only local alternative to either,
-running in one app, with a single model directory and LLM shared between input
-and output. That bridging — dictation → LLM → TTS with a cloned voice in the
-middle — is the thing no single incumbent can match, because neither has the
-other half.
+两者均为纯云端。Voicebox 成为两者的唯一本地替代方案，运行在一个应用中，拥有单一的模型目录和在输入输出之间共享的 LLM。这种桥梁作用 — 听写 → LLM → TTS，中间使用克隆的语音 — 是任何单一老牌厂商都无法匹敌的，因为两者都没有对方的另一半。
 
-### Launch-time copy tasks
+### 发布时的文案任务
 
-These are not engineering tasks but should ride the Phase 4 ship so marketing
-and positioning stay in sync with the product.
+这些不是工程任务，但应与阶段 4 一同发布，以便营销和定位与产品保持同步。
 
-- **README.md** — drop "cloning" from the top-line descriptor. Add a section
-  that explicitly frames Voicebox as "the open-source local alternative to
-  WisprFlow and ElevenLabs." Competitive framing belongs in the README and on
-  the landing page — not in-app (reads as defensive).
-- **voicebox.sh landing page** — same positioning shift.
-- **GitHub About / repo topics** — swap "voice-cloning" or similar tags for
-  broader "voice-io," "local-tts," "local-stt," etc.
-- **Release notes** — the Phase 4 launch note is the "we're now voice I/O" moment.
+- **README.md** — 从顶层描述中移除"克隆"。添加一个部分，明确将 Voicebox 定位为"WisprFlow 和 ElevenLabs 的开源本地替代方案。"竞争性定位属于 README 和登陆页面 — 不应在应用内（会显得防御性）。
+- **voicebox.sh 登陆页面** — 相同的定位转变。
+- **GitHub 关于 / 仓库主题** — 将"voice-cloning"或类似标签替换为更广泛的"voice-io"、"local-tts"、"local-stt"等。
+- **发布说明** — 阶段 4 的发布说明是"我们现在是语音输入/输出"的时刻。
 
-## Why now
+## 为什么是现在
 
-- Cross-platform local dictation is an empty category. The tools people love
-  (Superwhisper, MacWhisper, Aiko) are macOS-only. WisprFlow and
-  Willow are cloud. Our Windows install base is the wedge — first-class Windows
-  support for a local dictation product is genuinely differentiated.
-- The `STTBackend` protocol already exists. The multi-engine registry pattern
-  shipped with TTS makes adding Parakeet v3 and Qwen3-ASR a days-not-weeks
-  effort on the backend side.
-- The **persona loop** — speak to an agent, have it reply in a cloned voice —
-  is a feature only we can ship. Nobody with a dictation product has TTS; nobody
-  with a TTS product has good dictation. The full duplex is ours.
-- Agent harnesses already pipe Voicebox TTS into their stacks. Giving those
-  users STT from the same app closes the loop and makes Voicebox the default
-  voice I/O layer for the agentic dev-tool crowd.
-- **Typing a 2,000-character TTS script is user-hostile.** The most immediate
-  internal win is dictating directly into Voicebox's own generation form —
-  speak the script, generate the voice. This dogfoods the whole STT pipeline
-  without touching a single OS-level API.
-- **Voice-to-voice models are landing.** Moshi (Kyutai), GLM-4-Voice, Qwen2.5
-  Omni, Mini-Omni, Sesame CSM, Spirit LM (Meta) — end-to-end speech LLMs that
-  take audio in and emit audio out are a near-term reality. The pipeline we're
-  building today is the scaffolding they slot into tomorrow.
+- 跨平台本地听写是一个空白类别。人们喜爱的工具（Superwhisper、MacWhisper、Aiko）仅限 macOS。WisprFlow 和 Willow 是云端。我们的 Windows 安装基数是我们切入的楔子 — 为本地听写产品提供一流的 Windows 支持是真正的差异化优势。
+- `STTBackend` 协议已经存在。与 TTS 一起发布的多种引擎注册模式使得在后端添加 Parakeet v3 和 Qwen3-ASR 只需数天而非数周的工作量。
+- **角色循环** — 对智能体说话，让它用克隆的语音回复 — 这是只有我们能发布的功能。没有听写产品拥有 TTS；没有 TTS 产品拥有良好的听写功能。全双工是我们的。
+- 智能体框架已经将 Voicebox TTS 集成到其栈中。为这些用户提供来自同一应用的 STT 功能将闭环，并使 Voicebox 成为智能体开发工具人群的默认语音输入/输出层。
+- **输入 2,000 个字符的 TTS 脚本对用户不友好。** 最直接的内部胜利是直接向 Voicebox 自己的生成表单进行听写 — 说出脚本，生成语音。这可以在不触及任何操作系统级 API 的情况下，对整个 STT 管道进行内部测试。
+- **语音到语音模型正在落地。** Moshi（Kyutai）、GLM-4-Voice、Qwen2.5 Omni、Mini-Omni、Sesame CSM、Spirit LM（Meta）— 端到端语音 LLM，接收音频输入并输出音频，是近在眼前的现实。我们今天构建的管道是它们明天将嵌入的框架。
 
-## Non-goals
+## 非目标
 
-- Cloud fallback or "bring your own API key" STT/LLM. Local is the product.
-- A separate tray-only dictation app. We extend Voicebox, not fork it.
-- Replacing the Stories editor with a notes layout. Long-form capture is a
-  preset on top of the pipeline, not a new product surface.
-- Real-time translation UI. It can exist as a transform later, but it's not in
-  this plan.
-- Full agent orchestration. We provide the voice rails; the agent lives
-  elsewhere and talks to us via the developer API.
+- 云端回退或"自带 API 密钥"的 STT/LLM。本地化是产品本身。
+- 一个单独的仅托盘听写应用。我们扩展 Voicebox，而不是分叉它。
+- 用笔记布局替换故事编辑器。长格式捕获是管道之上的一个预设，而不是一个新的产品界面。
+- 实时翻译 UI。它以后可以作为转换存在，但不在此计划中。
+- 完整的智能体编排。我们提供语音轨道；智能体位于别处，通过开发者 API 与我们通信。
 
-## Architecture
+## 架构
 
-### Three new backend concepts
+### 三个新的后端概念
 
-**1. Expanded STT registry.** The existing `STTBackend` protocol abstracts
-Whisper today. Add:
+**1. 扩展的 STT 注册表。** 现有的 `STTBackend` 协议目前抽象了 Whisper。新增：
 
-- **Parakeet v3** — 25 languages, very fast, the current quality leader for
-  non-English local STT. Python path via `nemo_toolkit` or `transformers`.
-- **Qwen3-ASR 0.6B int8** — 50+ languages, highest multilingual quality,
-  cross-platform via `transformers`.
-- **Kyutai ASR** *(optional)* — streaming-first, small, CPU-friendly. Fills the
-  "CPU-only laptop" tier.
+- **Parakeet v3** — 25 种语言，速度极快，当前非英语本地 STT 的质量领导者。通过 `nemo_toolkit` 或 `transformers` 的 Python 路径。
+- **Qwen3-ASR 0.6B int8** — 50+ 种语言，最高多语言质量，通过 `transformers` 实现跨平台。
+- **Kyutai ASR** *（可选）* — 流式优先、体积小、对 CPU 友好。填补"仅 CPU 笔记本电脑"层级。
 
-All register via `ModelConfig` and use the same download, cache, and model
-management UI we already have for TTS. Zero special-casing.
+所有模型通过 `ModelConfig` 注册，并使用我们已为 TTS 提供的相同下载、缓存和模型管理 UI。零特殊处理。
 
-**2. `LLMBackend` protocol.** Mirror of `TTSBackend` / `STTBackend`. First
-implementations are Qwen3 0.6B / 1.7B / 4B running on the same PyTorch + MLX
-infrastructure we already run. One runtime, one model cache, one GPU-memory
-story.
+**2. `LLMBackend` 协议。** 与 `TTSBackend` / `STTBackend` 镜像。首个实现是 Qwen3 0.6B / 1.7B / 4B，运行在我们已有的相同 PyTorch + MLX 基础设施上。一个运行时、一个模型缓存、一个 GPU 内存故事。
 
-Why not `llama.cpp` or `ollama`: we already have the dependency surface and the
-model download UX. A second runtime fragments cache directories and model-status
-UI. If CPU-only Windows latency becomes a problem we can revisit.
+为什么不使用 `llama.cpp` 或 `ollama`：我们已经有了依赖表面和模型下载 UX。第二个运行时会碎片化缓存目录和模型状态 UI。如果仅 CPU 的 Windows 延迟成为问题，我们可以重新考虑。
 
-**3. Streaming transcribe transport.** Add `/transcribe/stream` as a WebSocket
-endpoint alongside the existing HTTP `/transcribe`. Audio frames flow in,
-partial transcripts stream back. Same FastAPI process, same loaded models. This
-keeps dictation latency off the per-request JSON-encode critical path and lets
-us ship real-time partial transcripts later without a protocol change.
+**3. 流式转录传输。** 在现有的 HTTP `/transcribe` 端点旁添加 `/transcribe/stream` 作为 WebSocket 端点。音频帧流入，部分转录结果流式返回。相同的 FastAPI 进程，相同的已加载模型。这使听写延迟脱离每个请求的 JSON 编码关键路径，并允许我们以后在不更改协议的情况下发布实时部分转录。
 
-### The pipeline abstraction
+### 管道抽象
 
-Every captured audio event flows through the same shape:
-**Source → Transforms → Sink(s)**. Users configure presets that bind a source
-to a transform chain to one or more sinks.
+每个捕获的音频事件都流经相同的形状：
+**来源 → 转换 → 接收端**。用户配置预设，将来源绑定到转换链，再绑定到一个或多个接收端。
 
 ```
-Source                      Transform                    Sink
+来源                        转换                     接收端
 ──────────────────          ─────────────────            ─────────────────
-Hold to speak        ──┐    STT model                    Clipboard + paste
-Tap to toggle          │    Refinement LLM               Capture history
-Long-form recorder     ├──▶ Persona LLM              ──▶ File on disk
-File drop              │    Translation (later)          HTTP webhook
-API call (WS / HTTP) ──┘                                 MCP server sink
-                                                         TTS loopback (persona)
-                                                         Platform sinks (later)
+按住说话             ──┐    STT 模型                    剪贴板 + 粘贴
+点击切换               │    精炼 LLM                    捕获历史
+长格式录音器           ├──▶ 角色 LLM              ──▶ 磁盘文件
+文件拖放               │    翻译（以后）                 HTTP webhook
+API 调用（WS / HTTP） ──┘                                MCP 服务器接收端
+                                                         TTS 回环（角色）
+                                                         平台接收端（以后）
 ```
 
-`Source → Transform → Sink` is internal, dataflow-style vocabulary (same shape
-as Unix pipes, Apache Beam, Kafka) — not user-facing. The UI surface will use
-Voicebox-native language (see open questions).
+`来源 → 转换 → 接收端` 是内部的数据流风格词汇（与 Unix 管道、Apache Beam、Kafka 形状相同）— 非面向用户。UI 界面将使用 Voicebox 原生语言（见开放问题）。
 
-Concrete preset examples this shape enables:
+此形状启用的具体预设示例：
 
-- **Dictation** — hold-to-speak → Parakeet v3 → light refinement → clipboard + paste + history
-- **Code prompt** — dedicated hotkey → Whisper Turbo → technical-vocab refinement → MCP sink for Claude Code
-- **Agent voice reply** — hold-to-speak → STT → persona LLM → TTS with cloned profile → system audio out
-- **Long-form capture** — dual-stream recorder → chunked STT → summary LLM → markdown file + history
+- **听写** — 按住说话 → Parakeet v3 → 轻度精炼 → 剪贴板 + 粘贴 + 历史
+- **代码提示** — 专用热键 → Whisper Turbo → 技术词汇精炼 → 用于 Claude Code 的 MCP 接收端
+- **智能体语音回复** — 按住说话 → STT → 角色 LLM → 使用克隆配置文件的 TTS → 系统音频输出
+- **长格式捕获** — 双流录音器 → 分块 STT → 摘要 LLM → markdown 文件 + 历史
 
-Every user-facing feature collapses into (source + transform chain + sinks).
-Meeting-style capture isn't a separate product; it's a preset. Competing tools
-hardcode integrations (Trello, Granola); we make routing user-configurable.
+每个面向用户的功能都归结为（来源 + 转换链 + 接收端）。会议式捕获不是独立产品；它是一个预设。竞争工具硬编码集成（Trello、Granola）；我们让路由用户可配置。
 
-### Native shim crate
+### 原生 shim crate
 
-The parts Tauri doesn't handle cleanly, gathered in one Rust crate with a
-platform-agnostic API:
+Tauri 无法干净处理的部分，集中在一个具有平台无关 API 的 Rust crate 中：
 
-- **Global hotkey with modifier-only support.** Tauri's `global-shortcut`
-  plugin requires full combos. We need "hold right-cmd" or "hold ctrl" as
-  primitives. On macOS this means a CGEventTap on a background thread with
-  polling fallback for dropped modifier events; on Windows a low-level keyboard
-  hook; on Linux X11 + libinput, with Wayland as a known gap.
-- **Focus introspection.** Query the frontmost app and its focused element via
-  OS accessibility APIs — `AXUIElement` on macOS, UIAutomation on Windows,
-  AT-SPI on Linux. Check the element's role to decide between a direct
-  injection, a clipboard + paste, and a clipboard-only fallback with a
-  notification. A blind paste that only "works when a text field happens to
-  be focused" is the easy default; we should make the decision deliberately.
-- **Simulated paste.** CGEvent on macOS, SendInput on Windows, uinput / ydotool
-  on Linux. Wayland is the hard case and needs explicit handling.
-- **Atomic clipboard save/restore.** Save *all* items and *all* MIME
-  representations before writing our transcript, restore atomically after
-  paste. Pasting a transcript shouldn't clobber a user's in-progress rich-media
-  clipboard.
-- **Frontmost-window context capture** *(later).* macOS Vision, Windows OCR,
-  Linux tesseract. Optional feature to feed the refinement LLM disambiguation
-  hints from the window being pasted into.
+- **支持仅修饰键的全局热键。** Tauri 的 `global-shortcut` 插件需要完整组合键。我们需要"按住右 cmd"或"按住 ctrl"作为原语。在 macOS 上，这意味着后台线程上的 CGEventTap，并带有丢弃的修饰键事件的轮询回退；在 Windows 上为低级键盘钩子；在 Linux 上为 X11 + libinput，Wayland 作为已知缺口。
+- **焦点内省。** 通过操作系统辅助功能 API 查询最前端的应用及其焦点元素 — macOS 上的 `AXUIElement`、Windows 上的 UIAutomation、Linux 上的 AT-SPI。检查元素的角色以决定是直接注入、剪贴板 + 粘贴，还是仅剪贴板并带通知的回退。一个仅在"恰好有文本字段获得焦点时"才工作的盲目粘贴是简单的默认行为；我们应该有意识地做出这个决定。
+- **模拟粘贴。** macOS 上的 CGEvent、Windows 上的 SendInput、Linux 上的 uinput / ydotool。Wayland 是困难情况，需要显式处理。
+- **原子剪贴板保存/恢复。** 在写入我们的转录文本之前，保存*所有*项目和*所有* MIME 表示形式，在粘贴后原子恢复。粘贴转录文本不应破坏用户正在进行的富媒体剪贴板内容。
+- **最前端窗口上下文捕获** *（以后）。* macOS Vision、Windows OCR、Linux tesseract。可选功能，用于为精炼 LLM 提供正在粘贴到的窗口的消歧提示。
 
-Main process owns this crate. Webview never sees platform differences.
+主进程拥有此 crate。Webview 永远看不到平台差异。
 
-### Target-aware delivery
+### 目标感知交付
 
-The paste sink adapts to what's in focus. This is a single sink type with
-branching behavior, not four separate sinks.
+粘贴接收端根据焦点所在进行调整。这是一个具有分支行为的单一接收端类型，而不是四个独立的接收端。
 
-| Target | Delivery strategy |
+| 目标 | 交付策略 |
 |---|---|
-| Focused text field inside Voicebox | Direct React state update via event. No clipboard involved. |
-| Focused text field in another app | Accessibility-verified paste: save clipboard, write transcript, simulate paste, restore clipboard. |
-| No text focus detected | Clipboard only, toast notification ("Transcript copied — no text field focused"). |
-| Platform-specific special cases (terminal apps, specific editors) | Per-app overrides where the generic path misbehaves. |
+| Voicebox 内部的焦点文本字段 | 通过事件直接更新 React 状态。不涉及剪贴板。 |
+| 其他应用中的焦点文本字段 | 辅助功能验证的粘贴：保存剪贴板、写入转录文本、模拟粘贴、恢复剪贴板。 |
+| 未检测到文本焦点 | 仅剪贴板，Toast 通知（"转录文本已复制 — 未检测到焦点文本字段"）。 |
+| 平台特定的特殊情况（终端应用、特定编辑器） | 在通用路径行为异常时，提供按应用覆盖。 |
 
-### Where each concern lives
+### 每个关注点的归属
 
-| Concern | Layer |
+| 关注点 | 层级 |
 |---|---|
-| STT / LLM / TTS inference | Python backend |
-| Model downloads, progress, cache | Python backend |
-| Pipeline runner (orchestrates transforms and sinks) | Python backend |
-| Audio capture from mic / system audio | Rust (Tauri side) |
-| Audio streaming over WebSocket to backend | Rust |
-| Global hotkey capture | Rust (native shim crate) |
-| Paste simulation, clipboard save/restore | Rust (native shim crate) |
-| Pipeline preset UI, capture history, settings | React |
+| STT / LLM / TTS 推理 | Python 后端 |
+| 模型下载、进度、缓存 | Python 后端 |
+| 管道运行器（编排转换和接收端） | Python 后端 |
+| 从麦克风/系统音频捕获音频 | Rust（Tauri 侧） |
+| 通过 WebSocket 向后端流式传输音频 | Rust |
+| 全局热键捕获 | Rust（原生 shim crate） |
+| 粘贴模拟、剪贴板保存/恢复 | Rust（原生 shim crate） |
+| 管道预设 UI、捕获历史、设置 | React |
 
-Model work in Python. OS work in Rust. User config in React.
+模型工作在 Python 中。操作系统工作在 Rust 中。用户配置在 React 中。
 
-## Product surface
+## 产品界面
 
-### A new tab (and a sidebar reshuffle)
+### 新选项卡（以及侧边栏重组）
 
-The current sidebar is `Generate · Stories · Voices · Effects · Audio · Models ·
-Settings`. The existing Audio tab is output-device and channel routing
-config — infrastructure, not a creative workspace — and the Settings page
-already has a sub-tab pattern (`ServerSettings/`: Connection, Models, GPU,
-Update) that fits it naturally.
+当前侧边栏是 `生成 · 故事 · 语音 · 效果 · 音频 · 模型 · 设置`。现有的音频（Audio）选项卡是输出设备和通道路由配置 — 基础设施，而非创意工作区 — 而设置页面已经有一个子选项卡模式（`ServerSettings/`：连接、模型、GPU、更新），非常适合它。
 
-**Move Audio to a Settings sub-tab. Reclaim the sidebar slot for voice input.**
+**将音频移至设置子选项卡。为语音输入回收侧边栏位置。**
 
-The new tab shows recent captures (audio + transcript paired), active presets,
-dictation settings, model pickers for STT and LLM. Exact name is an open
-question.
+新选项卡显示最近的捕获（音频 + 转录文本配对）、活动预设、听写设置、STT 和 LLM 的模型选择器。确切名称是一个开放问题。
 
-**Sidebar placement:** Captures sits at position 3, directly under Stories and
-above Voices. Creates an "input voice / output voice" adjacency — captured
-speech is one slot away from the voices you can play it back through, which
-mirrors the Phase 4 "Play as voice" feature's mental model. Full order:
-Generate · Stories · Captures · Voices · Effects · Models · Settings.
+**侧边栏位置：** 捕获位于位置 3，直接在故事之下、语音之上。创建了"输入语音 / 输出语音"的相邻关系 — 捕获的语音距离您可以通过其回放的语音只有一个位置，这反映了阶段 4"以语音播放"功能的思维模型。完整顺序：生成 · 故事 · 捕获 · 语音 · 效果 · 模型 · 设置。
 
-### Parallel explainer on the Generate tab
+### 生成选项卡的并行说明
 
-The Captures settings page gets a "What's different" aside that introduces
-Voicebox's dictation story. The Generate tab deserves a parallel — first-time
-users need to be told what voice generation is *for* in a post-Voice-I/O
-world, not just handed a text field.
+捕获设置页面有一个"有何不同"的旁注，介绍 Voicebox 的听写功能。生成选项卡值得一个并行的说明 — 首次使用的用户需要被告知在后语音输入/输出时代，语音生成是*为了什么*，而不仅仅是得到一个文本字段。
 
-Shape: an **empty-state card** rendered in the Generate tab when there's no
-generation history yet, disappearing once the user has generated anything.
-Teaches without claiming permanent real estate. Parallel bullets to the
-Captures aside so the two tabs feel like two sides of one product:
+形式：当没有生成历史时，在生成选项卡中渲染一个**空状态卡片**，一旦用户生成了任何内容就消失。在不占用永久空间的情况下进行教学。与捕获旁注的要点平行，使两个选项卡感觉像是一个产品的两个方面：
 
-- **Clone any voice in seconds** — a short sample is enough
-- **Seven engines, 23 languages** — creative range, not a single model
-- **Agent-ready** — REST + WebSocket API, one checkbox away from giving any
-  AI agent a voice
+- **数秒内克隆任何语音** — 一个简短的样本就足够了
+- **七个引擎，23 种语言** — 创意范围，而非单一模型
+- **智能体就绪** — REST + WebSocket API，一个复选框即可让任何 AI 智能体拥有语音
 
-This lands in Phase 4 alongside the Captures tab, for visual and thematic
-symmetry. Not a persistent sidebar — the Generate tab is a workspace and
-should reclaim its space once the user is producing work.
+这与阶段 4 的捕获选项卡一同发布，以实现视觉和主题上的对称。不是持久的侧边栏 — 生成选项卡是一个工作区，一旦用户开始产出作品，就应该回收其空间。
 
-### Archival by default
+### 默认存档
 
-Every capture saves the original audio alongside the final transcript in a
-pattern that mirrors `data/generations/`. Optional retention setting. Free for
-us — the storage and UI patterns exist today for generations.
+每次捕获都会将原始音频与最终转录文本一起保存，模式与 `data/generations/` 类似。可选的保留设置。对我们来说是免费的 — 存储和 UI 模式今天已为生成内容存在。
 
-### Developer API, day one
+### 开发者 API，第一天
 
-The WebSocket transcribe endpoint is a first-class public API, documented
-alongside `/generate`. Pipeline presets are addressable by ID via
-`/pipelines/{id}/run` so agent harnesses and shell scripts can invoke
-user-configured flows. An MCP server sink ships built-in, so integrations with
-Claude Code, Cursor, Cline, etc. are one checkbox rather than a custom build.
+WebSocket 转录端点是第一级公共 API，与 `/generate` 一起记录。管道预设可通过 `/pipelines/{id}/run` 按 ID 寻址，以便智能体框架和 shell 脚本可以调用用户配置的流程。内置 MCP 服务器接收端，因此与 Claude Code、Cursor、Cline 等的集成只需一个复选框，而不是自定义构建。
 
-### Agent voice output
+### 智能体语音输出
 
-Dictation is one half of the loop — user speaks, agent listens. The other half
-— agent speaks, user hears — is equally load-bearing and deserves a
-first-class primitive rather than being buried as a TTS loopback sink or a
-consumer read-aloud button.
+听写是循环的一半 — 用户说话，智能体倾听。另一半 — 智能体说话，用户听到 — 同样重要，值得拥有一个第一级原语，而不是被埋没为 TTS 回环接收端或消费者朗读按钮。
 
-The shape is a single new capability: any agent can call Voicebox to speak
-arbitrary text in a user-configured voice. The same pill that surfaces during
-dictation surfaces during agent speech, so the user always sees what's coming
-out of their machine.
+其形式是一个单一的新能力：任何智能体都可以调用 Voicebox，以用户配置的语音说出任意文本。在听写期间显示的药丸在智能体说话期间也会显示，因此用户始终能看到机器正在输出什么。
 
 ```
-MCP tool:  voicebox.speak({ text, profile?, style? })
-REST:      POST /speak { text, profile_id?, style? }
+MCP 工具：  voicebox.speak({ text, profile?, style? })
+REST：      POST /speak { text, profile_id?, style? }
 ```
 
-Both accept an optional voice profile (defaults to the user's configured
-default), an optional delivery-style string for engines that support it, play
-audio through system output, and surface the pill in a `speaking` state.
+两者都接受可选的语音配置文件（默认为用户配置的默认值）、可选的交付风格字符串（适用于支持它的引擎）、通过系统输出播放音频，并在药丸上显示 `speaking` 状态。
 
-**Key design points:**
+**关键设计点：**
 
-- **Pill is bidirectional.** States expand from `recording / transcribing /
-  refining / rest` to include `speaking` — voice profile name, waveform in
-  the profile's color, visible duration. Same floating surface for both
-  directions so users have one mental model.
-- **Visibility is mandatory.** Silent background TTS is a trust hazard. Every
-  agent-initiated `speak()` surfaces the pill. No headless "TTS daemon" mode.
-- **Per-source voice policy.** Settings let users bind specific MCP clients or
-  API keys to specific voice profiles — Claude Code in "Morgan," Cursor in
-  "Scarlett" — so users can tell which agent is talking without looking.
-- **Mute + rate limits.** One-toggle mute for all agent speech. Per-source
-  rate limits prevent a runaway agent from monologuing.
+- **药丸是双向的。** 状态从 `recording / transcribing / refining / rest` 扩展为包含 `speaking` — 语音配置文件名称、配置文件颜色的波形、可见持续时间。两个方向使用相同的浮动表面，因此用户只有一个思维模型。
+- **可见性是强制性的。** 静默后台 TTS 是信任风险。每个智能体发起的 `speak()` 都会显示药丸。没有无头"TTS 守护进程"模式。
+- **按来源的语音策略。** 设置允许用户将特定的 MCP 客户端或 API 密钥绑定到特定的语音配置文件 — Claude Code 用"Morgan"，Cursor 用"Scarlett" — 这样用户无需查看就能知道是哪个智能体在说话。
+- **静音 + 速率限制。** 一键静音所有智能体语音。按来源的速率限制防止失控的智能体独白。
 
-This primitive is what makes "Voicebox as voice layer for every agent on your
-machine" a concrete shipping capability rather than marketing language. MCP,
-ACP, and A2A integrations all slot into it — none of those agent protocols
-need to know anything about TTS models, GPU placement, or voice profiles.
-They call `speak()`.
+这个原语使"Voicebox 作为您机器上每个智能体的语音层"成为一个具体的可发布能力，而非营销语言。MCP、ACP 和 A2A 集成都嵌入其中 — 这些智能体协议都不需要了解 TTS 模型、GPU 放置或语音配置文件。它们调用 `speak()`。
 
-**Relationship to the persona loop.** The persona loop below is *one* use of
-`speak()` — STT → LLM → `speak(llm_reply)`. Other uses skip STT entirely: a
-long-running task announcing completion, a notification, an agent proactively
-asking the user a question. The primitive is deliberately simpler than the
-persona loop so it can serve both flows from the same API.
+**与角色循环的关系。** 下面的角色循环是 `speak()` 的*一种*用途 — STT → LLM → `speak(llm_reply)`。其他用途完全跳过 STT：长时间运行的任务宣布完成、通知、智能体主动向用户提问。该原语故意比角色循环更简单，以便它可以从同一个 API 服务于两种流程。
 
-### Relationship to voice profile samples
+### 与语音配置文件样本的关系
 
-A capture and a voice profile sample both hold `audio + text`, so there's an
-obvious temptation to unify them. Don't. The metadata and lifecycle
-differences are real:
+捕获和语音配置文件样本都包含 `audio + text`，因此有明显的统一诱惑。不要这样做。元数据和生命周期差异是真实的：
 
-| | Capture | Voice profile sample |
+| | 捕获 | 语音配置文件样本 |
 |---|---|---|
-| Profile association | Standalone | Bound to one profile |
-| Text field | Raw transcript + optional LLM-refined version | Exact `reference_text` only |
-| LLM refinement | Often applied | Must not be applied — the reference text must match the audio verbatim or cloning breaks |
-| Volume | Dozens per day | ~5 per profile, semi-permanent |
-| Typical content | Whatever the user said | Often scripted phrases for cloning |
+| 配置文件关联 | 独立 | 绑定到一个配置文件 |
+| 文本字段 | 原始转录文本 + 可选的 LLM 精炼版本 | 仅精确的 `reference_text` |
+| LLM 精炼 | 经常应用 | 不得应用 — 参考文本必须与音频逐字匹配，否则克隆会失败 |
+| 数量 | 每天数十个 | 每个配置文件约 5 个，半永久 |
+| 典型内容 | 用户说的任何内容 | 通常是为克隆编写的脚本化短语 |
 
-A unified table would mean nullable `profile_id`, nullable `refined_transcript`,
-nullable `reference_text` — a fat row that means different things in different
-states. Not worth the complexity.
+一个统一的表意味着可空的 `profile_id`、可空的 `refined_transcript`、可空的 `reference_text` — 一个在不同状态下含义不同的庞大行。不值得增加复杂性。
 
-**What to ship instead: a one-way promote action.** Capture → Sample, zero
-data-model churn. Thin endpoint:
+**要发布的内容：一个单向提升操作。** 捕获 → 样本，零数据模型变动。精简端点：
 
 ```
 POST /profiles/{id}/samples/from-capture/{capture_id}
 ```
 
-Reads the capture's audio path and raw transcript, calls the existing
-`add_sample()` service with `reference_text` pre-filled from the transcript,
-lets the user edit the reference text in a dialog before saving (transcripts
-are usually 90% right but cloning wants 100%). The capture stays in the
-Captures tab untouched — the sample is a copy, not a move.
+读取捕获的音频路径和原始转录文本，调用现有的 `add_sample()` 服务，`reference_text` 预填充自转录文本，在保存前让用户通过对话框编辑参考文本（转录文本通常 90% 正确，但克隆需要 100%）。捕获保留在捕获选项卡中不变 — 样本是副本，而非移动。
 
-UI hook: the Captures tab's Send-to menu gains a **"Use as voice sample…"**
-option that opens a profile picker (with "+ New voice" for cold starts) and a
-reference-text confirm dialog.
+UI 钩子：捕获选项卡的发送到菜单增加一个**"用作语音样本…"**选项，打开一个配置文件选择器（冷启动时带"+ 新建语音"）和一个参考文本确认对话框。
 
-The inverse direction (sample → capture) we deliberately skip. Samples are
-often scripted phrases used for cloning and they'd clutter the Captures list
-without adding value; also a subtle privacy surprise for users who don't
-expect their sample text browsable alongside real captures.
+反向方向（样本 → 捕获）我们故意跳过。样本通常是用于克隆的脚本化短语，会杂乱捕获列表而不增加价值；同时对于不希望其样本文本与真实捕获一起可浏览的用户来说，也是一个微妙的隐私意外。
 
-**Audio storage deduplication is a later optimization.** Today a promoted
-capture duplicates the audio file on disk. That's fine. Content-addressable
-storage (`data/audio/<sha256>.wav` with refcounting) can come in Phase 8 as
-housekeeping — it'd let a capture and a sample share one underlying file, but
-it's not user-visible and not necessary to ship the promote flow.
+**音频存储去重是以后的优化。** 今天，提升的捕获会在磁盘上复制音频文件。这没问题。内容可寻址存储（`data/audio/<sha256>.wav` 带引用计数）可以在阶段 8 作为内务管理引入 — 它可以让一个捕获和一个样本共享一个底层文件，但它不是用户可见的，也不是发布提升流程所必需的。
 
-### The persona loop
+### 角色循环
 
-One flow on top of the `speak()` primitive: STT → persona LLM →
-`speak(llm_reply)`. Voice profiles gain optional metadata — a natural-language
-personality description and default LLM behavior. The LLM runs text through
-the profile's voice context, then `speak()` generates TTS with the cloned
-profile. End-to-end voice-to-voice with a cloned identity transforming the
-content, not just reading it.
+在 `speak()` 原语之上的一个流程：STT → 角色 LLM → `speak(llm_reply)`。语音配置文件获得可选的元数据 — 自然语言个性描述和默认 LLM 行为。LLM 将文本通过配置文件的语音上下文运行，然后 `speak()` 使用克隆的配置文件生成 TTS。端到端语音到语音，使用克隆的身份转换内容，而不仅仅是朗读它。
 
-Use cases this unlocks:
+这解锁的用例：
 
-- Agents that respond to spoken input in a specific voice
-- Interactive character experiences (games, narrative tools, accessibility)
-- Speech assistance for people who can't speak in their original voice
+- 以特定语音响应语音输入的智能体
+- 交互式角色体验（游戏、叙事工具、辅助功能）
+- 为无法用原声说话的人提供语音辅助
 
-The shape — STT + LLM + TTS — also stages us for end-to-end speech LLMs which
-collapse all three into one transform. See *Voice-to-voice readiness* below.
+其形式 — STT + LLM + TTS — 也为我们准备了端到端语音 LLM，后者将三者合并为一个转换。见下面的*语音到语音就绪性*。
 
-### Voice-to-voice readiness
+### 语音到语音就绪性
 
-The STT → LLM → TTS chain that powers the persona loop is a staged approximation
-of voice-to-voice. A real end-to-end speech LLM (Moshi, GLM-4-Voice, Qwen2.5
-Omni, Mini-Omni, Sesame CSM) replaces the three middle boxes with a single
-fused transform: audio in, audio out, no text in between. The pipeline shape
-accommodates this natively — register the model as a single `LLMBackend` (or
-a new `SpeechLLMBackend` if the protocol needs to differ), expose it as a
-transform type, and the same sinks work unchanged.
+为角色循环提供动力的 STT → LLM → TTS 链是语音到语音的分阶段近似。真正的端到端语音 LLM（Moshi、GLM-4-Voice、Qwen2.5 Omni、Mini-Omni、Sesame CSM）将三个中间框替换为一个单一的融合转换：音频输入，音频输出，中间无文本。管道形状原生适应这一点 — 将模型注册为单个 `LLMBackend`（如果协议需要不同，则注册为新的 `SpeechLLMBackend`），将其暴露为一种转换类型，相同的接收端无需更改即可工作。
 
-Framing this plan as "voice-to-voice scaffolding, with today's models as the
-staged fallback" is a strong pitch for agent-harness users who are already
-tracking these models.
+将此计划定位为"语音到语音框架，以今天的模型作为分阶段回退"，对于已经在关注这些模型的智能体框架用户来说是一个强有力的卖点。
 
-## Open questions
+## 开放问题
 
-1. **Tab name.** Leaning **Captures** — neutral, extensible across dictation,
-   long-form recordings, and uploaded audio without repainting the tab later.
-   "Dictations" is narrower (office-productivity coded, doesn't fit meeting
-   recordings). "Notes" is the wrong mental model — nobody opens Voicebox to
-   write notes. "Transcriptions" is flat.
-2. **Refinement vocabulary.** The LLM-post-STT step needs a user-facing name.
-   "Refine," "polish," "rewrite," "smart edit" are candidates. "Refinement" in
-   this doc as a placeholder only.
-3. **Preset primitive.** What do we call a user-configured pipeline? "Intent"
-   collides with the existing `instruct` field on TTS generation. "Flow" is
-   Zapier-coded. "Route" is too networking. Needs its own pass.
-4. **Persona metadata shape.** Does personality live directly on the voice
-   profile, or as a separate persona construct that wraps profile + LLM config?
-   The first is simpler; the second scales better if we later want multiple
-   personas per voice.
-5. **Long-form capture product surface.** Pure preset, or dedicated entry point
-   in the new tab? Leaning preset, but long-form is the feature that most
-   justifies its own landing page.
-6. **Hotkey primitive naming.** Hold-vs-tap needs Voicebox-native phrasing in
-   UI copy. Settings can still use industry-standard terms.
+1. **选项卡名称。** 倾向于 **Captures（捕获）** — 中性、可扩展，涵盖听写、长格式录音和上传的音频，而无需以后重新命名选项卡。"Dictations（听写）"更窄（偏向办公生产力，不适合会议录音）。"Notes（笔记）"是错误的心智模型 — 没人打开 Voicebox 来写笔记。"Transcriptions（转录）"太平淡。
+2. **精炼词汇。** LLM 后 STT 步骤需要一个面向用户的名称。"Refine（精炼）"、"polish（润色）"、"rewrite（重写）"、"smart edit（智能编辑）"是候选。本文档中"Refinement（精炼）"仅为占位符。
+3. **预设原语。** 我们如何称呼用户配置的管道？"Intent（意图）"与 TTS 生成上现有的 `instruct` 字段冲突。"Flow（流程）"带有 Zapier 色彩。"Route（路由）"太网络化。需要单独处理。
+4. **角色元数据形状。** 个性是直接放在语音配置文件上，还是作为一个单独的角色构造（包装配置文件 + LLM 配置）？前者更简单；如果我们以后想要每个语音有多个角色，后者扩展性更好。
+5. **长格式捕获产品界面。** 纯预设，还是新选项卡中的专用入口点？倾向于预设，但长格式是最值得拥有自己登陆页面的功能。
+6. **热键原语命名。** 按住 vs 点击需要在 UI 文案中使用 Voicebox 原生措辞。设置仍然可以使用行业标准术语。
 
-## Ordered phases
+## 有序阶段
 
-The v1 prototype deliberately skips the hardest parts of the long-term plan
-(native OS shim, global hotkeys, paste injection, new STT models). Everything
-in Phase 1–4 is in-process code using Whisper (which we already ship) and the
-existing model infra. No CGEvent taps, no SendInput, no clipboard timing.
-The usual OS-level sprawl of a dictation stack is exactly what we sidestep
-by starting in-app.
+v1 原型故意跳过了长期计划中最困难的部分（原生 OS shim、全局热键、粘贴注入、新的 STT 模型）。阶段 1-4 中的所有内容都是使用 Whisper（我们已经发布）和现有模型基础设施的进程内代码。没有 CGEvent 点击、没有 SendInput、没有剪贴板时序。通过从应用内开始，我们正好避开了听写栈通常的操作系统级复杂性。
 
-### Phase 1 — Groundwork
+### 阶段 1 — 基础工作
 
-- Move the Audio tab into a Settings sub-tab (`ServerSettings/` gains one
-  more section). Audio is device/channel config, not a creative workspace.
-- Reserve the sidebar slot for the new Captures tab (name TBD but leaning
-  Captures — see open questions).
-- Gate the Captures tab behind a feature flag so we can merge to `main` and
-  iterate without shipping half-built UI to users.
+- 将音频（Audio）选项卡移至设置子选项卡（`ServerSettings/` 增加一个部分）。音频是设备/通道配置，不是创意工作区。
+- 为新的捕获（Captures）选项卡保留侧边栏位置（名称待定，但倾向于 Captures — 见开放问题）。
+- 将捕获选项卡置于功能标志之后，以便我们可以合并到 `main` 并在不向用户发布半成品 UI 的情况下迭代。
 
-### Phase 2 — Local LLM backend
+### 阶段 2 — 本地 LLM 后端
 
-`LLMBackend` protocol alongside `TTSBackend` / `STTBackend`. Register Qwen3
-0.6B / 1.7B / 4B via `ModelConfig`. Reuses the HF download path, cache
-directory, and model management UI. MLX (4-bit community quants) on Apple
-Silicon, PyTorch (transformers AutoModelForCausalLM) elsewhere, same as our
-TTS split.
+`LLMBackend` 协议与 `TTSBackend` / `STTBackend` 并存。通过 `ModelConfig` 注册 Qwen3 0.6B / 1.7B / 4B。重用 HF 下载路径、缓存目录和模型管理 UI。Apple Silicon 上使用 MLX（4 位社区量化），其他地方使用 PyTorch（transformers AutoModelForCausalLM），与我们的 TTS 拆分相同。
 
-No new runtime. No `llama.cpp`, no `ollama`, no fragmented model cache.
+无新运行时。无 `llama.cpp`，无 `ollama`，无碎片化模型缓存。
 
-### Phase 3 — In-app voice input
+### 阶段 3 — 应用内语音输入
 
-A universal mic button on every Voicebox text input. Hold, speak, release —
-text lands in the focused field via direct React state update. No OS APIs
-involved; Voicebox owns the input.
+每个 Voicebox 文本输入上的通用麦克风按钮。按住、说话、释放 — 文本通过直接 React 状态更新落入焦点字段。不涉及 OS API；Voicebox 拥有输入。
 
-Marquee use cases:
+主打用例：
 
-- **Generation form.** Dictate a 2,000-character TTS script instead of typing
-  it. This alone justifies the feature.
-- **Voice profile descriptions.** Describe a voice's personality by speaking,
-  which then becomes the input for Phase 4's persona loop.
-- **Story titles, preset names, any free-text field.** Free reuse.
+- **生成表单。** 听写 2,000 个字符的 TTS 脚本，而不是输入它。仅此一项就证明了该功能的合理性。
+- **语音配置文件描述。** 通过说话来描述语音的个性，然后成为阶段 4 角色循环的输入。
+- **故事标题、预设名称、任何自由文本字段。** 免费重用。
 
-Backend: add `/transcribe/stream` WebSocket endpoint. Audio frames in, partial
-transcripts out. Reuses the existing Whisper model in memory. Optionally routes
-through the LLM from Phase 2 for light refinement.
+后端：添加 `/transcribe/stream` WebSocket 端点。音频帧输入，部分转录文本输出。重用内存中现有的 Whisper 模型。可选地通过阶段 2 的 LLM 进行轻度精炼。
 
-### Phase 4 — Captures tab
+### 阶段 4 — 捕获（Captures）选项卡
 
-Graduates the tab out from behind the feature flag. Shows recent captures
-(audio + transcript pairs), lets the user replay, re-transcribe with a
-different model, edit the transcript, and send the output through the LLM.
-Archival is automatic — every capture saves audio alongside transcript.
+将选项卡从功能标志后毕业。显示最近的捕获（音频 + 转录文本配对），让用户重放、使用不同模型重新转录、编辑转录文本，以及通过 LLM 发送输出。存档是自动的 — 每次捕获都保存音频和转录文本。
 
-**Includes the "Play as voice profile" action.** This is the simplest version
-of the persona loop and it lands here for free — no LLM involved, no new
-backend endpoints, just a Captures-tab button that sends the transcript text
-to the existing `/generate` endpoint with a user-selected voice profile and
-plays the result. Category-defining differentiator from the v1 prototype
-onward: Superwhisper and WisprFlow cannot do this because they have no TTS. Voicebox can, with one day of frontend wiring.
+**包括"以语音配置文件播放"操作。** 这是角色循环的最简单版本，它在这里免费落地 — 不涉及 LLM，没有新的后端端点，只是一个捕获选项卡按钮，将转录文本发送到现有的 `/generate` 端点，使用用户选择的语音配置文件，并播放结果。从 v1 原型开始就是类别定义的差异化优势：Superwhisper 和 WisprFlow 无法做到这一点，因为它们没有 TTS。Voicebox 可以，只需一天的前端接线。
 
-Keep it aggressively minimal on day one. A capture list, a detail view, a
-model picker, a Play-as-voice dropdown. Refinement prompt editing, correction
-dictionaries, per-source overrides — none of that ships here. They become
-Tier-2 work when someone actually asks for them.
+第一天保持极度精简。一个捕获列表、一个详情视图、一个模型选择器、一个"以语音播放"下拉菜单。精炼提示编辑、纠正词典、按来源覆盖 — 这些都不在此发布。当有人真正要求时，它们将成为二级工作。
 
-### Phase 5 — Agent voice output + persona loop
+### 阶段 5 — 智能体语音输出 + 角色循环
 
-Two features that together make "Voicebox as the voice layer for every agent
-on your machine" a shipping reality:
+两个功能共同使"Voicebox 作为您机器上每个智能体的语音层"成为发布现实：
 
-1. **`speak()` primitive.** New `POST /speak` endpoint and `voicebox.speak`
-   MCP tool. Any agent calls Voicebox to speak arbitrary text in a
-   user-configured voice; the pill surfaces in a `speaking` state. Settings
-   UI for default voice, per-agent voice binding (Claude Code → Morgan,
-   Cursor → Scarlett), and a global mute.
-2. **Persona loop.** Extends `speak()` with an LLM step — STT → persona LLM
-   → `speak(llm_reply)`. Voice profiles gain optional personality metadata
-   and default LLM behavior. End-to-end voice-to-voice with a cloned
-   identity transforming the content, not just reading it.
+1. **`speak()` 原语。** 新的 `POST /speak` 端点和 `voicebox.speak` MCP 工具。任何智能体调用 Voicebox，以用户配置的语音说出任意文本；药丸以 `speaking` 状态显示。设置 UI 用于默认语音、按智能体的语音绑定（Claude Code → Morgan、Cursor → Scarlett）以及全局静音。
+2. **角色循环。** 用 LLM 步骤扩展 `speak()` — STT → 角色 LLM → `speak(llm_reply)`。语音配置文件获得可选的个性元数据和默认 LLM 行为。端到端语音到语音，使用克隆的身份转换内容，而不仅仅是朗读它。
 
-Phase 4 demoed the user-initiated direction of the loop (Play as voice). This
-phase ships the *agent*-initiated direction, which is the category-defining
-capability and the pitch that lands with agent-harness users. The persona
-loop is one flow on top of the `speak()` primitive — notifications, proactive
-agent questions, and task-completion announcements all use `speak()` directly
-without the LLM in the middle.
+阶段 4 演示了循环的用户发起方向（以语音播放）。此阶段发布了*智能体*发起的方向，这是类别定义的能力，也是吸引智能体框架用户的卖点。角色循环是 `speak()` 原语之上的一个流程 — 通知、智能体主动提问和任务完成公告都直接使用 `speak()`，中间没有 LLM。
 
-Launchable headline moment for the "local voice I/O" positioning.
+"本地语音输入/输出"定位的可发布头条时刻。
 
-### Phase 6 — STT engine expansion
+### 阶段 6 — STT 引擎扩展
 
-Parakeet v3 and Qwen3-ASR register as additional `STTBackend` implementations.
-Optional: Kyutai ASR. Multilingual coverage upgrades (50+ languages). Whisper
-stays as the sensible default.
+Parakeet v3 和 Qwen3-ASR 注册为额外的 `STTBackend` 实现。可选：Kyutai ASR。多语言覆盖升级（50+ 种语言）。Whisper 仍然是合理的默认选择。
 
-Deferred to here because Whisper is already good enough for v1 and the model
-picker UI exists. Adding rows to it doesn't change the product shape.
+推迟到这里，因为 Whisper 对于 v1 已经足够好，并且模型选择器 UI 已经存在。向其中添加行不会改变产品形态。
 
-### Phase 7 — External dictation shell
+### 阶段 7 — 外部听写 shell
 
-Native shim crate (global hotkey with modifier-only support, focus
-introspection via OS accessibility APIs, paste simulation, atomic clipboard
-save/restore). Tauri-side audio capture streams to the same WebSocket endpoint
-Phase 3 already ships. Paste sink with target-aware delivery.
+原生 shim crate（支持仅修饰键的全局热键、通过 OS 辅助功能 API 的焦点内省、粘贴模拟、原子剪贴板保存/恢复）。Tauri 侧的音频捕获流式传输到阶段 3 已经发布的相同 WebSocket 端点。粘贴接收端具有目标感知交付。
 
-This is the feel-good phase. It's also the riskiest: paste timing, hotkey
-reliability, and cross-platform focus detection are all engineering problems
-that have to be nailed or the product doesn't work. Phase 3's success derisks
-the backend plumbing before we start it.
+这是感觉良好的阶段。也是风险最高的阶段：粘贴时序、热键可靠性和跨平台焦点检测都是必须解决好的工程问题，否则产品无法工作。阶段 3 的成功在我们开始之前就降低了后端管道的风险。
 
-### Phase 8 — Pipeline routing, sinks, long-form
+### 阶段 8 — 管道路由、接收端、长格式
 
-Multiple source types, user-configurable transform chains, multiple sinks per
-preset. MCP server sink (the agent-harness play). HTTP webhook sink. File
-sink. Developer-facing `/pipelines/{id}/run` endpoint. Preset editor UI in
-the Captures tab.
+多种来源类型、用户可配置的转换链、每个预设多个接收端。MCP 服务器接收端（智能体框架的玩法）。HTTP webhook 接收端。文件接收端。面向开发者的 `/pipelines/{id}/run` 端点。捕获选项卡中的预设编辑器 UI。
 
-Dual-stream recorder (mic + system audio) as a source type. Chunked STT
-transform with overlap-based deduplication. Summary LLM transform. Long-form
-capture becomes a preset, not a new tab.
+双流录音器（麦克风 + 系统音频）作为来源类型。基于重叠去重的分块 STT 转换。摘要 LLM 转换。长格式捕获成为预设，而不是新选项卡。
 
-Platform-specific sinks (Apple Notes on macOS, Obsidian, etc.) as opt-in
-integrations behind the generic sink interface.
+平台特定的接收端（macOS 上的 Apple Notes、Obsidian 等）作为通用接收端接口后面的可选集成。
 
-## Architectural prerequisites
+## 架构先决条件
 
-Two pieces of existing `docs/PROJECT_STATUS.md` work become load-bearing here:
+现有的 `docs/PROJECT_STATUS.md` 中的两项工作在此变得重要：
 
-- **Platform support tiers** (#420, PR #465). Native shim capabilities vary by
-  platform — Wayland paste is worse than X11, Windows system-audio capture has
-  edge cases, frontmost-window OCR is platform-gated. Tier definitions let us
-  ship confidently with honest user-facing expectations.
-- **Platform gating on `ModelConfig`** (bottleneck #6 in PROJECT_STATUS).
-  Parakeet's Core ML path is Apple-only; the PyTorch path is Windows/Linux.
-  Same gating mechanism that currently blocks shipping VoxCPM.
+- **平台支持层级**（#420，PR #465）。原生 shim 能力因平台而异 — Wayland 粘贴比 X11 差、Windows 系统音频捕获有边缘情况、最前端窗口 OCR 受平台限制。层级定义使我们能够自信地发布，并带有诚实的面向用户期望。
+- **`ModelConfig` 上的平台门控**（PROJECT_STATUS 中的瓶颈 #6）。Parakeet 的 Core ML 路径仅限 Apple；PyTorch 路径适用于 Windows/Linux。与当前阻止发布 VoxCPM 相同的门控机制。
 
-Neither needs to complete before Phase 1, but both should complete before
-Phase 4 when user-configurable pipelines surface the differences to end users.
+两者都不需要在阶段 1 之前完成，但都应在阶段 4 之前完成，届时用户可配置的管道将向最终用户展示差异。

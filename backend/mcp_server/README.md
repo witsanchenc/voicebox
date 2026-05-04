@@ -1,15 +1,15 @@
-# Voicebox MCP server
+# Voicebox MCP 服务器
 
-Local **Model Context Protocol** server — lets any MCP-aware agent
-(Claude Code, Cursor, Windsurf, VS Code MCP extensions, etc.) speak text
-in your cloned voices, transcribe audio, and browse captures.
+本地 **Model Context Protocol（模型上下文协议）** 服务器 — 让任何支持 MCP 的智能体
+（Claude Code、Cursor、Windsurf、VS Code MCP 扩展等）能够使用您克隆的声音
+朗读文本、转录音频以及浏览捕获内容。
 
-The server runs inside the same `uvicorn` process as the rest of Voicebox
-and is mounted at `/mcp` (Streamable HTTP transport).
+该服务器与 Voicebox 的其他部分运行在同一个 `uvicorn` 进程中，
+并挂载在 `/mcp` 路径下（Streamable HTTP 传输协议）。
 
-## Install into your agent
+## 安装到您的智能体
 
-Preferred — direct HTTP:
+推荐方式 — 直接 HTTP 连接：
 
 ```json
 {
@@ -22,8 +22,8 @@ Preferred — direct HTTP:
 }
 ```
 
-Fallback — stdio shim (when the client doesn't speak HTTP MCP). The
-`voicebox-mcp` binary ships inside the Voicebox.app bundle:
+备用方式 — stdio shim（当客户端不支持 HTTP MCP 时）。
+`voicebox-mcp` 二进制文件随 Voicebox.app 捆绑包一同提供：
 
 ```json
 {
@@ -36,7 +36,7 @@ Fallback — stdio shim (when the client doesn't speak HTTP MCP). The
 }
 ```
 
-Claude Code one-liner:
+Claude Code 单行命令：
 
 ```
 claude mcp add voicebox \
@@ -45,59 +45,59 @@ claude mcp add voicebox \
   --header "X-Voicebox-Client-Id: claude-code"
 ```
 
-## Tools
+## 工具
 
-| Name | Purpose |
+| 名称 | 用途 |
 |---|---|
-| `voicebox.speak`          | Speak text in a voice profile. Returns a generation id you can poll. |
-| `voicebox.transcribe`     | Whisper transcription of a base64 blob or an absolute local path. |
-| `voicebox.list_captures`  | Recent captures (dictation / recording / file) with transcripts. |
-| `voicebox.list_profiles`  | Available voice profiles (cloned + preset). |
+| `voicebox.speak`          | 使用语音配置文件朗读文本。返回一个可轮询的生成 ID。 |
+| `voicebox.transcribe`     | 对 base64 编码的音频数据或绝对本地路径进行 Whisper 转录。 |
+| `voicebox.list_captures`  | 最近的捕获内容（听写/录音/文件）及其转录文本。 |
+| `voicebox.list_profiles`  | 可用的语音配置文件（克隆 + 预设）。 |
 
-All tools resolve voice profiles in this precedence:
+所有工具按以下优先级解析语音配置文件：
 
-1. Explicit `profile` arg (name or id — case-insensitive)
-2. Per-client binding keyed by `X-Voicebox-Client-Id`
-3. `capture_settings.default_playback_voice_id` (global default)
+1. 显式指定的 `profile` 参数（名称或 ID — 不区分大小写）
+2. 由 `X-Voicebox-Client-Id` 键控的按客户端绑定
+3. `capture_settings.default_playback_voice_id`（全局默认值）
 
-Bindings are managed via `GET|PUT /mcp/bindings` or in the app under
-Settings → MCP.
+绑定可通过 `GET|PUT /mcp/bindings` 或在应用程序的
+设置 → MCP 中进行管理。
 
-## Debug with MCP Inspector
+## 使用 MCP Inspector 调试
 
 ```
 npx @modelcontextprotocol/inspector http://127.0.0.1:17493/mcp
 ```
 
-Point it at the URL, hit "List tools," call `voicebox.list_profiles`
-first to confirm wiring, then `voicebox.speak` for end-to-end.
+指向该 URL，点击"List tools"，先调用 `voicebox.list_profiles`
+确认连接正常，然后调用 `voicebox.speak` 进行端到端测试。
 
-## Non-MCP REST surface
+## 非 MCP REST 接口
 
-`POST /speak` is a thin wrapper on the same code path for callers that
-don't speak MCP (shell scripts, ACP, A2A):
+`POST /speak` 是为不支持 MCP 的调用方（shell 脚本、ACP、A2A）
+提供的同一代码路径的轻量封装：
 
 ```
 curl -X POST http://127.0.0.1:17493/speak \
   -H 'Content-Type: application/json' \
   -H 'X-Voicebox-Client-Id: claude-code' \
-  -d '{"text":"Build complete.","profile":"Morgan"}'
+  -d '{"text":"构建完成。","profile":"Morgan"}'
 ```
 
-## Code layout
+## 代码结构
 
 ```
 backend/mcp_server/
-├── __init__.py      # re-export mount_into
+├── __init__.py      # 重新导出 mount_into
 ├── server.py        # build_mcp_server() + mount_into(app)
-├── tools.py         # @mcp.tool() implementations
+├── tools.py         # @mcp.tool() 实现
 ├── context.py       # ClientIdMiddleware + current_client_id ContextVar
-├── resolve.py       # profile resolution precedence
-├── events.py        # pub/sub queue for /events/speak pill SSE
-└── README.md        # you are here
+├── resolve.py       # 配置文件解析优先级
+├── events.py        # 用于 /events/speak pill SSE 的发布/订阅队列
+└── README.md        # 您当前所在位置
 
-backend/mcp_shim/    # stdio ↔ Streamable-HTTP proxy (see its README)
+backend/mcp_shim/    # stdio ↔ Streamable-HTTP 代理（参见其 README）
 ```
 
-The package is **`mcp_server`**, not `mcp`, to avoid shadowing the
-installed `mcp` PyPI package that FastMCP imports internally.
+该包名为 **`mcp_server`**，而非 `mcp`，以避免遮蔽
+FastMCP 内部导入的已安装 `mcp` PyPI 包。

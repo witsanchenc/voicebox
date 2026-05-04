@@ -1,92 +1,92 @@
-# Security Policy
+# 安全策略
 
-## Supported Versions
+## 支持的版本
 
-We release patches for security vulnerabilities. Which versions are eligible for receiving such patches depends on the CVSS v3.0 Rating:
+我们会针对安全漏洞发布补丁。哪些版本有资格接收此类补丁取决于 CVSS v3.0 评级：
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 0.3.x   | :white_check_mark: |
-| < 0.3   | :x:                |
+| 版本    | 支持情况            |
+| ------- | ------------------- |
+| 0.3.x   | :white_check_mark:  |
+| < 0.3   | :x:                 |
 
-## Reporting a Vulnerability
+## 报告漏洞
 
-If you discover a security vulnerability, please report it responsibly:
+如果您发现安全漏洞，请以负责任的方式报告：
 
-1. **Do not** open a public GitHub issue
-2. Email security details to: [security@voicebox.sh](mailto:security@voicebox.sh)
-3. Include:
-   - Description of the vulnerability
-   - Steps to reproduce
-   - Potential impact
-   - Suggested fix (if any)
+1. **不要**在 GitHub 上公开提交 Issue
+2. 将安全详情发送至：[security@voicebox.sh](mailto:security@voicebox.sh)
+3. 内容包括：
+   - 漏洞描述
+   - 复现步骤
+   - 潜在影响
+   - 建议修复方案（如有）
 
-We will:
-- Acknowledge receipt within 48 hours
-- Provide a timeline for addressing the issue
-- Keep you informed of progress
-- Credit you in the security advisory (if desired)
+我们将：
+- 在 48 小时内确认收到
+- 提供处理问题的时间表
+- 及时告知您进展
+- 在安全公告中致谢（如您愿意）
 
-## Security Best Practices
+## 安全最佳实践
 
-### For Users
+### 面向用户
 
-- **Keep Voicebox updated** - Updates include security patches
-- **Verify downloads** - Only download from official releases
-- **Local processing** - Voice data stays on your machine
-- **Network security** - Use HTTPS when connecting to remote servers
+- **保持 Voicebox 更新** - 更新包含安全补丁
+- **验证下载** - 仅从官方发布渠道下载
+- **本地处理** - 语音数据保留在您的设备上
+- **网络安全** - 连接远程服务器时使用 HTTPS
 
-### For Developers
+### 面向开发者
 
-- **Dependencies** - Keep all dependencies up to date
-- **Code review** - All PRs require review before merging
-- **Secrets** - Never commit API keys or signing keys
-- **Signing** - All releases are cryptographically signed
+- **依赖项** - 保持所有依赖项为最新版本
+- **代码审查** - 所有 Pull Request（拉取请求）在合并前需经过审查
+- **密钥管理** - 切勿提交 API 密钥或签名密钥
+- **签名验证** - 所有发布版本均经过加密签名
 
-## Known Security Considerations
+## 已知安全注意事项
 
-### Local Processing
+### 本地处理
 
-Voicebox processes all audio locally by default. Your voice data never leaves your machine unless you explicitly enable remote server mode.
+Voicebox 默认在本地处理所有音频。除非您明确启用远程服务器模式，否则您的语音数据不会离开您的设备。
 
-### Remote Server Mode
+### 远程服务器模式
 
-When connecting to a remote server:
-- Ensure the server is on a trusted network
-- Use HTTPS for remote connections
-- Verify server identity before connecting
+连接远程服务器时：
+- 确保服务器位于受信任的网络中
+- 使用 HTTPS 进行远程连接
+- 在连接前验证服务器身份
 
-### Auto-Updates
+### 自动更新
 
-- Updates are cryptographically signed
-- Signature verification happens before installation
-- Only HTTPS endpoints are allowed
+- 更新包经过加密签名
+- 安装前会进行签名验证
+- 仅允许使用 HTTPS 端点
 
-### Python Server
+### Python 服务器
 
-The embedded Python server:
-- Runs locally by default (localhost only)
-- Can be configured for remote access
-- Uses standard FastAPI security practices
+内置的 Python 服务器：
+- 默认在本地运行（仅限 localhost）
+- 可配置为远程访问
+- 采用标准 FastAPI 安全实践
 
-## Disclosure Timeline
+## 披露时间表
 
-- **Day 0**: Vulnerability reported
-- **Day 1-2**: Initial assessment and acknowledgment
-- **Day 3-7**: Investigation and fix development
-- **Day 8-14**: Testing and release preparation
-- **Day 15+**: Public disclosure (if applicable)
+- **第 0 天**：漏洞报告
+- **第 1-2 天**：初步评估与确认
+- **第 3-7 天**：调查与修复开发
+- **第 8-14 天**：测试与发布准备
+- **第 15 天以上**：公开披露（如适用）
 
-Timeline may vary based on severity and complexity.
+时间表可能根据漏洞严重程度和复杂性有所调整。
 
-## Security Updates
+## 安全更新
 
-Security updates will be:
-- Released as patch versions (e.g., 0.3.2)
-- Documented in CHANGELOG.md
-- Announced via GitHub releases
-- Automatically delivered via auto-updater
+安全更新将：
+- 以补丁版本形式发布（例如 0.3.2）
+- 记录在 CHANGELOG.md 中
+- 通过 GitHub Releases 发布公告
+- 通过自动更新程序自动推送
 
 ---
 
-Thank you for helping keep Voicebox secure! 🔒
+感谢您帮助维护 Voicebox 的安全！🔒

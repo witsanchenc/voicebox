@@ -1,107 +1,107 @@
-# MCP Server — Voicebox Speed Run
+# MCP 服务器 — Voicebox 快速实现
 
-**Status:** v1 shipped — HTTP transport, all 4 tools, per-client bindings, `POST /speak`, stdio shim (binary built, bundled into Tauri sidecar), Settings UI, speak-pill via SSE with Rust-side `dictate:show` handler so agent-initiated speech surfaces the pill on screen. `cargo check` clean, `tsc` clean, full Inspector round-trip verified.
-**Last reviewed:** 2026-04-23
+**状态：** v1 已发布 — HTTP 传输、全部 4 个工具、每个客户端绑定、`POST /speak`、stdio 垫片（二进制已构建，打包到 Tauri 侧车中）、设置 UI、通过 SSE 和 Rust 端 `dictate:show` 处理器的语音药丸，以便代理发起的语音在屏幕上显示药丸。`cargo check` 干净，`tsc` 干净，完整的 Inspector 往返验证通过。
+**最后审查：** 2026-04-23
 
-## Status
+## 状态
 
-### Shipped (backend)
-- **`fastmcp` + `sse-starlette`** pinned in `backend/requirements.txt`.
-- **`backend/mcp_server/`** package with `server.py`, `tools.py`, `context.py`, `resolve.py`, `events.py`, `README.md`. Named `mcp_server` (not `mcp`) to sidestep a shadowing conflict with the installed `mcp` PyPI package that FastMCP imports internally.
-- **Streamable HTTP mount at `/mcp`** via FastMCP's `http_app(transport='http')`. Sub-app lifespan composed with Voicebox's own startup/shutdown through an `@asynccontextmanager lifespan=` in `backend/app.py` (migrated away from the deprecated `@app.on_event` handlers).
-- **Four MCP tools**, dot-named to match the landing and ecosystem convention:
+### 已发布（后端）
+- **`fastmcp` + `sse-starlette`** 已固定在 `backend/requirements.txt` 中。
+- **`backend/mcp_server/`** 包，包含 `server.py`、`tools.py`、`context.py`、`resolve.py`、`events.py`、`README.md`。命名为 `mcp_server`（而非 `mcp`）以避免与 FastMCP 内部导入的已安装 `mcp` PyPI 包发生名称遮蔽冲突。
+- **在 `/mcp` 挂载可流式 HTTP**，通过 FastMCP 的 `http_app(transport='http')` 实现。子应用的生命周期通过 `backend/app.py` 中的 `@asynccontextmanager lifespan=` 与 Voicebox 自身的启动/关闭组合在一起（已从已弃用的 `@app.on_event` 处理器迁移）。
+- **四个 MCP 工具**，使用点号命名以匹配登录页面和生态系统约定：
   - `voicebox.speak(text, profile?, engine?, personality?, language?)`
   - `voicebox.transcribe(audio_base64?, audio_path?, language?, model?)`
   - `voicebox.list_captures(limit, offset)`
   - `voicebox.list_profiles()`
-- **`ClientIdMiddleware`** pulls `X-Voicebox-Client-Id` into a `ContextVar` on every `/mcp*` request; auto-stamps `MCPClientBinding.last_seen_at`, auto-creating the row if the client is new.
-- **Profile resolution precedence** `explicit → per-client binding → capture_settings.default_playback_voice_id → error`. `services/profiles.get_profile_orm_by_name_or_id()` lets agents pass a voice by name ("Morgan") instead of UUID.
-- **`MCPClientBinding` table** (new) via `Base.metadata.create_all` — no migration needed.
-- **Bindings REST:** `GET|PUT /mcp/bindings`, `DELETE /mcp/bindings/{client_id}`.
-- **`POST /speak`** REST wrapper for non-MCP callers (shell / ACP / A2A). Same `resolve_profile` precedence, same code path as the MCP tool.
-- **Stdio shim** at `backend/mcp_shim/__main__.py` — ~200 lines of `httpx` proxy; reads env (`VOICEBOX_PORT`, `VOICEBOX_HOST`, `VOICEBOX_CLIENT_ID`), waits for `/health`, then streams JSON-RPC ↔ SSE. Rolled our own after the `mcp` SDK's session-management helpers mis-shook-hands. Smoke-tested: `initialize`, `tools/list`, and `tools/call` all round-trip cleanly.
-- **Pill SSE:** `GET /events/speak` (`sse-starlette`) emits `speak-start` from the MCP tool and `POST /speak`, `speak-end` from `services/generation.run_generation`'s finally block.
-- **PyInstaller:**
-  - `backend/build_binary.py` `--shim` flag builds a minimal `voicebox-mcp` binary (torch/transformers/mlx/etc. explicitly excluded, target <20 MB).
-  - The main server spec picks up `fastmcp`, `mcp`, `sse_starlette`, and `backend.mcp_server.*` via `--collect-all` / `--hidden-import`.
-- **`backend/mcp_server/README.md`** quickstart (Inspector, `.mcp.json` snippets, tool reference).
+- **`ClientIdMiddleware`** 在每个 `/mcp*` 请求上将 `X-Voicebox-Client-Id` 提取到 `ContextVar` 中；自动标记 `MCPClientBinding.last_seen_at`，如果客户端是新的则自动创建行。
+- **配置文件解析优先级** `显式 → 每个客户端绑定 → capture_settings.default_playback_voice_id → 错误`。`services/profiles.get_profile_orm_by_name_or_id()` 允许代理通过名称（"Morgan"）而非 UUID 传递语音。
+- **`MCPClientBinding` 表**（新增）通过 `Base.metadata.create_all` 实现 — 无需迁移。
+- **绑定 REST：** `GET|PUT /mcp/bindings`、`DELETE /mcp/bindings/{client_id}`。
+- **`POST /speak`** 用于非 MCP 调用者（shell / ACP / A2A）的 REST 封装。相同的 `resolve_profile` 优先级，与 MCP 工具相同的代码路径。
+- **位于 `backend/mcp_shim/__main__.py` 的 Stdio 垫片** — 约 200 行的 `httpx` 代理；读取环境变量（`VOICEBOX_PORT`、`VOICEBOX_HOST`、`VOICEBOX_CLIENT_ID`），等待 `/health`，然后流式传输 JSON-RPC ↔ SSE。在 `mcp` SDK 的会话管理助手握手失败后自行编写。冒烟测试：`initialize`、`tools/list` 和 `tools/call` 均能干净地往返。
+- **药丸 SSE：** `GET /events/speak`（`sse-starlette`）从 MCP 工具和 `POST /speak` 发出 `speak-start`，从 `services/generation.run_generation` 的 finally 块发出 `speak-end`。
+- **PyInstaller：**
+  - `backend/build_binary.py` `--shim` 标志构建一个最小的 `voicebox-mcp` 二进制文件（明确排除 torch/transformers/mlx 等，目标 <20 MB）。
+  - 主服务器规范通过 `--collect-all` / `--hidden-import` 获取 `fastmcp`、`mcp`、`sse_starlette` 和 `backend.mcp_server.*`。
+- **`backend/mcp_server/README.md`** 快速入门（Inspector、`.mcp.json` 代码片段、工具参考）。
 
-### Shipped (frontend)
-- **`Settings → MCP`** page (`app/src/components/ServerTab/MCPPage.tsx`):
-  - Three copy-paste snippets auto-filled with the detected `serverUrl`: HTTP (recommended), Claude Code CLI one-liner, stdio fallback.
-  - Default voice picker (bound to `capture_settings.default_playback_voice_id`, shared with Captures-tab "Play as voice").
-  - Per-client bindings table with inline profile picker, remove button, and a connection-status indicator that refreshes every 10 s.
-  - Add-binding form with client_id / label / profile dropdown.
-- **`useMCPBindings`** TanStack hook (optimistic delete, invalidate on upsert).
-- **`useSpeakEvents`** hook — auto-reconnecting `EventSource('/events/speak')`, tracks the active generation_id, exposes an elapsed-ms timer that ticks so the pill's clock advances.
-- **`CapturePill`** has a new `'speaking'` state + "Speaking" label + playing-bars mode.
-- **`DictateWindow`** subscribes to speak events and overrides `pillState` when an agent is speaking. Emits `dictate:show` on speak-start so the Rust side can surface the pill window.
-- Router + `ServerTab` tab bar wired to `/settings/mcp`.
+### 已发布（前端）
+- **`设置 → MCP`** 页面（`app/src/components/ServerTab/MCPPage.tsx`）：
+  - 三个复制粘贴代码片段，自动填充检测到的 `serverUrl`：HTTP（推荐）、Claude Code CLI 单行命令、stdio 回退。
+  - 默认语音选择器（绑定到 `capture_settings.default_playback_voice_id`，与 Captures 标签页的"播放为语音"共享）。
+  - 每个客户端绑定表，带有内联配置文件选择器、移除按钮和每 10 秒刷新一次的连接状态指示器。
+  - 添加绑定表单，包含 client_id / label / profile 下拉菜单。
+- **`useMCPBindings`** TanStack 钩子（乐观删除，在 upsert 时失效）。
+- **`useSpeakEvents`** 钩子 — 自动重新连接的 `EventSource('/events/speak')`，跟踪活动的 generation_id，暴露一个滴答作响的已用毫秒计时器，以便药丸的时钟前进。
+- **`CapturePill`** 具有新的 `'speaking'` 状态 + "Speaking" 标签 + 播放条模式。
+- **`DictateWindow`** 订阅语音事件，并在代理说话时覆盖 `pillState`。在语音开始时发出 `dictate:show`，以便 Rust 端可以显示药丸窗口。
+- 路由 + `ServerTab` 标签栏已连接到 `/settings/mcp`。
 
-### Shipped (native shell)
-- **`tauri.conf.json`** — `voicebox-mcp` added to `externalBin` (alongside `voicebox-server`).
-- **`dictate:show` listener** in `tauri/src-tauri/src/main.rs` — invokes a new `show_dictate_window(app_handle)` helper that mirrors the hotkey-monitor's position+show logic (undo click-through, reposition to top-center of the current monitor, show). Agent-initiated speech now pops the pill visible on screen.
+### 已发布（原生 shell）
+- **`tauri.conf.json`** — `voicebox-mcp` 已添加到 `externalBin`（与 `voicebox-server` 一起）。
+- **`dictate:show` 监听器** 在 `tauri/src-tauri/src/main.rs` 中 — 调用一个新的 `show_dictate_window(app_handle)` 助手，该助手镜像热键监视器的位置+显示逻辑（取消点击穿透，重新定位到当前监视器的顶部中央，显示）。代理发起的语音现在使药丸在屏幕上可见。
 
-### Validated end-to-end (this session, via curl)
-- `/mcp/` init → `tools/list` → `tools/call voicebox.speak` → actual audio plays (Jarvis, 1.68 s).
-- `POST /speak` with `X-Voicebox-Client-Id: claude-code` resolves to the bound Jarvis profile without passing `profile`.
-- `/events/speak` emits `ready`, `speak-start`, `speak-end` in order, generation_id threads through both.
-- Stdio shim: `echo {…} | python -m backend.mcp_shim` returns valid JSON-RPC for all 4 methods.
-- `last_seen_at` auto-stamps on first call; binding row auto-creates.
-- Frontend `tsc --noEmit`: clean.
-- `cargo check` on the Tauri crate: clean.
+### 已验证端到端（本次会话，通过 curl）
+- `/mcp/` init → `tools/list` → `tools/call voicebox.speak` → 实际音频播放（Jarvis，1.68 秒）。
+- `POST /speak` 使用 `X-Voicebox-Client-Id: claude-code` 解析到绑定的 Jarvis 配置文件，无需传递 `profile`。
+- `/events/speak` 按顺序发出 `ready`、`speak-start`、`speak-end`，generation_id 贯穿两者。
+- Stdio 垫片：`echo {…} | python -m backend.mcp_shim` 为所有 4 个方法返回有效的 JSON-RPC。
+- `last_seen_at` 在首次调用时自动标记；绑定行自动创建。
+- 前端 `tsc --noEmit`：干净。
+- 在 Tauri crate 上 `cargo check`：干净。
 
-### Outstanding (must-do before release)
-- **CI build for shim on Windows/Linux** — `python backend/build_binary.py --shim` is wired up and built cleanly for `aarch64-apple-darwin` (18 MB, installed at `tauri/src-tauri/binaries/voicebox-mcp-aarch64-apple-darwin`, Tauri `cargo check` green). The Windows and Linux triples (`x86_64-pc-windows-msvc`, `x86_64-unknown-linux-gnu`) need the same build in their respective CI runners and artifacts dropped alongside the macOS binary.
-- **Windows/Linux paths in the stdio snippet** — the Settings page hardcodes the macOS path (`/Applications/Voicebox.app/Contents/MacOS/voicebox-mcp`). Needs a per-OS switch (`%LOCALAPPDATA%\Programs\Voicebox\voicebox-mcp.exe`, Linux bundled-path), ideally with the Tauri shell resolving its own app path at runtime and injecting it into the snippet.
+### 待完成（发布前必须完成）
+- **在 Windows/Linux 上构建垫片的 CI** — `python backend/build_binary.py --shim` 已连接并为 `aarch64-apple-darwin` 干净构建（18 MB，安装在 `tauri/src-tauri/binaries/voicebox-mcp-aarch64-apple-darwin`，Tauri `cargo check` 通过）。Windows 和 Linux 三元组（`x86_64-pc-windows-msvc`、`x86_64-unknown-linux-gnu`）需要在各自的 CI 运行器中进行相同的构建，并将工件与 macOS 二进制文件一起放置。
+- **stdio 代码片段中的 Windows/Linux 路径** — 设置页面硬编码了 macOS 路径（`/Applications/Voicebox.app/Contents/MacOS/voicebox-mcp`）。需要每个操作系统的切换（`%LOCALAPPDATA%\Programs\Voicebox\voicebox-mcp.exe`、Linux 捆绑路径），理想情况下 Tauri shell 在运行时解析其自己的应用程序路径并将其注入到代码片段中。
 
-### Nice-to-have (follow-up passes)
-- **One-click install buttons** — write/merge into `~/.claude/settings.json`, `~/.cursor/mcp.json`, etc. via a Tauri command. Copy-paste works today; this is pure ergonomics.
-- **`.mcpb` desktop extension** for Claude Desktop (single file, double-click to install). Claude Desktop-only, so lower priority than the agent-harness crowd.
-- **Refactor the hotkey_monitor.rs show-logic** to call `show_dictate_window()` instead of duplicating the position+show block. Skipped at ship to avoid regressing the well-tested chord path.
-- **Source attribution on `Generation.source`** — currently `"manual" | "personality_speak"`; adding `"mcp"` / `"rest"` would let the Captures tab filter by MCP-originated rows.
+### 锦上添花（后续迭代）
+- **一键安装按钮** — 通过 Tauri 命令写入/合并到 `~/.claude/settings.json`、`~/.cursor/mcp.json` 等。目前复制粘贴即可工作；这纯粹是人体工程学改进。
+- **用于 Claude Desktop 的 `.mcpb` 桌面扩展**（单个文件，双击安装）。仅限 Claude Desktop，因此优先级低于代理工具人群。
+- **重构 hotkey_monitor.rs 显示逻辑** 以调用 `show_dictate_window()` 而不是复制位置+显示块。在发布时跳过以避免回归经过良好测试的和弦路径。
+- **`Generation.source` 上的来源归属** — 目前为 `"manual" | "personality_speak"`；添加 `"mcp"` / `"rest"` 将允许 Captures 标签页按 MCP 发起的行进行过滤。
 
-## Context
+## 背景
 
-Voicebox already ships the I/O surface (Captures, Generate, personality-driven `/profiles/{id}/speak`), but local AI agents can't reach any of it. This plan adds a Model Context Protocol server so Claude Code / Cursor / Cline can call `voicebox.speak`, `voicebox.transcribe`, `voicebox.list_captures`, and `voicebox.list_profiles` — turning Voicebox into the local voice layer for every agent on the user's machine (Phase 5 of `docs/plans/VOICE_IO.md`).
+Voicebox 已经提供了 I/O 界面（Captures、Generate、人格驱动的 `/profiles/{id}/speak`），但本地 AI 代理无法访问其中任何一个。此计划添加了一个模型上下文协议服务器，以便 Claude Code / Cursor / Cline 可以调用 `voicebox.speak`、`voicebox.transcribe`、`voicebox.list_captures` 和 `voicebox.list_profiles` — 将 Voicebox 转变为用户机器上每个代理的本地语音层（`docs/plans/VOICE_IO.md` 的第 5 阶段）。
 
-The shortest path to "Claude Code speaks in a cloned voice": mount **FastMCP** inside the existing FastAPI/uvicorn process at `/mcp` (Streamable HTTP), and users install it as a URL (`{"url": "http://127.0.0.1:17493/mcp"}`) — the ecosystem-idiomatic shape for a long-running local service. Per-client voice binding via a new `mcp_client_bindings` table + Settings UI, resolved from an `X-Voicebox-Client-Id` header. A **stdio shim binary** `voicebox-mcp` is bundled as a fallback sidecar for clients that can't speak HTTP MCP. A public `POST /speak` REST wrapper covers non-MCP callers (shell scripts, ACP, A2A). A `speaking` pill state gives agent-initiated audio visibility — trust-critical, non-negotiable.
+实现"Claude Code 用克隆语音说话"的最短路径：在现有的 FastAPI/uvicorn 进程中于 `/mcp` 挂载 **FastMCP**（可流式 HTTP），用户将其安装为 URL（`{"url": "http://127.0.0.1:17493/mcp"}`）— 这是长期运行本地服务的生态系统惯用形态。通过新的 `mcp_client_bindings` 表 + 设置 UI 实现每个客户端语音绑定，从 `X-Voicebox-Client-Id` 标头解析。一个 **stdio 垫片二进制文件** `voicebox-mcp` 作为回退侧车捆绑，用于无法使用 HTTP MCP 的客户端。一个公共的 `POST /speak` REST 封装覆盖非 MCP 调用者（shell 脚本、ACP、A2A）。一个 `speaking` 药丸状态为代理发起的音频提供可见性 — 对信任至关重要，不可协商。
 
-## Architecture
+## 架构
 
 ```
 Claude Code / Cursor / Windsurf / VS Code MCP
         │
-        ├─ HTTP (primary) ────────────────────┐
+        ├─ HTTP（主要）────────────────────┐
         │   {"url": ".../mcp"}                │
         │                                      │
-        └─ stdio (fallback) ───────────────▶ [voicebox-mcp shim binary]
-           {"command": "/abs/path/voicebox-mcp"}      (absolute path;
-                                               │      Settings page
-                                               │      copies it for you)
+        └─ stdio（回退）───────────────▶ [voicebox-mcp 垫片二进制文件]
+           {"command": "/abs/path/voicebox-mcp"}      （绝对路径；
+                                               │      设置页面
+                                               │      为您复制）
                                                ▼
-                                         uvicorn + FastAPI (port 17493)
-                                           ├─ /mcp    (FastMCP, Streamable HTTP)
-                                           └─ /speak  (REST wrapper for non-MCP callers)
-                                                 └─ tools call existing services
+                                         uvicorn + FastAPI（端口 17493）
+                                           ├─ /mcp    （FastMCP，可流式 HTTP）
+                                           └─ /speak  （用于非 MCP 调用者的 REST 封装）
+                                                 └─ 工具调用现有服务
 ```
 
-- **Transport:** Streamable HTTP as primary (Nov-2025 spec, post-SSE). Claude Code, Cursor, Windsurf, and the VS Code MCP extensions all support HTTP — it's the idiomatic shape for a long-running local service, which Voicebox already is.
-- **Stdio fallback:** `voicebox-mcp` binary bundled inside the app for clients that can't speak HTTP MCP. The Settings page renders the exact snippet with the detected absolute path — user copies, pastes, done. No PATH manipulation, no custom CLI wrapper.
-- **Identity:** HTTP clients set `X-Voicebox-Client-Id` header in their MCP config's `headers` block. Stdio clients set `VOICEBOX_CLIENT_ID` env var, which the shim forwards as the same HTTP header. Server reads it into a `ContextVar`.
-- **Profile resolution precedence:** explicit tool arg → per-client `MCPClientBinding.profile_id` → `capture_settings.default_playback_voice_id` → error.
-- **Port:** `17493`, matching `tauri/src-tauri/src/main.rs:63` (`SERVER_PORT` constant). Shim default with `VOICEBOX_PORT` env override.
-- **Non-MCP access:** `POST /speak` is a thin REST wrapper around the same tool path — one endpoint for shell scripts, ACP, A2A, and anything that isn't MCP-native.
+- **传输：** 可流式 HTTP 作为主要方式（2025 年 11 月规范，后 SSE）。Claude Code、Cursor、Windsurf 和 VS Code MCP 扩展都支持 HTTP — 这是长期运行本地服务的惯用形态，而 Voicebox 已经是这样。
+- **Stdio 回退：** `voicebox-mcp` 二进制文件捆绑在应用程序内部，用于无法使用 HTTP MCP 的客户端。设置页面使用检测到的绝对路径呈现确切的代码片段 — 用户复制、粘贴、完成。无需 PATH 操作，无需自定义 CLI 封装。
+- **身份：** HTTP 客户端在其 MCP 配置的 `headers` 块中设置 `X-Voicebox-Client-Id` 标头。Stdio 客户端设置 `VOICEBOX_CLIENT_ID` 环境变量，垫片将其作为相同的 HTTP 标头转发。服务器将其读入 `ContextVar`。
+- **配置文件解析优先级：** 显式工具参数 → 每个客户端 `MCPClientBinding.profile_id` → `capture_settings.default_playback_voice_id` → 错误。
+- **端口：** `17493`，与 `tauri/src-tauri/src/main.rs:63`（`SERVER_PORT` 常量）匹配。垫片默认值，可通过 `VOICEBOX_PORT` 环境变量覆盖。
+- **非 MCP 访问：** `POST /speak` 是围绕相同工具路径的轻量级 REST 封装 — 一个用于 shell 脚本、ACP、A2A 以及任何非 MCP 原生内容的端点。
 
-## Library choice
+## 库选择
 
-- **`fastmcp`** (PyPI — verify on install whether the canonical import is `fastmcp` standalone or `mcp.server.fastmcp` from the consolidated `mcp` package; the API is identical).
-- **`sse-starlette`** for the `/events/speak` pill-state broadcast.
-- **`httpx` + `anyio`** already present — used by the shim.
+- **`fastmcp`**（PyPI — 安装时验证规范导入是独立的 `fastmcp` 还是来自合并后的 `mcp` 包的 `mcp.server.fastmcp`；API 相同）。
+- **`sse-starlette`** 用于 `/events/speak` 药丸状态广播。
+- **`httpx` + `anyio`** 已存在 — 由垫片使用。
 
-## Data model
+## 数据模型
 
-New table, **one row per client_id** (not a singleton — scales to unknown clients, maps 1:1 to the Settings UI list):
+新表，**每个 client_id 一行**（不是单例 — 可扩展到未知客户端，与设置 UI 列表 1:1 映射）：
 
 ```python
 # backend/database/models.py
@@ -111,120 +111,119 @@ class MCPClientBinding(Base):
     label           = Column(String, nullable=True)
     profile_id      = Column(String, ForeignKey("profiles.id"), nullable=True)
     default_engine  = Column(String, nullable=True)
-    default_personality = Column(Boolean, nullable=False, default=False)  # rewrite-before-speak default
+    default_personality = Column(Boolean, nullable=False, default=False)  # 说话前重写的默认值
     created_at      = Column(DateTime, default=datetime.utcnow)
     updated_at      = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 ```
 
-Global default stays in `capture_settings.default_playback_voice_id` — no duplication. Migration: new `_migrate_mcp_client_bindings()` in `backend/database/migrations.py` using `CREATE TABLE IF NOT EXISTS`, mirroring the existing idempotent-add-column pattern.
+全局默认值保留在 `capture_settings.default_playback_voice_id` 中 — 无重复。迁移：`backend/database/migrations.py` 中的新 `_migrate_mcp_client_bindings()` 使用 `CREATE TABLE IF NOT EXISTS`，镜像现有的幂等添加列模式。
 
-## File plan
+## 文件计划
 
-### Backend — new
+### 后端 — 新增
 
-| File | Purpose |
+| 文件 | 用途 |
 |---|---|
-| `backend/mcp/__init__.py` | Package marker |
-| `backend/mcp/server.py` | `build_mcp_server()` + `mount_into(app)`; registers tools, middleware, mount at `/mcp` |
-| `backend/mcp/tools.py` | The 4 `@mcp.tool()` functions — thin wrappers over existing services |
-| `backend/mcp/context.py` | `current_client_id: ContextVar[str \| None]` + Starlette middleware |
+| `backend/mcp/__init__.py` | 包标记 |
+| `backend/mcp/server.py` | `build_mcp_server()` + `mount_into(app)`；注册工具、中间件、在 `/mcp` 挂载 |
+| `backend/mcp/tools.py` | 4 个 `@mcp.tool()` 函数 — 现有服务的轻量级封装 |
+| `backend/mcp/context.py` | `current_client_id: ContextVar[str \| None]` + Starlette 中间件 |
 | `backend/mcp/resolve.py` | `resolve_profile(explicit, client_id, db) -> VoiceProfile \| None` |
-| `backend/mcp/events.py` | In-memory `asyncio.Queue` pub/sub for speak-start / speak-end |
-| `backend/mcp/README.md` | MCP Inspector quickstart + `.mcp.json` snippets |
-| `backend/mcp_shim/__init__.py`, `__main__.py` | Stdio ↔ Streamable HTTP proxy (~150 lines) |
-| `backend/voicebox-mcp.spec` | PyInstaller spec for the shim (strips torch/transformers from `hiddenimports`) |
-| `backend/routes/speak.py` | `POST /speak {text, profile?, engine?, personality?, language?}` — REST wrapper around `resolve_profile()` + `generate_speech()` for non-MCP agents |
+| `backend/mcp/events.py` | 内存中的 `asyncio.Queue` 发布/订阅，用于语音开始/语音结束 |
+| `backend/mcp/README.md` | MCP Inspector 快速入门 + `.mcp.json` 代码片段 |
+| `backend/mcp_shim/__init__.py`、`__main__.py` | Stdio ↔ 可流式 HTTP 代理（约 150 行） |
+| `backend/voicebox-mcp.spec` | 垫片的 PyInstaller 规范（从 `hiddenimports` 中剥离 torch/transformers） |
+| `backend/routes/speak.py` | `POST /speak {text, profile?, engine?, personality?, language?}` — 用于非 MCP 代理的 `resolve_profile()` + `generate_speech()` 的 REST 封装 |
 
-### Backend — modified
+### 后端 — 修改
 
-| File | Change |
+| 文件 | 更改 |
 |---|---|
-| `backend/app.py` | Migrate `@app.on_event("startup"/"shutdown")` (lines 185, 268) to `lifespan=` kwarg on `FastAPI()` using `AsyncExitStack`; call `mount_into(application)` after `register_routers`. Register `ClientIdMiddleware`. |
-| `backend/routes/profiles.py` | In `speak_in_character` (line 453): `events.publish("speak-start", {...})` on entry; completion hook publishes `speak-end`. Accept optional `source="mcp"` marker. |
-| `backend/services/generation.py` | `run_generation` completion path publishes `speak-end`. |
-| `backend/services/profiles.py` | New `async def get_profile_by_name_or_id(name_or_id, db)` — id lookup first, case-insensitive name fallback. |
-| `backend/database/models.py` | Add `MCPClientBinding`. |
-| `backend/database/migrations.py` | Add `_migrate_mcp_client_bindings`. |
-| `backend/models.py` | Add `MCPClientBindingResponse`, `MCPClientBindingUpdate`. |
-| `backend/routes/__init__.py` | Register `mcp_bindings_router`, `speak_router`, `events_router`. |
-| `backend/routes/mcp_bindings.py` (new) | REST CRUD for bindings (list, upsert, delete). |
-| `backend/routes/events.py` (new) | `GET /events/speak` — `EventSourceResponse` subscribed to the events queue. |
-| `backend/requirements.txt` | `+ fastmcp` (or `mcp>=1.0`), `+ sse-starlette` |
+| `backend/app.py` | 将 `@app.on_event("startup"/"shutdown")`（第 185、268 行）迁移到 `FastAPI()` 上的 `lifespan=` 关键字参数，使用 `AsyncExitStack`；在 `register_routers` 之后调用 `mount_into(application)`。注册 `ClientIdMiddleware`。 |
+| `backend/routes/profiles.py` | 在 `speak_in_character`（第 453 行）中：进入时 `events.publish("speak-start", {...})`；完成钩子发布 `speak-end`。接受可选的 `source="mcp"` 标记。 |
+| `backend/services/generation.py` | `run_generation` 完成路径发布 `speak-end`。 |
+| `backend/services/profiles.py` | 新的 `async def get_profile_by_name_or_id(name_or_id, db)` — 先按 ID 查找，不区分大小写的名称回退。 |
+| `backend/database/models.py` | 添加 `MCPClientBinding`。 |
+| `backend/database/migrations.py` | 添加 `_migrate_mcp_client_bindings`。 |
+| `backend/models.py` | 添加 `MCPClientBindingResponse`、`MCPClientBindingUpdate`。 |
+| `backend/routes/__init__.py` | 注册 `mcp_bindings_router`、`speak_router`、`events_router`。 |
+| `backend/routes/mcp_bindings.py`（新增） | 绑定的 REST CRUD（列表、upsert、删除）。 |
+| `backend/routes/events.py`（新增） | `GET /events/speak` — 订阅事件队列的 `EventSourceResponse`。 |
+| `backend/requirements.txt` | `+ fastmcp`（或 `mcp>=1.0`）、`+ sse-starlette` |
 | `backend/voicebox-server.spec` | `hiddenimports += ['mcp', 'mcp.server', 'fastmcp']` |
-| `backend/build_binary.py` | Second PyInstaller invocation for `voicebox-mcp.spec`; copy to `tauri/src-tauri/binaries/` with target-triple suffix |
+| `backend/build_binary.py` | 为 `voicebox-mcp.spec` 第二次调用 PyInstaller；复制到 `tauri/src-tauri/binaries/` 并附带目标三元组后缀 |
 
-### Frontend — new
+### 前端 — 新增
 
-| File | Purpose |
+| 文件 | 用途 |
 |---|---|
-| `app/src/components/ServerSettings/MCPBindings.tsx` | Settings section — default voice + per-client binding rows + `.mcp.json` copy-paste cheatsheet |
-| `app/src/lib/hooks/useMCPBindings.ts` | TanStack Query mirror of `useCaptureSettings` |
+| `app/src/components/ServerSettings/MCPBindings.tsx` | 设置部分 — 默认语音 + 每个客户端绑定行 + `.mcp.json` 复制粘贴速查表 |
+| `app/src/lib/hooks/useMCPBindings.ts` | TanStack Query 镜像 `useCaptureSettings` |
 | `app/src/lib/api/mcp.ts` | `listMCPBindings` / `upsertMCPBinding` / `deleteMCPBinding` |
 
-### Frontend — modified
+### 前端 — 修改
 
-| File | Change |
+| 文件 | 更改 |
 |---|---|
-| `app/src/components/DictateWindow/DictateWindow.tsx` | Open `EventSource('/events/speak')`; on `speak-start` set pill to `speaking` with profile name; dismiss on `speak-end`. |
-| `app/src/components/CapturePill/CapturePill.tsx` | Add `speaking` branch — reuse the active waveform, swap status label to profile name. |
-| `app/src/lib/hooks/useCaptureRecordingSession.ts` | Union a `speaking` injection into the derived pill state. |
-| `app/src/lib/api/types.ts` | `MCPClientBinding`, `MCPClientBindingUpdate` types. |
-| `app/src/components/ServerSettings/index.tsx` | Register the new MCP section in the tab aggregator. |
+| `app/src/components/DictateWindow/DictateWindow.tsx` | 打开 `EventSource('/events/speak')`；在 `speak-start` 时将药丸设置为 `speaking` 并显示配置文件名称；在 `speak-end` 时关闭。 |
+| `app/src/components/CapturePill/CapturePill.tsx` | 添加 `speaking` 分支 — 重用活动波形，将状态标签替换为配置文件名称。 |
+| `app/src/lib/hooks/useCaptureRecordingSession.ts` | 将 `speaking` 注入联合到派生的药丸状态中。 |
+| `app/src/lib/api/types.ts` | `MCPClientBinding`、`MCPClientBindingUpdate` 类型。 |
+| `app/src/components/ServerSettings/index.tsx` | 在标签聚合器中注册新的 MCP 部分。 |
 
 ### Tauri
 
-| File | Change |
+| 文件 | 更改 |
 |---|---|
 | `tauri/src-tauri/tauri.conf.json` | `"externalBin": ["binaries/voicebox-server", "binaries/voicebox-mcp"]` |
-| `tauri/src-tauri/binaries/voicebox-mcp-<triple>` | Build artifact from PyInstaller |
+| `tauri/src-tauri/binaries/voicebox-mcp-<triple>` | 来自 PyInstaller 的构建工件 |
 
-## Tool signatures
+## 工具签名
 
-All tools read `current_client_id.get()` (from middleware). Return JSON-serializable dicts.
+所有工具都读取 `current_client_id.get()`（来自中间件）。返回 JSON 可序列化的字典。
 
-Tools are registered with **dotted names** (`voicebox.speak`, etc.) to match the landing page and the industry convention (`filesystem.read_file`, `github.create_issue`). Python function names stay snake_case; the dot goes in the `name=` kwarg.
+工具使用**点号名称**注册（`voicebox.speak` 等），以匹配登录页面和行业约定（`filesystem.read_file`、`github.create_issue`）。Python 函数名称保持蛇形命名法；点号放在 `name=` 关键字参数中。
 
 ```python
 # backend/mcp/tools.py
 
 @mcp.tool(name="voicebox.speak")
 async def speak(text: str,
-                profile: str | None = None,     # name OR id
+                profile: str | None = None,     # 名称或 ID
                 engine: str | None = None,
-                personality: bool | None = None,  # true → rewrite via profile's personality LLM before TTS
+                personality: bool | None = None,  # true → 在 TTS 之前通过配置文件的个性 LLM 重写
                 language: str | None = None) -> dict:
-    """Speak text in a voice profile. Returns {generation_id, status, profile, poll}."""
-    # resolve profile via precedence, delegate to generate_speech — the
-    # route honors `personality=True` by running rewrite_as_profile on
-    # the input before running the normal TTS pipeline.
+    """在语音配置文件中说话。返回 {generation_id, status, profile, poll}。"""
+    # 通过优先级解析配置文件，委托给 generate_speech — 路由
+    # 通过在对输入运行正常 TTS 管道之前运行 rewrite_as_profile 来尊重 `personality=True`。
 
 @mcp.tool(name="voicebox.transcribe")
 async def transcribe(audio_base64: str | None = None,
-                     audio_path: str | None = None,    # absolute local path
+                     audio_path: str | None = None,    # 绝对本地路径
                      language: str | None = None,
                      model: str | None = None) -> dict:
-    """Transcribe audio. Exactly one of audio_base64/audio_path. Returns {text, duration, language}."""
-    # validate path readable, size < 200 MB, then call services.transcribe.transcribe_bytes
+    """转录音频。恰好使用 audio_base64/audio_path 之一。返回 {text, duration, language}。"""
+    # 验证路径可读，大小 < 200 MB，然后调用 services.transcribe.transcribe_bytes
 
 @mcp.tool(name="voicebox.list_captures")
 async def list_captures(limit: int = 20, offset: int = 0) -> dict:
-    """Recent captures with transcripts. Returns {captures: [...]}"""
+    """最近的捕获及其转录。返回 {captures: [...]}"""
 
 @mcp.tool(name="voicebox.list_profiles")
 async def list_profiles() -> dict:
-    """Available voice profiles. Returns {profiles: [{id, name, voice_type, has_personality}]}"""
+    """可用的语音配置文件。返回 {profiles: [{id, name, voice_type, has_personality}]}"""
 ```
 
-### `POST /speak` (non-MCP REST wrapper)
+### `POST /speak`（非 MCP REST 封装）
 
 ```python
 # backend/routes/speak.py
 @router.post("/speak", response_model=GenerationResponse)
 async def speak(data: SpeakRequest, request: Request, db: Session = Depends(get_db)):
-    """Same behavior as the MCP tool — for shell scripts, ACP, A2A, or anything non-MCP."""
+    """与 MCP 工具相同的行为 — 用于 shell 脚本、ACP、A2A 或任何非 MCP 内容。"""
     client_id = request.headers.get("X-Voicebox-Client-Id")
     profile = resolve_profile(data.profile, client_id, db)
-    if profile is None: raise HTTPException(400, "No voice profile resolved.")
+    if profile is None: raise HTTPException(400, "未解析到语音配置文件。")
     req = GenerationRequest(profile_id=profile.id, text=data.text,
                             language=data.language or "en",
                             engine=data.engine or "qwen",
@@ -232,46 +231,46 @@ async def speak(data: SpeakRequest, request: Request, db: Session = Depends(get_
     return await generate_speech(req, db)
 ```
 
-`SpeakRequest`: `{ text: str, profile: str | None, engine: str | None, personality: bool | None, language: str | None }`. Accepts name OR id for `profile` (via `resolve_profile`). `personality=None` means "use the per-client binding's `default_personality`"; explicit `true`/`false` always wins. Same precedence as the MCP tool so the two surfaces behave identically.
+`SpeakRequest`：`{ text: str, profile: str | None, engine: str | None, personality: bool | None, language: str | None }`。对于 `profile` 接受名称或 ID（通过 `resolve_profile`）。`personality=None` 表示"使用每个客户端绑定的 `default_personality`"；显式的 `true`/`false` 始终优先。与 MCP 工具相同的优先级，以便两个界面行为相同。
 
-## Mount point (`backend/app.py`)
+## 挂载点（`backend/app.py`）
 
 ```python
-# After register_routers(application):
+# 在 register_routers(application) 之后：
 from .mcp.server import mount_into
 mount_into(application)
 ```
 
-`mount_into` installs `ClientIdMiddleware` and calls `app.mount("/mcp", mcp.streamable_http_app())`.
+`mount_into` 安装 `ClientIdMiddleware` 并调用 `app.mount("/mcp", mcp.streamable_http_app())`。
 
-**Lifespan migration is load-bearing** — FastMCP's session manager requires the `lifespan=` kwarg, not `@app.on_event`. Wrap the existing startup/shutdown bodies in an `@asynccontextmanager` using `contextlib.AsyncExitStack` so both Voicebox's init and FastMCP's session manager run. Verify dev + packaged build after the migration.
+**生命周期迁移是关键** — FastMCP 的会话管理器需要 `lifespan=` 关键字参数，而不是 `@app.on_event`。使用 `contextlib.AsyncExitStack` 将现有的启动/关闭主体包装在 `@asynccontextmanager` 中，以便 Voicebox 的初始化和 FastMCP 的会话管理器都运行。在迁移后验证开发版和打包版构建。
 
-## Stdio shim (`backend/mcp_shim/__main__.py`)
+## Stdio 垫片（`backend/mcp_shim/__main__.py`）
 
-1. Port: `int(os.environ.get("VOICEBOX_PORT", "17493"))`.
-2. Client id: `os.environ.get("VOICEBOX_CLIENT_ID", "unknown")`.
-3. Health probe `GET /health` with 30 s tolerance (torch imports slowly). On failure, emit JSON-RPC error on stdout, exit 1.
-4. Connect Streamable HTTP MCP client to `http://127.0.0.1:{port}/mcp` with `X-Voicebox-Client-Id: {client_id}` header.
-5. Proxy JSON-RPC bidirectionally — stdin → HTTP, SSE → stdout. Use `mcp` SDK's built-in stdio↔HTTP bridge if available; otherwise ~40 lines of asyncio.
-6. Stdout = JSON-RPC only. All logs to stderr.
+1. 端口：`int(os.environ.get("VOICEBOX_PORT", "17493"))`。
+2. 客户端 ID：`os.environ.get("VOICEBOX_CLIENT_ID", "unknown")`。
+3. 健康探测 `GET /health`，30 秒容忍度（torch 导入缓慢）。失败时，在 stdout 上发出 JSON-RPC 错误，退出码 1。
+4. 连接可流式 HTTP MCP 客户端到 `http://127.0.0.1:{port}/mcp`，带有 `X-Voicebox-Client-Id: {client_id}` 标头。
+5. 双向代理 JSON-RPC — stdin → HTTP，SSE → stdout。如果可用，使用 `mcp` SDK 内置的 stdio↔HTTP 桥接；否则约 40 行的 asyncio。
+6. Stdout = 仅 JSON-RPC。所有日志输出到 stderr。
 
-PyInstaller spec keeps only `mcp`, `httpx`, `anyio`, `click` — target binary <20 MB.
+PyInstaller 规范仅保留 `mcp`、`httpx`、`anyio`、`click` — 目标二进制文件 <20 MB。
 
-## Pill `speaking` state
+## 药丸 `speaking` 状态
 
-- `backend/mcp/events.py`: module-level `_subscribers: list[asyncio.Queue]` + `publish(kind, payload)` + `subscribe() -> Queue`.
-- `speak_in_character` publishes `speak-start` with `{generation_id, profile_id, profile_name, source}` immediately after `task_manager.start_generation`; `run_generation`'s completion path publishes `speak-end`.
-- `/events/speak` → `EventSourceResponse`.
-- `DictateWindow` opens `EventSource` next to existing `dictate:*` listeners, maps `speak-start/end` → pill `speaking` mode with profile name.
-- Optional filter: only show pill when `source === "mcp"` (avoids pill churn during manual speak flows). Settings toggle later.
+- `backend/mcp/events.py`：模块级 `_subscribers: list[asyncio.Queue]` + `publish(kind, payload)` + `subscribe() -> Queue`。
+- `speak_in_character` 在 `task_manager.start_generation` 之后立即发布 `speak-start`，包含 `{generation_id, profile_id, profile_name, source}`；`run_generation` 的完成路径发布 `speak-end`。
+- `/events/speak` → `EventSourceResponse`。
+- `DictateWindow` 在现有的 `dictate:*` 监听器旁边打开 `EventSource`，将 `speak-start/end` 映射到带有配置文件名称的药丸 `speaking` 模式。
+- 可选过滤器：仅当 `source === "mcp"` 时显示药丸（避免手动说话流程中药丸的频繁变化）。稍后通过设置切换。
 
-## Settings UI (`MCPBindings.tsx`)
+## 设置 UI（`MCPBindings.tsx`）
 
-- **Global default voice** picker bound to `capture_settings.default_playback_voice_id` (reuses `useCaptureSettings`).
-- **Per-client table** — add/edit/remove rows of `{client_id, label, profile_id, default_engine, default_personality}`. Uses `useMCPBindings`.
-- **Connection cheatsheet** — two tabs, HTTP (default) and Stdio (fallback), with copy-to-clipboard snippets per known client:
+- **全局默认语音** 选择器绑定到 `capture_settings.default_playback_voice_id`（重用 `useCaptureSettings`）。
+- **每个客户端表** — 添加/编辑/删除 `{client_id, label, profile_id, default_engine, default_personality}` 行。使用 `useMCPBindings`。
+- **连接速查表** — 两个标签页，HTTP（默认）和 Stdio（回退），每个已知客户端带有复制到剪贴板的代码片段：
 
-  HTTP form (primary):
+  HTTP 格式（主要）：
   ```json
   {"mcpServers": {"voicebox": {
     "url": "http://127.0.0.1:17493/mcp",
@@ -279,7 +278,7 @@ PyInstaller spec keeps only `mcp`, `httpx`, `anyio`, `click` — target binary <
   }}}
   ```
 
-  Stdio form (fallback, absolute path auto-filled from detected app location):
+  Stdio 格式（回退，绝对路径从检测到的应用程序位置自动填充）：
   ```json
   {"mcpServers": {"voicebox": {
     "command": "/Applications/Voicebox.app/Contents/MacOS/voicebox-mcp",
@@ -287,61 +286,61 @@ PyInstaller spec keeps only `mcp`, `httpx`, `anyio`, `click` — target binary <
   }}}
   ```
 
-  Plus the Claude-Code-specific one-liner:
+  加上 Claude-Code 特定的单行命令：
   ```
   claude mcp add voicebox --transport http --url http://127.0.0.1:17493/mcp --header "X-Voicebox-Client-Id: claude-code"
   ```
-- **One-click install buttons** for known clients (v1: Claude Code via `claude mcp add` invocation, and a config-file writer for Cursor/Windsurf whose config locations are known). Each has a matching "Remove" button. Hide buttons for clients not detected on disk.
-- **Connection status** — small indicator next to each binding showing the last time that `client_id` actually called the server (rolling timestamp recorded by middleware), so users can tell their install worked.
+- **一键安装按钮** 用于已知客户端（v1：通过 `claude mcp add` 调用的 Claude Code，以及一个用于 Cursor/Windsurf 的配置文件写入器，其配置位置已知）。每个都有一个匹配的"移除"按钮。隐藏未在磁盘上检测到的客户端的按钮。
+- **连接状态** — 每个绑定旁边的小指示器，显示该 `client_id` 上次实际调用服务器的时间（由中间件记录的滚动时间戳），以便用户知道他们的安装是否有效。
 
-## Ordered task list (shortest path first)
+## 有序任务列表（最短路径优先）
 
-1. `fastmcp` + `sse-starlette` → `backend/requirements.txt`; install.
-2. Add `backend/mcp/{server,tools,context,resolve}.py` with the 4 tools registered as `voicebox.speak` etc. (no middleware yet — global default profile only).
-3. Migrate `app.py` to `lifespan=`; mount FastMCP at `/mcp`.
-4. **Milestone:** `npx @modelcontextprotocol/inspector http://127.0.0.1:17493/mcp` — call `voicebox.speak`, hear audio.
-5. Add `get_profile_by_name_or_id`; wire the tool's `profile` arg.
-6. `MCPClientBinding` model + migration; middleware; full `resolve_profile` precedence.
-7. `backend/routes/speak.py` — `POST /speak` REST wrapper, reusing `resolve_profile` + `speak_in_character`.
-8. `/mcp/bindings` REST + `MCPBindings.tsx` UI with HTTP and stdio copy-snippets, one-click install for detected clients, and connection-status indicators. **Users can install Voicebox as an MCP server after this step.**
-9. `backend/mcp_shim/__main__.py` + PyInstaller spec + `build_binary.py` second pass; register `voicebox-mcp` as a Tauri sidecar. (Fallback path goes live.)
-10. Events queue + `/events/speak` SSE + `DictateWindow` `speaking` pill state.
-11. `backend/mcp/README.md` quickstart.
+1. `fastmcp` + `sse-starlette` → `backend/requirements.txt`；安装。
+2. 添加 `backend/mcp/{server,tools,context,resolve}.py`，注册 4 个工具为 `voicebox.speak` 等（尚无中间件 — 仅全局默认配置文件）。
+3. 将 `app.py` 迁移到 `lifespan=`；在 `/mcp` 挂载 FastMCP。
+4. **里程碑：** `npx @modelcontextprotocol/inspector http://127.0.0.1:17493/mcp` — 调用 `voicebox.speak`，听到音频。
+5. 添加 `get_profile_by_name_or_id`；连接工具的 `profile` 参数。
+6. `MCPClientBinding` 模型 + 迁移；中间件；完整的 `resolve_profile` 优先级。
+7. `backend/routes/speak.py` — `POST /speak` REST 封装，重用 `resolve_profile` + `speak_in_character`。
+8. `/mcp/bindings` REST + `MCPBindings.tsx` UI，带有 HTTP 和 stdio 复制代码片段、检测到的客户端的一键安装以及连接状态指示器。**用户在此步骤后可以将 Voicebox 安装为 MCP 服务器。**
+9. `backend/mcp_shim/__main__.py` + PyInstaller 规范 + `build_binary.py` 第二次传递；将 `voicebox-mcp` 注册为 Tauri 侧车。（回退路径上线。）
+10. 事件队列 + `/events/speak` SSE + `DictateWindow` `speaking` 药丸状态。
+11. `backend/mcp/README.md` 快速入门。
 
-Claude Code can call `voicebox.speak` after step 4 (direct HTTP, manual config). Step 8 makes that a one-click experience. Step 9 adds the stdio fallback for clients that don't speak HTTP MCP.
+Claude Code 可以在步骤 4 之后调用 `voicebox.speak`（直接 HTTP，手动配置）。步骤 8 使其成为一键体验。步骤 9 为无法使用 HTTP MCP 的客户端添加了 stdio 回退。
 
-## Verification
+## 验证
 
-- **Step 4 smoke:** `npx @modelcontextprotocol/inspector http://127.0.0.1:17493/mcp`. Call `voicebox.list_profiles`, then `voicebox.speak(text="hello from mcp")`. Audio plays; generation appears in History with `source="personality_speak"` (or new `source="mcp"` if we add one).
-- **REST wrapper:** `curl -X POST http://127.0.0.1:17493/speak -d '{"text":"hi","profile":"Morgan"}'` — same behavior, same pill surface.
-- **Per-client:** open two Inspector sessions with different `X-Voicebox-Client-Id` headers, bind each to a different profile in Settings, verify distinct voices without `profile` arg.
-- **Claude Code end-to-end (HTTP):** `claude mcp add voicebox --transport http --url http://127.0.0.1:17493/mcp --header "X-Voicebox-Client-Id: claude-code"`, then ask Claude Code to speak. Pill shows `speaking: <profile>`, audio plays, capture appears in history.
-- **Stdio fallback:** manually paste the stdio snippet from Settings into a client's config, verify same behavior. `VOICEBOX_CLIENT_ID=claude-code python -m backend.mcp_shim` while backend is up; pipe a tools/list JSON-RPC in, verify response over stdout.
-- **Transcribe:** point at `/tmp/test.wav`; diff against `POST /transcribe` response.
-- **Failure modes:** kill backend mid-speak — shim must surface a JSON-RPC error, not deadlock. When backend isn't running, HTTP clients should get a clear connection-refused surfaced by the client.
+- **步骤 4 冒烟测试：** `npx @modelcontextprotocol/inspector http://127.0.0.1:17493/mcp`。调用 `voicebox.list_profiles`，然后调用 `voicebox.speak(text="hello from mcp")`。音频播放；生成出现在历史记录中，带有 `source="personality_speak"`（或如果我们添加则为新的 `source="mcp"`）。
+- **REST 封装：** `curl -X POST http://127.0.0.1:17493/speak -d '{"text":"hi","profile":"Morgan"}'` — 相同的行为，相同的药丸界面。
+- **每个客户端：** 使用不同的 `X-Voicebox-Client-Id` 标头打开两个 Inspector 会话，在设置中将每个绑定到不同的配置文件，验证在没有 `profile` 参数的情况下使用不同的语音。
+- **Claude Code 端到端（HTTP）：** `claude mcp add voicebox --transport http --url http://127.0.0.1:17493/mcp --header "X-Voicebox-Client-Id: claude-code"`，然后让 Claude Code 说话。药丸显示 `speaking: <profile>`，音频播放，捕获出现在历史记录中。
+- **Stdio 回退：** 手动将设置中的 stdio 代码片段粘贴到客户端的配置中，验证相同的行为。在后端运行时使用 `VOICEBOX_CLIENT_ID=claude-code python -m backend.mcp_shim`；通过管道输入 tools/list JSON-RPC，验证 stdout 上的响应。
+- **转录：** 指向 `/tmp/test.wav`；与 `POST /transcribe` 响应进行差异比较。
+- **故障模式：** 在说话过程中杀死后端 — 垫片必须显示 JSON-RPC 错误，而不是死锁。当后端未运行时，HTTP 客户端应获得由客户端显示的明确的连接拒绝。
 
-## Risks / open decisions
+## 风险 / 未决决策
 
-- **`fastmcp` vs `mcp` package name** — confirm on `pip install`; APIs are near-identical, adjust imports.
-- **Lifespan migration** touches critical path (DB init, task queue, watchdog). Dev + packaged build both need a smoke after.
-- **Shim binary size** — if `mcp` pulls in enough dep weight that PyInstaller output is awkward, fall back to a Rust shim (Tauri shell is already Rust; JSON-RPC framing is trivial).
-- **Source attribution** — consider `source="mcp"` on the `Generation` model, or a dedicated `originator_client` column, if the Captures tab should filter MCP-originated generations.
-- **`audio_path` in `voicebox_transcribe`** — local-only today, but if the server ever binds beyond 127.0.0.1 we need to restrict reads to `data_dir` + user-whitelist.
-- **Auth** — none for now (127.0.0.1 only). If we bind outside, bearer token via `~/.voicebox/secret` + plumb through shim.
-- **HTTP MCP client support** — the plan leads with direct HTTP. Claude Code, Cursor, Windsurf, and VS Code MCP extensions all support it as of 2026, but if we discover an important client is stdio-only we still have the shim fallback ready.
-- **`.mcpb` desktop extension for Claude Desktop** (v2 polish) — Claude Desktop supports a double-clickable extension bundle format. Worth revisiting after v1 ships for an even cleaner install; skipped for now since Claude Desktop isn't the primary user (Claude Code + IDE users are).
+- **`fastmcp` 与 `mcp` 包名称** — 在 `pip install` 时确认；API 几乎相同，调整导入。
+- **生命周期迁移** 触及关键路径（数据库初始化、任务队列、看门狗）。开发版和打包版构建都需要在之后进行冒烟测试。
+- **垫片二进制文件大小** — 如果 `mcp` 引入了足够的依赖重量，使得 PyInstaller 输出变得尴尬，则回退到 Rust 垫片（Tauri shell 已经是 Rust；JSON-RPC 框架很简单）。
+- **来源归属** — 考虑在 `Generation` 模型上使用 `source="mcp"`，或专用的 `originator_client` 列，如果 Captures 标签页应过滤 MCP 发起的生成。
+- **`voicebox_transcribe` 中的 `audio_path`** — 目前仅限本地，但如果服务器绑定到 127.0.0.1 之外，我们需要将读取限制为 `data_dir` + 用户白名单。
+- **认证** — 目前无（仅 127.0.0.1）。如果我们绑定到外部，通过 `~/.voicebox/secret` 的 bearer 令牌 + 通过垫片传输。
+- **HTTP MCP 客户端支持** — 该计划以直接 HTTP 为主导。Claude Code、Cursor、Windsurf 和 VS Code MCP 扩展截至 2026 年都支持它，但如果我们发现一个重要客户端仅支持 stdio，我们仍有垫片回退准备就绪。
+- **用于 Claude Desktop 的 `.mcpb` 桌面扩展**（v2 打磨）— Claude Desktop 支持一种可双击的扩展包格式。在 v1 发布后值得重新审视，以获得更简洁的安装；目前跳过，因为 Claude Desktop 不是主要用户（Claude Code + IDE 用户才是）。
 
-## Critical files
+## 关键文件
 
 - `backend/app.py`
 - `backend/routes/profiles.py`
-- `backend/routes/speak.py` (new)
+- `backend/routes/speak.py`（新增）
 - `backend/database/models.py`
 - `backend/database/migrations.py`
 - `backend/services/generation.py`
 - `backend/build_binary.py`
 - `tauri/src-tauri/tauri.conf.json`
-- `tauri/src-tauri/src/main.rs` (port constant — no change, just reference)
+- `tauri/src-tauri/src/main.rs`（端口常量 — 无更改，仅参考）
 - `app/src/components/DictateWindow/DictateWindow.tsx`
 - `app/src/components/CapturePill/CapturePill.tsx`
 - `app/src/components/ServerSettings/`

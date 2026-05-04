@@ -1,42 +1,42 @@
-# Docker Deployment Guide
+# Docker 部署指南
 
-**Status:** In Development for v0.2.0
-**Requested By:** Reddit community ([thread](https://reddit.com/r/LocalLLaMA/...))
+**状态：** 为 v0.2.0 开发中
+**请求者：** Reddit 社区（[帖子](https://reddit.com/r/LocalLLaMA/...)）
 
-## Overview
+## 概述
 
-Docker support makes Voicebox easier to deploy, especially for:
+Docker 支持使 Voicebox 更易于部署，尤其适用于：
 
-- **Consistent Environments**: Same setup across dev/staging/prod
-- **GPU Passthrough**: Easy NVIDIA/AMD GPU access
-- **Server Deployments**: Run on headless Linux servers
-- **Multi-User Setups**: Isolate instances per user/team
-- **Cloud Platforms**: Deploy to AWS, GCP, Azure, DigitalOcean
+- **一致的环境**：在开发/预发布/生产环境中保持相同的设置
+- **GPU 透传**：轻松访问 NVIDIA/AMD GPU
+- **服务器部署**：在无头 Linux 服务器上运行
+- **多用户设置**：为每个用户/团队隔离实例
+- **云平台**：部署到 AWS、GCP、Azure、DigitalOcean
 
-## Quick Start
+## 快速开始
 
-### Using Pre-Built Images (Recommended)
+### 使用预构建镜像（推荐）
 
 ```bash
-# CPU-only version
+# 仅 CPU 版本
 docker run -p 8000:8000 -v voicebox-data:/app/data \
   ghcr.io/jamiepine/voicebox:latest
 
-# NVIDIA GPU version
+# NVIDIA GPU 版本
 docker run --gpus all -p 8000:8000 -v voicebox-data:/app/data \
   ghcr.io/jamiepine/voicebox:latest-cuda
 
-# AMD GPU version (experimental)
+# AMD GPU 版本（实验性）
 docker run --device=/dev/kfd --device=/dev/dri -p 8000:8000 \
   -v voicebox-data:/app/data \
   ghcr.io/jamiepine/voicebox:latest-rocm
 ```
 
-Then open: `http://localhost:8000`
+然后打开：`http://localhost:8000`
 
-### Using Docker Compose (Easiest)
+### 使用 Docker Compose（最简单）
 
-Create `docker-compose.yml`:
+创建 `docker-compose.yml`：
 
 ```yaml
 version: '3.8'
@@ -50,7 +50,7 @@ services:
       - voicebox-data:/app/data
       - huggingface-cache:/root/.cache/huggingface
     environment:
-      - GPU_MEMORY_FRACTION=0.8  # Use 80% of GPU memory
+      - GPU_MEMORY_FRACTION=0.8  # 使用 80% 的 GPU 内存
       - TTS_MODE=local
       - WHISPER_MODE=local
     deploy:
@@ -66,14 +66,14 @@ volumes:
   huggingface-cache:
 ```
 
-Run:
+运行：
 ```bash
 docker compose up -d
 ```
 
-## Building From Source
+## 从源码构建
 
-### Basic Dockerfile
+### 基础 Dockerfile
 
 ```dockerfile
 # Dockerfile
@@ -81,44 +81,44 @@ FROM python:3.11-slim
 
 WORKDIR /app
 
-# Install system dependencies
+# 安装系统依赖
 RUN apt-get update && apt-get install -y \
     git \
     build-essential \
     ffmpeg \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy application
+# 复制应用程序
 COPY backend/ /app/backend/
 COPY requirements.txt /app/
 
-# Install Python dependencies
+# 安装 Python 依赖
 RUN pip install --no-cache-dir -r requirements.txt
 RUN pip install --no-cache-dir git+https://github.com/QwenLM/Qwen3-TTS.git
 
-# Create data directory
+# 创建数据目录
 RUN mkdir -p /app/data
 
-# Expose port
+# 暴露端口
 EXPOSE 8000
 
-# Run server
+# 运行服务器
 CMD ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000"]
 ```
 
-Build and run:
+构建并运行：
 ```bash
 docker build -t voicebox .
 docker run -p 8000:8000 -v $(pwd)/data:/app/data voicebox
 ```
 
-### Multi-Stage Build (Optimized)
+### 多阶段构建（优化版）
 
-Smaller image size by separating build and runtime:
+通过分离构建和运行阶段来减小镜像大小：
 
 ```dockerfile
 # Dockerfile.optimized
-# Stage 1: Build dependencies
+# 阶段 1：构建依赖
 FROM python:3.11-slim AS builder
 
 WORKDIR /build
@@ -134,23 +134,23 @@ RUN pip install --no-cache-dir --target=/build/packages \
 RUN pip install --no-cache-dir --target=/build/packages \
     git+https://github.com/QwenLM/Qwen3-TTS.git
 
-# Stage 2: Runtime
+# 阶段 2：运行环境
 FROM python:3.11-slim
 
 WORKDIR /app
 
-# Install only runtime dependencies
+# 仅安装运行时依赖
 RUN apt-get update && apt-get install -y \
     ffmpeg \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy installed packages from builder
+# 从构建阶段复制已安装的包
 COPY --from=builder /build/packages /usr/local/lib/python3.11/site-packages/
 
-# Copy application code
+# 复制应用程序代码
 COPY backend/ /app/backend/
 
-# Create data directory
+# 创建数据目录
 RUN mkdir -p /app/data
 
 EXPOSE 8000
@@ -158,31 +158,31 @@ EXPOSE 8000
 CMD ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000"]
 ```
 
-Build:
+构建：
 ```bash
 docker build -f Dockerfile.optimized -t voicebox:slim .
 ```
 
-## GPU Support
+## GPU 支持
 
-### NVIDIA GPUs (CUDA)
+### NVIDIA GPU（CUDA）
 
-**Dockerfile:**
+**Dockerfile：**
 ```dockerfile
 FROM nvidia/cuda:12.1.0-runtime-ubuntu22.04
 
-# Install Python
+# 安装 Python
 RUN apt-get update && apt-get install -y \
     python3.11 python3-pip git ffmpeg && \
     rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
-# Install PyTorch with CUDA support
+# 安装支持 CUDA 的 PyTorch
 COPY backend/requirements.txt .
 RUN pip3 install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
 
-# Install other dependencies
+# 安装其他依赖
 RUN pip3 install -r requirements.txt
 RUN pip3 install git+https://github.com/QwenLM/Qwen3-TTS.git
 
@@ -192,14 +192,14 @@ EXPOSE 8000
 CMD ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000"]
 ```
 
-**Run with GPU:**
+**使用 GPU 运行：**
 ```bash
 docker run --gpus all -p 8000:8000 \
   -v voicebox-data:/app/data \
   voicebox:cuda
 ```
 
-**Docker Compose with GPU:**
+**使用 GPU 的 Docker Compose：**
 ```yaml
 services:
   voicebox:
@@ -213,28 +213,28 @@ services:
               capabilities: [gpu]
 ```
 
-### AMD GPUs (ROCm) - Experimental
+### AMD GPU（ROCm）- 实验性
 
-**Dockerfile:**
+**Dockerfile：**
 ```dockerfile
 FROM rocm/dev-ubuntu-22.04:6.0
 
-# Install Python
+# 安装 Python
 RUN apt-get update && apt-get install -y \
     python3.11 python3-pip git ffmpeg && \
     rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
-# Install PyTorch with ROCm support
+# 安装支持 ROCm 的 PyTorch
 COPY backend/requirements.txt .
 RUN pip3 install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/rocm6.0
 
-# Install other dependencies
+# 安装其他依赖
 RUN pip3 install -r requirements.txt
 RUN pip3 install git+https://github.com/QwenLM/Qwen3-TTS.git
 
-# Set ROCm environment variables
+# 设置 ROCm 环境变量
 ENV HSA_OVERRIDE_GFX_VERSION=10.3.0
 ENV ROCM_PATH=/opt/rocm
 
@@ -244,7 +244,7 @@ EXPOSE 8000
 CMD ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000"]
 ```
 
-**Run with AMD GPU:**
+**使用 AMD GPU 运行：**
 ```bash
 docker run --device=/dev/kfd --device=/dev/dri \
   --group-add video --ipc=host --cap-add=SYS_PTRACE \
@@ -253,32 +253,32 @@ docker run --device=/dev/kfd --device=/dev/dri \
   voicebox:rocm
 ```
 
-**Note:** ROCm support varies by GPU model. Works best on Linux. See [AMD ROCm docs](https://rocm.docs.amd.com) for compatibility.
+**注意：** ROCm 支持因 GPU 型号而异。在 Linux 上效果最佳。请参阅 [AMD ROCm 文档](https://rocm.docs.amd.com) 了解兼容性。
 
-## Volume Mounts
+## 卷挂载
 
-### Essential Volumes
+### 必需卷
 
 ```bash
-docker run -v voicebox-data:/app/data \           # Profiles, generations, history
-           -v huggingface-cache:/root/.cache/huggingface \  # Downloaded models
+docker run -v voicebox-data:/app/data \           # 配置文件、生成内容、历史记录
+           -v huggingface-cache:/root/.cache/huggingface \  # 下载的模型
            -p 8000:8000 voicebox
 ```
 
-### Development Volume Mounts
+### 开发卷挂载
 
-For development with hot-reload:
+用于支持热重载的开发环境：
 
 ```bash
-docker run -v $(pwd)/backend:/app/backend \       # Live code changes
+docker run -v $(pwd)/backend:/app/backend \       # 实时代码更改
            -v voicebox-data:/app/data \
            -e RELOAD=true \
            -p 8000:8000 voicebox
 ```
 
-### Custom Model Storage
+### 自定义模型存储
 
-Use external model directory:
+使用外部模型目录：
 
 ```bash
 docker run -v /path/to/models:/models \
@@ -287,9 +287,9 @@ docker run -v /path/to/models:/models \
            -p 8000:8000 voicebox
 ```
 
-## Environment Variables
+## 环境变量
 
-Configure Voicebox via environment variables:
+通过环境变量配置 Voicebox：
 
 ```bash
 docker run -e TTS_MODE=local \
@@ -300,24 +300,24 @@ docker run -e TTS_MODE=local \
            -p 8000:8000 voicebox
 ```
 
-### Available Variables
+### 可用变量
 
-| Variable | Default | Description |
+| 变量 | 默认值 | 描述 |
 |----------|---------|-------------|
-| `TTS_MODE` | `local` | TTS provider: `local`, `remote` |
-| `TTS_REMOTE_URL` | - | URL for remote TTS server |
-| `WHISPER_MODE` | `local` | Whisper provider: `local`, `openai-api`, `remote` |
-| `WHISPER_REMOTE_URL` | - | URL for remote Whisper server |
-| `OPENAI_API_KEY` | - | OpenAI API key (if using OpenAI Whisper) |
-| `GPU_MEMORY_FRACTION` | `0.9` | Fraction of GPU memory to use (0.0-1.0) |
-| `DATA_DIR` | `/app/data` | Directory for profiles/generations |
-| `MODELS_DIR` | `/app/models` | Directory for local models |
-| `LOG_LEVEL` | `info` | Logging level: `debug`, `info`, `warning`, `error` |
-| `RELOAD` | `false` | Enable hot-reload for development |
+| `TTS_MODE` | `local` | TTS 提供者：`local`、`remote` |
+| `TTS_REMOTE_URL` | - | 远程 TTS 服务器的 URL |
+| `WHISPER_MODE` | `local` | Whisper 提供者：`local`、`openai-api`、`remote` |
+| `WHISPER_REMOTE_URL` | - | 远程 Whisper 服务器的 URL |
+| `OPENAI_API_KEY` | - | OpenAI API 密钥（如果使用 OpenAI Whisper） |
+| `GPU_MEMORY_FRACTION` | `0.9` | 要使用的 GPU 内存比例（0.0-1.0） |
+| `DATA_DIR` | `/app/data` | 配置文件/生成内容的目录 |
+| `MODELS_DIR` | `/app/models` | 本地模型的目录 |
+| `LOG_LEVEL` | `info` | 日志级别：`debug`、`info`、`warning`、`error` |
+| `RELOAD` | `false` | 为开发环境启用热重载 |
 
-## Complete Docker Compose Examples
+## 完整的 Docker Compose 示例
 
-### Production Deployment
+### 生产部署
 
 ```yaml
 # docker-compose.prod.yml
@@ -359,12 +359,12 @@ volumes:
     driver: local
 ```
 
-Run:
+运行：
 ```bash
 docker compose -f docker-compose.prod.yml up -d
 ```
 
-### Development Setup
+### 开发环境设置
 
 ```yaml
 # docker-compose.dev.yml
@@ -392,16 +392,16 @@ volumes:
   huggingface-cache:
 ```
 
-### Multi-Service Stack
+### 多服务栈
 
-Full stack with reverse proxy and monitoring:
+包含反向代理和监控的完整栈：
 
 ```yaml
 # docker-compose.stack.yml
 version: '3.8'
 
 services:
-  # Main Voicebox app
+  # 主 Voicebox 应用
   voicebox:
     image: ghcr.io/jamiepine/voicebox:latest-cuda
     restart: unless-stopped
@@ -419,7 +419,7 @@ services:
               count: 1
               capabilities: [gpu]
 
-  # Nginx reverse proxy
+  # Nginx 反向代理
   nginx:
     image: nginx:alpine
     ports:
@@ -431,7 +431,7 @@ services:
     depends_on:
       - voicebox
 
-  # Prometheus monitoring (optional)
+  # Prometheus 监控（可选）
   prometheus:
     image: prom/prometheus
     ports:
@@ -446,12 +446,12 @@ volumes:
   prometheus-data:
 ```
 
-## Cloud Deployment
+## 云部署
 
 ### AWS EC2
 
-1. **Launch GPU Instance** (g4dn.xlarge or p3.2xlarge)
-2. **Install Docker + nvidia-docker:**
+1. **启动 GPU 实例**（g4dn.xlarge 或 p3.2xlarge）
+2. **安装 Docker + nvidia-docker：**
    ```bash
    # Amazon Linux 2
    sudo yum install -y docker
@@ -463,7 +463,7 @@ volumes:
    sudo apt-get update && sudo apt-get install -y nvidia-docker2
    sudo systemctl restart docker
    ```
-3. **Deploy:**
+3. **部署：**
    ```bash
    docker run --gpus all -d -p 80:8000 \
      -v voicebox-data:/app/data \
@@ -473,30 +473,30 @@ volumes:
 
 ### DigitalOcean
 
-Use GPU Droplet + Docker:
+使用 GPU Droplet + Docker：
 
 ```bash
-# Create droplet via CLI
+# 通过 CLI 创建 droplet
 doctl compute droplet create voicebox \
   --size gpu-h100x1-80gb \
   --image ubuntu-22-04-x64 \
   --region nyc3
 
-# SSH and deploy
+# SSH 并部署
 ssh root@<droplet-ip>
 curl -fsSL https://get.docker.com -o get-docker.sh
 sh get-docker.sh
 docker run --gpus all -d -p 80:8000 voicebox:cuda
 ```
 
-### Google Cloud Run (CPU-only)
+### Google Cloud Run（仅 CPU）
 
 ```bash
-# Build and push
+# 构建并推送
 docker build -t gcr.io/your-project/voicebox .
 docker push gcr.io/your-project/voicebox
 
-# Deploy to Cloud Run
+# 部署到 Cloud Run
 gcloud run deploy voicebox \
   --image gcr.io/your-project/voicebox \
   --platform managed \
@@ -508,7 +508,7 @@ gcloud run deploy voicebox \
 
 ### Fly.io
 
-Create `fly.toml`:
+创建 `fly.toml`：
 ```toml
 app = "voicebox"
 
@@ -533,83 +533,83 @@ app = "voicebox"
   destination = "/app/data"
 ```
 
-Deploy:
+部署：
 ```bash
 fly launch
 fly deploy
 ```
 
-## Troubleshooting
+## 故障排除
 
-### GPU Not Detected
+### 未检测到 GPU
 
-**Check NVIDIA Docker:**
+**检查 NVIDIA Docker：**
 ```bash
 docker run --rm --gpus all nvidia/cuda:12.1.0-base-ubuntu22.04 nvidia-smi
 ```
 
-If this fails, reinstall nvidia-docker2.
+如果失败，请重新安装 nvidia-docker2。
 
-**Check AMD ROCm:**
+**检查 AMD ROCm：**
 ```bash
 docker run --rm --device=/dev/kfd --device=/dev/dri rocm/dev-ubuntu-22.04:6.0 rocminfo
 ```
 
-### Permission Errors
+### 权限错误
 
-Container can't write to volumes:
+容器无法写入卷：
 ```bash
-# Fix permissions
+# 修复权限
 docker run --user $(id -u):$(id -g) -v $(pwd)/data:/app/data voicebox
 ```
 
-### Out of Memory
+### 内存不足
 
-Reduce GPU memory usage:
+减少 GPU 内存使用：
 ```bash
 docker run -e GPU_MEMORY_FRACTION=0.5 voicebox
 ```
 
-Or use CPU-only:
+或者使用仅 CPU 模式：
 ```bash
 docker run -e DEVICE=cpu voicebox
 ```
 
-### Model Download Fails
+### 模型下载失败
 
-Ensure HuggingFace cache is writable:
+确保 HuggingFace 缓存可写：
 ```bash
 docker run -v huggingface-cache:/root/.cache/huggingface voicebox
 ```
 
-Or use host cache:
+或者使用主机缓存：
 ```bash
 docker run -v ~/.cache/huggingface:/root/.cache/huggingface voicebox
 ```
 
-### Port Already in Use
+### 端口已被占用
 
-Change host port:
+更改主机端口：
 ```bash
-docker run -p 8080:8000 voicebox  # Use port 8080 instead
+docker run -p 8080:8000 voicebox  # 使用端口 8080 代替
 ```
 
-## Security Best Practices
+## 安全最佳实践
 
-### 1. Don't Run as Root
+### 1. 不要以 Root 用户运行
 
-Create non-root user in Dockerfile:
+在 Dockerfile 中创建非 root 用户：
 ```dockerfile
 RUN useradd -m -u 1000 voicebox
 USER voicebox
 ```
 
-### 2. Use Secrets for API Keys
+### 2. 使用 Secrets 存储 API 密钥
 
-Don't put API keys in docker-compose.yml:
+不要将 API 密钥放在 docker-compose.yml 中：
 
 ```bash
-# Use Docker secrets
+# 使用 Docker secrets
 echo "sk-your-key" | docker secret create openai_key -
 
 docker service create \
@@ -618,9 +618,9 @@ docker service create \
   voicebox
 ```
 
-### 3. Network Isolation
+### 3. 网络隔离
 
-Use internal networks for multi-container setups:
+对多容器设置使用内部网络：
 
 ```yaml
 services:
@@ -640,9 +640,9 @@ networks:
   external:
 ```
 
-### 4. Resource Limits
+### 4. 资源限制
 
-Prevent resource exhaustion:
+防止资源耗尽：
 
 ```yaml
 services:
@@ -657,24 +657,24 @@ services:
           memory: 4G
 ```
 
-## Performance Tuning
+## 性能调优
 
-### GPU Memory Management
+### GPU 内存管理
 
 ```bash
-# Use 80% of GPU (default 90%)
+# 使用 80% 的 GPU（默认 90%）
 docker run -e GPU_MEMORY_FRACTION=0.8 voicebox
 
-# Allow GPU memory growth (prevents OOM)
+# 允许 GPU 内存增长（防止 OOM）
 docker run -e TF_FORCE_GPU_ALLOW_GROWTH=true voicebox
 ```
 
-### Model Caching
+### 模型缓存
 
-Pre-download models to volume:
+预先下载模型到卷：
 
 ```bash
-# Download models first
+# 首先下载模型
 docker run --rm -v huggingface-cache:/root/.cache/huggingface \
   voicebox python -c "
 from transformers import WhisperProcessor, WhisperForConditionalGeneration
@@ -682,28 +682,28 @@ WhisperProcessor.from_pretrained('openai/whisper-base')
 WhisperForConditionalGeneration.from_pretrained('openai/whisper-base')
 "
 
-# Then run normally
+# 然后正常运行
 docker run -v huggingface-cache:/root/.cache/huggingface voicebox
 ```
 
-### Multi-Worker Setup
+### 多工作进程设置
 
-Use uvicorn workers for better throughput:
+使用 uvicorn 工作进程以获得更好的吞吐量：
 
 ```dockerfile
 CMD ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]
 ```
 
-## Monitoring
+## 监控
 
-### Health Checks
+### 健康检查
 
-Built-in health endpoint:
+内置健康检查端点：
 ```bash
 curl http://localhost:8000/health
 ```
 
-Docker health check:
+Docker 健康检查：
 ```yaml
 healthcheck:
   test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
@@ -712,9 +712,9 @@ healthcheck:
   retries: 3
 ```
 
-### Prometheus Metrics
+### Prometheus 指标
 
-Add metrics exporter:
+添加指标导出器：
 ```python
 # backend/main.py
 from prometheus_fastapi_instrumentator import Instrumentator
@@ -722,37 +722,37 @@ from prometheus_fastapi_instrumentator import Instrumentator
 Instrumentator().instrument(app).expose(app)
 ```
 
-Then scrape `/metrics` with Prometheus.
+然后使用 Prometheus 抓取 `/metrics`。
 
-### Logs
+### 日志
 
-View container logs:
+查看容器日志：
 ```bash
 docker logs -f voicebox
 
-# Or with compose
+# 或者使用 compose
 docker compose logs -f voicebox
 ```
 
-## Next Steps
+## 后续步骤
 
-- [ ] Publish official images to GitHub Container Registry
-- [ ] Add Kubernetes Helm charts
-- [ ] Create Docker Desktop extension
-- [ ] Add automated vulnerability scanning
-- [ ] Support ARM64 builds for Raspberry Pi / Apple Silicon
+- [ ] 将官方镜像发布到 GitHub Container Registry
+- [ ] 添加 Kubernetes Helm charts
+- [ ] 创建 Docker Desktop 扩展
+- [ ] 添加自动化漏洞扫描
+- [ ] 支持 ARM64 构建（适用于 Raspberry Pi / Apple Silicon）
 
-## Contributing
+## 贡献
 
-Help improve Docker support:
-1. Test on different platforms (AMD GPU, ARM64, etc.)
-2. Submit Dockerfile optimizations
-3. Share deployment configurations
-4. Report issues: [GitHub Issues](https://github.com/jamiepine/voicebox/issues)
+帮助改进 Docker 支持：
+1. 在不同平台上测试（AMD GPU、ARM64 等）
+2. 提交 Dockerfile 优化
+3. 分享部署配置
+4. 报告问题：[GitHub Issues](https://github.com/jamiepine/voicebox/issues)
 
-## Resources
+## 资源
 
-- [Docker Documentation](https://docs.docker.com)
+- [Docker 文档](https://docs.docker.com)
 - [NVIDIA Container Toolkit](https://github.com/NVIDIA/nvidia-docker)
 - [AMD ROCm Docker](https://rocm.docs.amd.com/projects/install-on-linux/en/latest/how-to/docker.html)
-- [Docker Compose Reference](https://docs.docker.com/compose/compose-file/)
+- [Docker Compose 参考](https://docs.docker.com/compose/compose-file/)

@@ -1,767 +1,718 @@
-<!-- This file is compiled automatically during the release workflow. -->
-<!-- Do not edit manually — your changes will be overwritten. -->
-<!-- To update the draft: ask the agent to use the draft-release-notes skill. -->
-<!-- To finalize a release: ask the agent to use the release-bump skill. -->
+<!-- 此文件在发布工作流期间自动编译。 -->
+<!-- 请勿手动编辑 — 您的更改将被覆盖。 -->
+<!-- 要更新草稿：请让 agent 使用 draft-release-notes 技能。 -->
+<!-- 要最终确定发布版本：请让 agent 使用 release-bump 技能。 -->
 
-# Changelog
+# 更新日志
 
 ## [0.5.0] - 2026-04-22
 
-**The Capture release.** Voicebox stops being just a voice-cloning studio and becomes a full AI voice studio. Hold a key anywhere on your machine, speak, release — the transcript lands in the focused text field. Flip the primitive around and any MCP-aware agent — Claude Code, Cursor, Spacebot — speaks back through an on-screen pill in one of your cloned voices. A local LLM sits between the two, so transcripts come out clean and voice profiles can carry a personality that reshapes what the agent says before it gets spoken.
+**Capture 版本发布。** Voicebox 不再仅仅是一个语音克隆工作室，而是一个完整的 AI 语音工作室。在您机器上的任何位置按住一个按键，说话，松开 — 转录文本便会出现在当前聚焦的文本字段中。翻转这个基本模式，任何支持 MCP 的 agent（代理）— Claude Code、Cursor、Spacebot — 都可以通过屏幕上的药丸状指示器，用您克隆的某个声音进行回话。一个本地 LLM（大语言模型）位于两者之间，确保转录文本干净整洁，并且语音配置文件可以携带个性，在说话前重塑 agent 所说的内容。
 
-### Dictation — speak anywhere, paste anywhere
+### 听写 — 随处说话，随处粘贴
 
-- **Global hotkey capture.** Hold a customizable chord anywhere on your machine (defaults: right-Cmd + right-Option on macOS, right-Ctrl + right-Shift on Windows), speak, release. A floating on-screen pill walks through recording → transcribing → refining → done with a live elapsed timer. The transcript lands as clean text.
-- **Push-to-talk and toggle modes, each with its own chord.** The default toggle chord adds Space to the push-to-talk chord. Holding PTT and tapping Space mid-hold upgrades a hold into a hands-free session without a gap in the recording.
-- **Auto-paste into the focused app.** Once transcription finishes, Voicebox synthesizes a paste into whatever text field had focus when you started the chord — not wherever focus drifted while you were talking. Works across Dvorak / AZERTY layouts. Your clipboard is saved before and restored after.
-- **Chord picker UI.** Customize either chord from Settings → Captures by holding the keys you want. Left/right modifier badges show whether a key is the left or right variant.
-- **Defaults stay out of your way.** macOS defaults avoid left-hand Cmd+Option chords so the system shortcuts they collide with stay yours. Windows defaults route around AltGr collisions on German / French / Spanish layouts.
-- **Accessibility permission is scoped.** If macOS Accessibility isn't granted, dictation still runs and transcripts still land in the Captures tab — only synthetic paste is disabled. The permission prompt lives inline next to the auto-paste toggle, not as a global banner.
+- **全局热键捕获。** 在您机器上的任何位置按住一个可自定义的组合键（默认：macOS 上为右 Cmd + 右 Option，Windows 上为右 Ctrl + 右 Shift），说话，松开。一个浮动的屏幕药丸状指示器会引导您完成录制 → 转录 → 优化 → 完成，并带有实时计时器。转录文本以干净文本的形式呈现。
+- **一键通和切换模式，各有其组合键。** 默认的切换组合键是在一键通组合键的基础上增加了空格键。按住 PTT 并在按住期间轻点空格键，可将按住模式升级为免提会话，且录制不会中断。
+- **自动粘贴到聚焦的应用。** 转录完成后，Voicebox 会合成一个粘贴操作，将内容粘贴到您开始组合键时拥有焦点的文本字段中 — 而不是您说话时焦点漂移到的任何位置。适用于 Dvorak / AZERTY 键盘布局。您的剪贴板会在操作前保存，并在操作后恢复。
+- **组合键选择器 UI。** 通过“设置”→“捕获”自定义任一组合键，只需按住您想要的按键即可。左/右修饰键徽章会显示按键是左变体还是右变体。
+- **默认设置不会妨碍您。** macOS 默认设置会避免使用左手 Cmd+Option 组合键，这样与之冲突的系统快捷键仍归您所有。Windows 默认设置会绕过德语/法语/西班牙语键盘布局上的 AltGr 冲突。
+- **辅助功能权限范围明确。** 如果未授予 macOS 辅助功能权限，听写功能仍可运行，转录文本仍会显示在“捕获”选项卡中 — 仅禁用合成粘贴。权限提示内联显示在自动粘贴切换开关旁边，而非作为全局横幅。
 
-### Personality — voice profiles that speak for themselves
+### 个性 — 为自己代言的语音配置文件
 
-Voice profiles now carry an optional **personality** — a free-form description of who this voice is, up to 2000 characters. When set, two new controls appear next to the generate button, each powered by a new Qwen3 LLM running entirely locally:
+语音配置文件现在带有一个可选的**个性** — 一段关于该声音是谁的自由格式描述，最多 2000 个字符。设置后，生成按钮旁边会出现两个新控件，每个都由一个全新的、完全在本地运行的 Qwen3 LLM 驱动：
 
-- **Compose** — the shuffle button drops a fresh in-character line into the textarea. Click again for variety, edit before speaking.
-- **Speak in character** — the wand toggle runs your input through the personality LLM before TTS, preserving every idea but delivering it in the character's voice.
+- **撰写** — 随机按钮会在文本区域中生成一句符合角色设定的新句子。再次点击可获得更多变化，说话前可进行编辑。
+- **角色化说话** — 魔法棒切换开关会在 TTS（文本转语音）之前，将您的输入通过个性 LLM 进行处理，保留每一个想法，但以角色的声音呈现。
 
-The same LLM doubles as the refinement model, so there's one local LLM in the app, not two.
+同一个 LLM 还兼任优化模型，因此应用中只有一个本地 LLM，而不是两个。
 
-**API surface.** `POST /generate`, `POST /speak`, and the MCP `voicebox.speak` tool accept `personality: bool`. `POST /profiles/{id}/compose` powers the shuffle button. MCP client bindings carry a `default_personality: bool` that applies when `personality` isn't passed explicitly.
+**API 接口。** `POST /generate`、`POST /speak` 以及 MCP `voicebox.speak` 工具接受 `personality: bool` 参数。`POST /profiles/{id}/compose` 为随机按钮提供支持。MCP 客户端绑定带有一个 `default_personality: bool` 参数，当未显式传递 `personality` 时应用。
 
-### Agents — any MCP-aware agent gets a voice
+### Agent（代理）— 任何支持 MCP 的 agent 都能获得声音
 
-Voicebox ships a built-in **Model Context Protocol** server at `http://127.0.0.1:17493/mcp` so Claude Code, Cursor, Windsurf, Cline, VS Code MCP extensions — any MCP-aware agent — can call into your local Voicebox install. Four tools ship with dotted names:
+Voicebox 在 `http://127.0.0.1:17493/mcp` 提供了一个内置的**模型上下文协议**服务器，因此 Claude Code、Cursor、Windsurf、Cline、VS Code MCP 扩展 — 任何支持 MCP 的 agent — 都可以调用您本地的 Voicebox 安装。提供了四个带点号名称的工具：
 
-- **`voicebox.speak`** — speak text in any voice profile, with optional `personality: true` to run through the profile's personality LLM first
-- **`voicebox.transcribe`** — Whisper transcription of a base64 blob or an absolute local path. Path mode is restricted to loopback callers so a Voicebox bound on `0.0.0.0` doesn't double as an unauthenticated arbitrary-local-file read primitive.
-- **`voicebox.list_captures`** — recent captures with their transcripts
-- **`voicebox.list_profiles`** — available voice profiles (cloned + preset)
+- **`voicebox.speak`** — 使用任何语音配置文件朗读文本，可选的 `personality: true` 参数可先通过配置文件的个性 LLM 进行处理
+- **`voicebox.transcribe`** — 对 base64 数据块或绝对本地路径进行 Whisper 转录。路径模式仅限于回环调用者，因此绑定在 `0.0.0.0` 上的 Voicebox 不会同时充当未经身份验证的任意本地文件读取原语。
+- **`voicebox.list_captures`** — 最近的捕获及其转录文本
+- **`voicebox.list_profiles`** — 可用的语音配置文件（克隆 + 预设）
 
-- **Streamable HTTP as primary transport.** Cursor / Windsurf / VS Code / Claude Code all support it out of the box — drop a `mcpServers` block with the URL and an `X-Voicebox-Client-Id` header.
-- **Stdio shim for clients that don't speak HTTP MCP.** A `voicebox-mcp` binary ships inside the app bundle as a Tauri sidecar. The Settings page renders the install snippet with the right absolute path pre-filled.
-- **Per-client voice binding.** Pin Claude Code to Morgan, Cursor to Scarlett, Cline to its own voice — the `X-Voicebox-Client-Id` header resolves to a bound voice whenever `speak` is called without an explicit `profile`. Managed in **Settings → MCP**.
-- **Profile resolution precedence.** Explicit `profile` arg (name or id, case-insensitive) → per-client binding → global default from `capture_settings.default_playback_voice_id` → error with a pointer to Settings.
-- **Speaking pill.** Agent-initiated speech surfaces the same on-screen pill as dictation, in a `speaking` state with the profile name and an elapsed timer. Silent background TTS is a trust hazard — the pill always shows what's coming out of your machine.
-- **`POST /speak` REST wrapper.** Same code path and voice resolution for shell scripts, ACP, A2A, GitHub Actions, or anything else that isn't MCP-native.
+- **可流式 HTTP 作为主要传输方式。** Cursor / Windsurf / VS Code / Claude Code 均开箱即用 — 放入一个包含 URL 和 `X-Voicebox-Client-Id` 头的 `mcpServers` 块即可。
+- **为不支持 HTTP MCP 的客户端提供 Stdio 垫片。** 一个 `voicebox-mcp` 二进制文件作为 Tauri 侧车程序内置于应用包中。设置页面会渲染安装代码片段，并预先填充正确的绝对路径。
+- **按客户端绑定声音。** 将 Claude Code 绑定到 Morgan，Cursor 绑定到 Scarlett，Cline 绑定到它自己的声音 — 当调用 `speak` 时未指定显式 `profile`，`X-Voicebox-Client-Id` 头会解析为绑定的声音。在**设置 → MCP** 中管理。
+- **配置文件解析优先级。** 显式 `profile` 参数（名称或 ID，不区分大小写）→ 按客户端绑定 → 来自 `capture_settings.default_playback_voice_id` 的全局默认值 → 错误并指向设置页面。
+- **说话药丸指示器。** Agent 发起的语音会显示与听写相同的屏幕药丸指示器，处于 `speaking` 状态，并显示配置文件名称和计时器。静默后台 TTS 存在信任风险 — 药丸指示器始终显示您的机器正在输出什么。
+- **`POST /speak` REST 包装器。** 为 shell 脚本、ACP、A2A、GitHub Actions 或任何非 MCP 原生的事物提供相同的代码路径和声音解析。
 
-**Claude Code one-liner:**
+**Claude Code 一行命令：**
 
 ```
 claude mcp add voicebox --transport http --url http://127.0.0.1:17493/mcp --header "X-Voicebox-Client-Id: claude-code"
 ```
 
-### Refinement
+### 优化
 
-A clean transcript needs more than Whisper. Each capture flows through a small Qwen3 LLM that strips fillers, fixes punctuation, and optionally rewrites self-corrections — all on-device.
+一个干净的转录文本需要的不仅仅是 Whisper。每次捕获都会流经一个小型 Qwen3 LLM，它会去除填充词、修正标点，并可选择性地重写自我修正 — 全部在设备上完成。
 
-- **Loop-stripping before the LLM sees the transcript.** Whisper's "thanks for watching thanks for watching thanks for watching…" hallucination loops are collapsed at a six-identical-tokens threshold (case-insensitive) so a small refinement model can't echo them back. Coverage spans single-word runs, multi-word phrases, CJK character runs, and Japanese emphasis patterns; legitimate repetition ("no, no, no, no, no") doesn't cross the threshold.
-- **Per-capture flag snapshot.** `smart_cleanup`, `self_correction`, and `preserve_technical` are stored on each capture, so refinement can be re-run later with different flags without losing the raw transcript.
-- **Model picker** — Qwen3 0.6B (400 MB, very fast), 1.7B (1.1 GB, fast), 4B (2.5 GB, full quality). 0.6B is the default; 1.7B is the sweet spot for transcripts with code identifiers.
+- **在 LLM 看到转录文本之前进行循环剥离。** Whisper 的“感谢观看感谢观看感谢观看……”幻觉循环会在六个相同令牌的阈值（不区分大小写）处被折叠，这样小型优化模型就无法将其回显。覆盖范围包括单字运行、多词短语、CJK 字符运行和日语强调模式；合法的重复（“不，不，不，不，不”）不会超过阈值。
+- **每次捕获的标志快照。** `smart_cleanup`、`self_correction` 和 `preserve_technical` 存储在每次捕获上，因此可以在不丢失原始转录文本的情况下，稍后使用不同的标志重新运行优化。
+- **模型选择器** — Qwen3 0.6B（400 MB，非常快）、1.7B（1.1 GB，快）、4B（2.5 GB，全质量）。0.6B 为默认值；对于包含代码标识符的转录文本，1.7B 是最佳选择。
 
-### Captures tab + settings
+### 捕获选项卡 + 设置
 
-Settings → Captures is now the home for the whole dictation flow:
+设置 → 捕获现在是整个听写流程的大本营：
 
-- **Dictation**: global shortcut toggle, push-to-talk chord picker, toggle chord picker, live pill preview, auto-paste into focused field (with inline accessibility prompt).
-- **Transcription**: model picker (Whisper Base / Small / Medium / Large / Turbo), language lock.
-- **Refinement**: auto-refine toggle, model picker, smart cleanup, remove self-corrections, preserve technical terms.
-- **Playback**: default voice for the Captures tab's "Play as" action — picking a voice from the split-button persists the choice across tab switches and restarts.
-- **Storage**: captures folder quick-open.
+- **听写**：全局快捷键切换、一键通组合键选择器、切换组合键选择器、实时药丸指示器预览、自动粘贴到聚焦字段（带有内联辅助功能提示）。
+- **转录**：模型选择器（Whisper Base / Small / Medium / Large / Turbo）、语言锁定。
+- **优化**：自动优化切换、模型选择器、智能清理、移除自我修正、保留技术术语。
+- **播放**：捕获选项卡“播放为”操作的默认声音 — 从拆分按钮中选择声音会在选项卡切换和重启后持续保留。
+- **存储**：捕获文件夹快速打开。
 
-### Stories — timeline editor
+### 故事 — 时间线编辑器
 
-The Stories tab graduates from a TTS sequencer into a real timeline editor. Same generation-row backing, but clips now compose with imported audio, per-clip levels, and a flexible track stack.
+故事选项卡从 TTS 序列器升级为真正的 timeline editor（时间线编辑器）。底层仍然是生成行，但剪辑现在可以与导入的音频、每个剪辑的音量以及灵活的音轨堆栈组合。
 
-- **Import external audio.** Drag a music file onto the story content area or pick one from the new "Import audio" entry in the add-clip popover. Accepted formats: wav / mp3 / flac / ogg / m4a / aac / webm, capped at 200 MB. Imported clips show their filename instead of a profile name and skip the regenerate / version-picker controls — there's nothing to regenerate.
-- **Per-clip volume.** A `Volume2` icon in the clip-edit toolbar opens a 0–200% slider. Adjustments apply live and to exports. Split and duplicate carry the volume forward into the new clips.
-- **Regenerate** from both the clip's chat-list dropdown and the track-editor toolbar. Re-runs the underlying generation through the same path the History tab uses, with completion tracked in the global pending set.
-- **Add empty tracks above or below the timeline** via tiny `+` strips at the top of the topmost label cell and the bottom of the bottommost. Sticky in the label column so they follow horizontal scroll.
-- **Zoom bar tracks the project.** Min scope is 10 seconds visible (zoomed in cap), max is the entire project (zoomed out cap), default lands on 60 s. Both the +/− buttons and the scrollbar edge-drag handles clamp to those dynamic bounds.
+- **导入外部音频。** 将音乐文件拖放到故事内容区域，或从新增的“导入音频”剪辑添加弹出窗口中选择一个。接受的格式：wav / mp3 / flac / ogg / m4a / aac / webm，上限为 200 MB。导入的剪辑显示其文件名而不是配置文件名称，并跳过重新生成/版本选择器控件 — 因为没有什么可重新生成的。
+- **每个剪辑的音量。** 剪辑编辑工具栏中的 `Volume2` 图标会打开一个 0–200% 的滑块。调整会实时应用并影响导出。拆分和复制操作会将音量设置带入新剪辑。
+- **重新生成** 既可以从剪辑的聊天列表下拉菜单中触发，也可以从音轨编辑器工具栏中触发。它会通过历史选项卡使用的相同路径重新运行底层生成，并在全局待处理集中跟踪完成状态。
+- **在时间线上方或下方添加空音轨**，通过最顶部标签单元格顶部和最底部标签单元格底部的微小 `+` 条实现。在标签列中保持固定，以便跟随水平滚动。
+- **缩放条跟踪项目。** 最小范围是可见 10 秒（放大上限），最大范围是整个项目（缩小上限），默认值为 60 秒。+/- 按钮和滚动条边缘拖动手柄都会限制在这些动态边界内。
 
-### Interface
+### 界面
 
-- **Theme selector.** Light / dark / system in **Settings → General**, persisted across sessions. System mode listens for OS-level appearance changes and flips live without a restart.
-- **Scrubbable waveform player on captures.** The capture detail card now embeds a WaveSurfer waveform with click-to-seek and a current / total timestamp pair, replacing the static duration label.
-- **Capture pill light mode.** The on-screen pill gets a dedicated light palette so it stays legible against bright windows.
-- **Readiness checklist in the Captures settings sidebar.** The same six-gate checklist the Captures empty state uses mirrors into Settings → Captures so a red gate can't hide behind a green toggle. Hidden once every gate is green. macOS-only rows (Input Monitoring, Accessibility) hide entirely on Windows and Linux.
+- **主题选择器。** 在**设置 → 通用**中提供浅色/深色/系统选项，并在会话之间持久保留。系统模式会监听操作系统级别的外观变化，并实时切换，无需重启。
+- **捕获上的可擦洗波形播放器。** 捕获详情卡片现在嵌入了 WaveSurfer 波形，支持点击定位和当前/总时间戳对，取代了静态的时长标签。
+- **捕获药丸指示器浅色模式。** 屏幕药丸指示器获得了专用的浅色调色板，以便在明亮的窗口上保持清晰可读。
+- **捕获设置侧边栏中的就绪检查清单。** 与捕获空状态使用的相同的六项检查清单会镜像到设置 → 捕获中，这样红色门就不会隐藏在绿色切换开关后面。一旦所有门都变绿，清单就会隐藏。仅限 macOS 的行（输入监控、辅助功能）在 Windows 和 Linux 上完全隐藏。
 
-### Windows parity
+### Windows 对等性
 
-Same dictation flow on Windows. Right-hand default chord (Ctrl+Shift) avoids AltGr collisions on layouts where Ctrl+Alt is the compose key. Focus is captured at chord-start so paste lands in the original field even if focus drifts during transcribe/refine.
+Windows 上相同的听写流程。右手默认组合键（Ctrl+Shift）避免了在 Ctrl+Alt 是组合键的键盘布局上发生 AltGr 冲突。焦点在组合键开始时被捕获，因此即使在转录/优化期间焦点漂移，粘贴操作也会落在原始字段中。
 
 ## [0.4.5] - 2026-04-22
 
-Second hotfix for the "offline mode is enabled" crash on model load. 0.4.4 reverted the inference-path offline guards but kept the same trap on the load path, so users who updated to 0.4.4 kept hitting the exact error the release was supposed to fix ([#526](https://github.com/jamiepine/voicebox/issues/526)). This release removes the load-path guards and patches the transformers tokenizer load to be robust to HuggingFace metadata failures at the source, so the class of bug can't recur.
+针对模型加载时出现的“已启用离线模式”崩溃的第二个热修复。0.4.4 版本回退了推理路径的离线保护，但在加载路径上保留了相同的陷阱，因此更新到 0.4.4 的用户仍然会遇到该版本本应修复的确切错误（[#526](https://github.com/jamiepine/voicebox/issues/526)）。此版本移除了加载路径的保护，并修补了 transformers 分词器加载，使其能够从根源上抵御 HuggingFace 元数据故障，因此此类错误不会再次发生。
 
-### Reliability
+### 可靠性
 
-- **Load no longer fails with "offline mode is enabled"** ([#530](https://github.com/jamiepine/voicebox/pull/530), fixes [#526](https://github.com/jamiepine/voicebox/issues/526)). transformers 4.57.x added an unconditional `huggingface_hub.model_info()` call inside `AutoTokenizer.from_pretrained` (via `_patch_mistral_regex`) that runs for every non-local repo load, regardless of cache state or whether the target model is actually a Mistral variant. The load-time `HF_HUB_OFFLINE` guard from 0.4.2 turned that into a hard crash for cached online users the moment 0.4.4 removed the inference-path guard that had been masking the problem. Fix wraps `_patch_mistral_regex` so any exception from the HF metadata check is caught and the tokenizer is returned unchanged — matching the success-path behavior for non-Mistral repos. The wrapper installs at `backend.backends` import time so it covers Qwen Base, Qwen CustomVoice, TADA, and every other transformers-backed engine on Windows, Linux, and CUDA alike. The load-time `force_offline_if_cached` guards were removed — with the wrapper in place they provide zero value and only risk re-introducing the same failure mode.
-- **No more 30s pause when generating without a network.** The HuggingFace metadata timeout called out as a known caveat in 0.4.4 is covered by the same patch; offline users no longer wait for the check to time out before load completes.
+- **加载不再因“已启用离线模式”而失败**（[#530](https://github.com/jamiepine/voicebox/pull/530)，修复了 [#526](https://github.com/jamiepine/voicebox/issues/526)）。transformers 4.57.x 在 `AutoTokenizer.from_pretrained` 内部（通过 `_patch_mistral_regex`）添加了一个无条件的 `huggingface_hub.model_info()` 调用，该调用针对每个非本地仓库加载都会运行，无论缓存状态如何，也无论目标模型是否实际上是 Mistral 变体。来自 0.4.2 的加载时 `HF_HUB_OFFLINE` 保护在 0.4.4 移除了之前掩盖问题的推理路径保护后，将其变成了缓存在线用户的硬崩溃。修复方法包装了 `_patch_mistral_regex`，以便捕获来自 HF 元数据检查的任何异常，并原样返回分词器 — 匹配非 Mistral 仓库的成功路径行为。该包装器在 `backend.backends` 导入时安装，因此它涵盖了 Windows、Linux 和 CUDA 上的 Qwen Base、Qwen CustomVoice、TADA 以及每个其他基于 transformers 的引擎。移除了加载时的 `force_offline_if_cached` 保护 — 在包装器就位的情况下，它们提供零价值，并且只会冒重新引入相同故障模式的风险。
+- **无网络时生成不再有 30 秒暂停。** 0.4.4 中被称为已知注意事项的 HuggingFace 元数据超时问题已通过相同的补丁解决；离线用户不再需要等待检查超时才能完成加载。
 
 ## [0.4.4] - 2026-04-21
 
-Hotfix for a regression in 0.4.3 where generation and transcription could fail outright with "offline mode is enabled" even when the user was online.
+针对 0.4.3 中一个回归问题的热修复，该问题导致即使在线用户，生成和转录也可能直接失败并显示“已启用离线模式”。
 
-### Reliability
+### 可靠性
 
-- **Inference no longer fails with "offline mode is enabled" while online** ([#524](https://github.com/jamiepine/voicebox/pull/524), reverts the inference-path guards from [#503](https://github.com/jamiepine/voicebox/pull/503)). 0.4.3 wrapped every inference body (`generate`, `transcribe`, `create_voice_clone_prompt`) with a process-wide `HF_HUB_OFFLINE` flip to stop lazy HuggingFace lookups from hanging when the network drops mid-inference ([#462](https://github.com/jamiepine/voicebox/issues/462)). That flag also blocks legitimate metadata calls (e.g. `HfApi().model_info` for revision resolution) so online users started seeing generation fail outright. Inference now runs with the process's default HF state. Load-time offline guards — which weren't the source of the regression — stay in place.
+- **在线时推理不再因“已启用离线模式”而失败**（[#524](https://github.com/jamiepine/voicebox/pull/524)，回退了来自 [#503](https://github.com/jamiepine/voicebox/pull/503) 的推理路径保护）。0.4.3 将每个推理主体（`generate`、`transcribe`、`create_voice_clone_prompt`）包装在一个进程范围的 `HF_HUB_OFFLINE` 切换中，以阻止懒惰的 HuggingFace 查找在网络在推理过程中断开时挂起（[#462](https://github.com/jamiepine/voicebox/issues/462)）。该标志也会阻止合法的元数据调用（例如用于修订解析的 `HfApi().model_info`），因此在线用户开始看到生成直接失败。现在推理使用进程默认的 HF 状态运行。加载时的离线保护 — 并非回归问题的根源 — 保持不变。
 
-**Known caveat**: users generating without an internet connection may see brief pauses during inference while HuggingFace metadata lookups time out (typically ~30s, after which the library recovers). A proper offline-mode toggle is planned for 0.4.5.
+**已知注意事项**：没有互联网连接的用户在推理过程中可能会遇到短暂的暂停，因为 HuggingFace 元数据查找会超时（通常约 30 秒，之后库会恢复）。计划在 0.4.5 中提供一个合适的离线模式切换开关。
 
 ## [0.4.3] - 2026-04-20
 
-A patch focused on two user-impacting reliability fixes: macOS DMG notarization (unblocks `brew install voicebox` on macOS 15 Sequoia and fixes spurious "app isn't signed" Gatekeeper dialogs on older Intel Macs) and Kokoro Japanese voice initialization on fresh installs.
+一个专注于两个影响用户可靠性的修复的补丁：macOS DMG 公证（解除了在 macOS 15 Sequoia 上 `brew install voicebox` 的障碍，并修复了旧款 Intel Mac 上虚假的“应用未签名”Gatekeeper 对话框）以及全新安装时的 Kokoro 日语语音初始化。
 
 ### macOS
 
-- **DMGs are now notarized and stapled** ([#523](https://github.com/jamiepine/voicebox/pull/523)). Tauri's bundler notarizes the `.app` inside the DMG but ships the DMG wrapper itself unnotarized. Gatekeeper rejects that on macOS 15 Sequoia (confirmed by Homebrew Cask CI failing on both arm and intel Sequoia runners) and causes the "the app is not signed" dialog on older Intel Macs when Apple's notarization servers are slow or unreachable ([#509](https://github.com/jamiepine/voicebox/issues/509)). The release workflow now submits each DMG to `notarytool`, staples the ticket, verifies with `spctl`, and overwrites the draft-release asset `tauri-action` uploaded. Adds ~5-10 min per macOS job.
+- **DMG 现在已公证并盖章**（[#523](https://github.com/jamiepine/voicebox/pull/523)）。Tauri 的打包器会对 DMG 内部的 `.app` 进行公证，但会交付未经公证的 DMG 包装器本身。Gatekeeper 在 macOS 15 Sequoia 上会拒绝此操作（Homebrew Cask CI 在 arm 和 intel Sequoia 运行器上均失败已确认），并且在 Apple 的公证服务器速度慢或无法访问时，会在旧款 Intel Mac 上导致“应用未签名”对话框（[#509](https://github.com/jamiepine/voicebox/issues/509)）。发布工作流现在将每个 DMG 提交给 `notarytool`，盖章，使用 `spctl` 验证，并覆盖 `tauri-action` 上传的草稿发布资产。每个 macOS 任务增加约 5-10 分钟。
 
-### Backend
+### 后端
 
-- **Kokoro Japanese voices no longer crash on fresh installs** ([#521](https://github.com/jamiepine/voicebox/pull/521), fixes [#514](https://github.com/jamiepine/voicebox/issues/514)). `misaki[ja]` pulls in `fugashi`, which needs a MeCab dictionary on disk. The `unidic` package that was being installed ships no data and expects a ~526MB runtime download that `just setup` doesn't run (and which wouldn't survive PyInstaller anyway). Swapped to `unidic-lite`, which bundles a MeCab-compatible dict inside the wheel (~50MB). Collected in `build_binary.py` so frozen builds pick up `unidic_lite/dicdir/`.
+- **全新安装时 Kokoro 日语语音不再崩溃**（[#521](https://github.com/jamiepine/voicebox/pull/521)，修复了 [#514](https://github.com/jamiepine/voicebox/issues/514)）。`misaki[ja]` 引入了 `fugashi`，它需要在磁盘上有一个 MeCab 词典。正在安装的 `unidic` 包不附带任何数据，并且需要一个约 526MB 的运行时下载，而 `just setup` 不会运行该下载（并且无论如何也无法在 PyInstaller 中存活）。已替换为 `unidic-lite`，它在其 wheel 中捆绑了一个与 MeCab 兼容的词典（约 50MB）。在 `build_binary.py` 中收集，以便冻结的构建能够获取 `unidic_lite/dicdir/`。
 
 ## [0.4.2] - 2026-04-20
 
-This release localizes the entire app. English, Simplified Chinese (zh-CN), Traditional Chinese (zh-TW), and Japanese (ja) are wired up end-to-end across every tab, modal, dialog, and toast — 559 translation keys per locale, parity verified. Plus a batch of reliability fixes: offline-mode now actually stays offline, Chatterbox accepts reference samples it used to reject, MLX Qwen 0.6B points at the right repo, and macOS system audio survives backgrounding.
+此版本本地化了整个应用。英语、简体中文、繁体中文和日语在每一个选项卡、模态框、对话框和 toast 通知中实现了端到端连接 — 每个语言环境 559 个翻译键，经对等性验证。此外还有一批可靠性修复：离线模式现在真正保持离线，Chatterbox 接受它以前拒绝的参考样本，MLX Qwen 0.6B 指向正确的仓库，并且 macOS 系统音频在后台运行时也能正常工作。
 
-### Internationalization ([#508](https://github.com/jamiepine/voicebox/pull/508))
-- **i18next foundation** with an in-app language switcher that re-renders the tree on change — lazy-loaded components were holding stale strings without an explicit key-bump on the React root.
-- **Four locales** at full coverage: English, Simplified Chinese, Traditional Chinese, Japanese. No partial/English-fallback surfaces.
-- **Every user-visible surface translated**: Stories (list, content editor, dialogs, toasts), Effects (list, detail, chain editor, built-in preset names), Voices (table, search, inspector, Create/Edit modal, audio sample panels), Audio Channels (list, dialogs, device picker), history + story dropdown menus, ProfileCard / ProfileList / HistoryTable, and the unsupported-model note.
-- **Relative dates** localize via `date-fns` locale objects (`3 days ago` → `3 天前` / `3 日前`) — `Intl.RelativeTimeFormat` doesn't produce the phrasing we use in the history table.
-- **Dev-build version suffix** (`v0.4.2 (dev)` / `(开发版)` / `(開發版)` / `(開発版)`) is now locale-aware.
-- **559 translation keys** across all four locales.
+### 国际化（[#508](https://github.com/jamiepine/voicebox/pull/508)）
+- **i18next 基础**，带有应用内语言切换器，可在更改时重新渲染树 — 惰性加载的组件在未对 React 根节点进行显式键值更新时，会持有过时的字符串。
+- **四个语言环境**全覆盖：英语、简体中文、繁体中文、日语。没有部分/英语回退界面。
+- **每个用户可见界面均已翻译**：故事（列表、内容编辑器、对话框、toast 通知）、效果（列表、详情、链编辑器、内置预设名称）、声音（表格、搜索、检查器、创建/编辑模态框、音频样本面板）、音频通道（列表、对话框、设备选择器）、历史记录 + 故事下拉菜单、ProfileCard / ProfileList / HistoryTable，以及不受支持的模型提示。
+- **相对日期**通过 `date-fns` 语言环境对象进行本地化（`3 days ago` → `3 天前` / `3 日前`）— `Intl.RelativeTimeFormat` 无法生成我们在历史记录表中使用的措辞。
+- **开发构建版本后缀**（`v0.4.2 (dev)` / `(开发版)` / `(開發版)` / `(開発版)`）现在能感知语言环境。
+- **所有四个语言环境共 559 个翻译键**。
 
-### Reliability
-- **`HF_HUB_OFFLINE` now guards every inference path** ([#503](https://github.com/jamiepine/voicebox/pull/503)) — some engines were still attempting a HuggingFace metadata roundtrip on first load when offline mode was enabled, causing hangs on airgapped or flaky networks.
-- **Chatterbox reference samples are preprocessed instead of rejected** ([#502](https://github.com/jamiepine/voicebox/pull/502)) — samples outside the expected sample rate or channel layout are resampled to match, rather than failing with an opaque error.
-- **MLX Qwen 0.6B repo path fixed** ([#501](https://github.com/jamiepine/voicebox/pull/501)) — now points at the published `mlx-community` repo so the model actually downloads on Apple Silicon.
-- **macOS system audio survives backgrounding** ([#486](https://github.com/jamiepine/voicebox/pull/486), closes [#41](https://github.com/jamiepine/voicebox/issues/41)) — WKWebView was tearing down the audio session when the app lost focus, silently killing system-audio capture.
-- **MLX backend `miniaudio` dependency pinned** ([#506](https://github.com/jamiepine/voicebox/pull/506)) — `mlx_audio.stt` needs it at runtime and nothing else transitively pulled it in, so `--no-deps` installs were breaking on first use.
+### 可靠性
+- **`HF_HUB_OFFLINE` 现在保护每个推理路径**（[#503](https://github.com/jamiepine/voicebox/pull/503)）— 某些引擎在启用离线模式时，仍会在首次加载时尝试进行 HuggingFace 元数据往返，导致在气隙网络或不稳定网络上挂起。
+- **Chatterbox 参考样本现在经过预处理而非被拒绝**（[#502](https://github.com/jamiepine/voicebox/pull/502)）— 采样率或通道布局不符合预期的样本会被重新采样以匹配，而不是因不透明错误而失败。
+- **MLX Qwen 0.6B 仓库路径已修复**（[#501](https://github.com/jamiepine/voicebox/pull/501)）— 现在指向已发布的 `mlx-community` 仓库，以便模型能在 Apple Silicon 上实际下载。
+- **macOS 系统音频在后台运行时也能正常工作**（[#486](https://github.com/jamiepine/voicebox/pull/486)，关闭了 [#41](https://github.com/jamiepine/voicebox/issues/41)）— WKWebView 在应用失去焦点时会拆除音频会话，从而静默地终止系统音频捕获。
+- **MLX 后端 `miniaudio` 依赖已锁定**（[#506](https://github.com/jamiepine/voicebox/pull/506)）— `mlx_audio.stt` 在运行时需要它，但没有其他东西传递性地引入它，因此 `--no-deps` 安装会在首次使用时中断。
 
-### Landing / Docs
-- **New `/download` page** ([#487](https://github.com/jamiepine/voicebox/pull/487)) — no more dumping first-time visitors onto the GitHub releases list. The API example snippet on the landing page also got an accuracy pass.
-- **Download redirects work behind reverse proxies** ([#498](https://github.com/jamiepine/voicebox/pull/498)) — uses the public origin instead of `localhost` when resolving platform-specific installer URLs.
-- **MDX docs audited against the multi-engine backend** ([#484](https://github.com/jamiepine/voicebox/pull/484)) — stale single-engine assumptions removed.
-- **Three more tutorials + mobile navbar / hero CTA fixes** ([#483](https://github.com/jamiepine/voicebox/pull/483)).
+### 着陆页 / 文档
+- **新的 `/download` 页面**（[#487](https://github.com/jamiepine/voicebox/pull/487)）— 不再将首次访问者直接丢到 GitHub 发布列表。着陆页上的 API 示例代码片段也获得了准确性改进。
+- **下载重定向在反向代理后正常工作**（[#498](https://github.com/jamiepine/voicebox/pull/498)）— 在解析特定平台的安装程序 URL 时，使用公共源而不是 `localhost`。
+- **MDX 文档已根据多引擎后端进行审计**（[#484](https://github.com/jamiepine/voicebox/pull/484)）— 移除了过时的单引擎假设。
+- **另外三个教程 + 移动端导航栏 / 首屏行动号召修复**（[#483](https://github.com/jamiepine/voicebox/pull/483)）。
 
 ### Linux
-- **Still not shipping.** The re-enable attempt ([#488](https://github.com/jamiepine/voicebox/pull/488)) landed on `main` but CI still hangs in the `tauri-action` bundler step on `ubuntu-22.04` — no output for 25+ minutes after `rpm` bundling, even with `createUpdaterArtifacts: false` and `--bundles deb,rpm`. The matrix entry is disabled again for 0.4.2; the ubuntu-specific setup steps stay in the workflow so re-enabling is a one-line change once we identify the hang. Next release will take another pass.
+- **仍然不提供。** 重新启用的尝试（[#488](https://github.com/jamiepine/voicebox/pull/488)）已合并到 `main`，但 CI 在 `ubuntu-22.04` 上的 `tauri-action` 打包步骤中仍然挂起 — 在 `rpm` 打包后超过 25 分钟没有输出，即使设置了 `createUpdaterArtifacts: false` 和 `--bundles deb,rpm`。矩阵条目在 0.4.2 中再次被禁用；特定于 ubuntu 的设置步骤保留在工作流中，因此一旦我们确定挂起的原因，重新启用只需一行更改。下一个版本将再次尝试。
 
-### New Contributors
-- [@shekharyv](https://github.com/shekharyv) — download redirects behind reverse proxies ([#498](https://github.com/jamiepine/voicebox/pull/498))
+### 新贡献者
+- [@shekharyv](https://github.com/shekharyv) — 反向代理后的下载重定向（[#498](https://github.com/jamiepine/voicebox/pull/498)）
 
 ## [0.4.1] - 2026-04-18
 
-A fast follow-up to 0.4.0 focused on making the new engines actually load in the production binary — plus generation cancellation, Linux system-audio capture, and the repo's first PR-time type check. Five first-time contributors shipped in this release.
+这是对 0.4.0 的快速跟进，重点在于让新引擎在实际的生产二进制文件中能够加载 — 此外还包括生成取消、Linux 系统音频捕获以及仓库的首次 PR 时类型检查。此版本中有五位首次贡献者。
 
-0.4.0 introduced three new TTS engines, but the frozen PyInstaller binary tripped over several Python-ecosystem quirks that don't show up in the dev venv: `transformers` opening `.py` sources at runtime, `scipy.stats._distn_infrastructure` hitting a frozen-importer `NameError`, and `chatterbox-multilingual` failing to find its Chinese segmenter dictionary. This release patches all of those in one sweep.
+0.4.0 引入了三个新的 TTS 引擎，但冻结的 PyInstaller 二进制文件遇到了几个在开发虚拟环境中不会出现的 Python 生态系统怪癖：`transformers` 在运行时打开 `.py` 源文件、`scipy.stats._distn_infrastructure` 遇到冻结导入器的 `NameError`，以及 `chatterbox-multilingual` 找不到其中文分词器词典。此版本一次性修补了所有这些问题。
 
-### Frozen-Binary Reliability ([#438](https://github.com/jamiepine/voicebox/pull/438))
-- **Kokoro** now bundles `.py` sources alongside `.pyc` via `--collect-all kokoro` so `transformers`' `_can_set_attn_implementation` regex scan can read them — previously `FileNotFoundError: kokoro/modules.py` killed Kokoro loading in production builds
-- **Chatterbox Multilingual** now bundles `spacy_pkuseg/dicts/default.pkl` and the package's native `.so` extensions via `--collect-all spacy_pkuseg` — previously the Chinese word segmenter crashed with `FileNotFoundError` on first load
-- **scipy.stats._distn_infrastructure** — new runtime hook source-patches the trailing `del obj` (which raises `NameError` under PyInstaller's frozen importer because the preceding list comprehension evaluates empty) to `globals().pop('obj', None)`, unblocking `librosa` → `scipy.signal` → `scipy.stats` for every TTS engine that depends on librosa
-- **transformers.masking_utils** — same runtime hook forces `_is_torch_greater_or_equal_than_2_6 = False` so the older `sdpa_mask_older_torch` path is selected; the 2.6+ path uses `TransformGetItemToIndex()`, a real `torch._dynamo` graph transform our permissive stub can't reproduce
-- **torch._dynamo** — no-op stub replaces the real module before `transformers` imports it, preventing the `torch._numpy._ufuncs` import crash (`NameError: name 'name' is not defined`) that blocked Kokoro and every engine pulling in `flex_attention`
-- `.spec` paths are now repo-relative instead of absolute, so the generated spec is portable across machines and CI
+### 冻结二进制文件的可靠性（[#438](https://github.com/jamiepine/voicebox/pull/438)）
+- **Kokoro** 现在通过 `--collect-all kokoro` 将 `.py` 源文件与 `.pyc` 一起打包，以便 `transformers` 的 `_can_set_attn_implementation` 正则表达式扫描能够读取它们 — 之前 `FileNotFoundError: kokoro/modules.py` 会在生产构建中杀死 Kokoro 加载
+- **Chatterbox Multilingual** 现在通过 `--collect-all spacy_pkuseg` 打包 `spacy_pkuseg/dicts/default.pkl` 和该包的原生 `.so` 扩展 — 之前中文分词器会在首次加载时因 `FileNotFoundError` 崩溃
+- **scipy.stats._distn_infrastructure** — 新的运行时钩子将尾部的 `del obj`（在 PyInstaller 的冻结导入器下会引发 `NameError`，因为前面的列表推导式计算结果为空）源代码修补为 `globals().pop('obj', None)`，为每个依赖 librosa 的 TTS 引擎解除了 `librosa` → `scipy.signal` → `scipy.stats` 的阻塞
+- **transformers.masking_utils** — 相同的运行时钩子强制设置 `_is_torch_greater_or_equal_than_2_6 = False`，以便选择较旧的 `sdpa_mask_older_torch` 路径；2.6+ 路径使用 `TransformGetItemToIndex()`，这是一个真实的 `torch._dynamo` 图变换，我们宽松的桩代码无法重现
+- **torch._dynamo** — 无操作桩代码在 `transformers` 导入之前替换了真实模块，防止了阻止 Kokoro 和每个引入 `flex_attention` 的引擎的 `torch._numpy._ufuncs` 导入崩溃（`NameError: name 'name' is not defined`）
+- `.spec` 路径现在相对于仓库而非绝对路径，因此生成的 spec 文件可在机器和 CI 之间移植
 
-### Generation
-- **Cancel queued or running generations** ([#444](https://github.com/jamiepine/voicebox/pull/444)) — new `/generate/{id}/cancel` endpoint and a Stop button on the history row while generating. The serial queue now tracks per-ID state (queued / running / cancelled) so queued jobs are skipped before the worker picks them up and running jobs are `.cancel()`-ed mid-flight; `run_generation` catches `CancelledError` and marks the row `failed` with a "cancelled" error.
-- **Legacy `data/` path prefix resolution** ([#440](https://github.com/jamiepine/voicebox/pull/440)) — generations stored with the old `data/` prefix under pre-0.4 installs now resolve correctly after the storage root moved, fixing 404s for historical audio.
+### 生成
+- **取消排队或正在运行的生成**（[#444](https://github.com/jamiepine/voicebox/pull/444)）— 新的 `/generate/{id}/cancel` 端点和生成时历史记录行上的停止按钮。串行队列现在跟踪每个 ID 的状态（排队中 / 运行中 / 已取消），因此排队的作业在工作线程拾取之前被跳过，运行中的作业在运行中途被 `.cancel()` 取消；`run_generation` 捕获 `CancelledError` 并将行标记为 `failed`，并带有“已取消”错误。
+- **旧版 `data/` 路径前缀解析**（[#440](https://github.com/jamiepine/voicebox/pull/440)）— 在 0.4 之前的安装下使用旧版 `data/` 前缀存储的生成，在存储根目录移动后现在能正确解析，修复了历史音频的 404 错误。
 
-### Model Migration
-- Migration dialog no longer hangs when the cache is empty ([#439](https://github.com/jamiepine/voicebox/pull/439)) — the backend now emits a completion SSE event even when zero models are moved.
-- Storage-change flow surfaces a toast when there's nothing to migrate ([#433](https://github.com/jamiepine/voicebox/pull/433)) instead of proceeding with a no-op move and restarting the server.
-- Deleting all generations from a voice profile now deletes the associated version files and DB rows too ([#447](https://github.com/jamiepine/voicebox/pull/447)) — previously orphaned versions accumulated in storage.
+### 模型迁移
+- 缓存为空时，迁移对话框不再挂起（[#439](https://github.com/jamiepine/voicebox/pull/439)）— 即使没有移动任何模型，后端现在也会发出完成 SSE 事件。
+- 存储更改流程在无需迁移时会显示一个 toast 通知（[#433](https://github.com/jamiepine/voicebox/pull/433)），而不是执行无操作移动并重启服务器。
+- 删除语音配置文件中的所有生成，现在也会删除关联的版本文件和数据库行（[#447](https://github.com/jamiepine/voicebox/pull/447)）— 之前孤立的版本会在存储中累积。
 
-### Platform
-- **Linux system audio capture** ([#457](https://github.com/jamiepine/voicebox/pull/457)) — `cpal`'s ALSA backend doesn't expose PulseAudio/PipeWire monitor sources by name, so the previous device-name search never matched and silently fell back to the microphone. Detection now uses `pactl get-default-sink` + `pactl list short sources` and routes via `PULSE_SOURCE`, with the name-based search retained as a fallback when `pactl` is absent.
+### 平台
+- **Linux 系统音频捕获**（[#457](https://github.com/jamiepine/voicebox/pull/457)）— `cpal` 的 ALSA 后端不按名称公开 PulseAudio/PipeWire 监控源，因此之前的设备名称搜索从未匹配，并静默地回退到麦克风。检测现在使用 `pactl get-default-sink` + `pactl list short sources` 并通过 `PULSE_SOURCE` 路由，当 `pactl` 不存在时，保留基于名称的搜索作为回退。
 
-### Frontend CI
-- First PR-time quality gate ([#418](https://github.com/jamiepine/voicebox/pull/418)) — new `.github/workflows/ci.yml` runs `bun run typecheck` + `bun run build:web` on every PR. Fixed pre-existing type issues that were being suppressed with `@ts-expect-error`, cleaned up a dep-array typo (`[platform.metadata.isTauricheckOnMountcheckForUpdates]`) in `useAutoUpdater`, and removed 100+ lines of dead `ModelItem` code from `ModelManagement.tsx`.
-- Follow-up: widened `apiClient.migrateModels()` return type to include `moved` and `errors` so the storage-change handler typechecks against the real backend response ([#470](https://github.com/jamiepine/voicebox/pull/470)).
+### 前端 CI
+- 首次 PR 时质量门禁（[#418](https://github.com/jamiepine/voicebox/pull/418)）— 新的 `.github/workflows/ci.yml` 在每个 PR 上运行 `bun run typecheck` + `bun run build:web`。修复了之前存在的、被 `@ts-expect-error` 抑制的类型问题，清理了 `useAutoUpdater` 中的依赖数组拼写错误（`[platform.metadata.isTauricheckOnMountcheckForUpdates]`），并从 `ModelManagement.tsx` 中移除了 100 多行死代码 `ModelItem`。
+- 后续：将 `apiClient.migrateModels()` 的返回类型扩展为包含 `moved` 和 `errors`，以便存储更改处理程序能针对真实后端响应进行类型检查（[#470](https://github.com/jamiepine/voicebox/pull/470)）。
 
-### Docs
-- Clarified in the Quick Start + README that paralinguistic tags (`[laugh]`, `[sigh]`) only work with Chatterbox Turbo; other engines read them as literal text ([#450](https://github.com/jamiepine/voicebox/pull/450)).
+### 文档
+- 在快速入门和 README 中澄清，副语言标签（`[laugh]`、`[sigh]`）仅适用于 Chatterbox Turbo；其他引擎将其视为字面文本（[#450](https://github.com/jamiepine/voicebox/pull/450)）。
 
-### New Contributors
-- [@Bortlesboat](https://github.com/Bortlesboat) — generation cancellation (#444)
-- [@gaojulong](https://github.com/gaojulong) — migration dialog hang fix (#439)
-- [@fuleinist](https://github.com/fuleinist) — migration no-op toast (#433)
-- [@erionjuniordeandrade-a11y](https://github.com/erionjuniordeandrade-a11y) — frontend CI + type hardening (#418)
-- [@estefrac](https://github.com/estefrac) — Linux pactl system-audio capture (#457)
+### 新贡献者
+- [@Bortlesboat](https://github.com/Bortlesboat) — 生成取消（#444）
+- [@gaojulong](https://github.com/gaojulong) — 迁移对话框挂起修复（#439）
+- [@fuleinist](https://github.com/fuleinist) — 迁移无操作 toast（#433）
+- [@erionjuniordeandrade-a11y](https://github.com/erionjuniordeandrade-a11y) — 前端 CI + 类型强化（#418）
+- [@estefrac](https://github.com/estefrac) — Linux pactl 系统音频捕获（#457）
 
 ## [0.4.0] - 2026-04-16
 
-The biggest Voicebox release yet. Three new TTS engines bring the lineup to **seven** — HumeAI TADA, Kokoro 82M, and Qwen CustomVoice join Qwen3-TTS, LuxTTS, Chatterbox Multilingual, and Chatterbox Turbo. GPU support broadens to Intel Arc (XPU) and NVIDIA Blackwell (RTX 50-series), with runtime diagnostics that warn when your PyTorch build doesn't match your GPU. The CUDA backend is now split into independently versioned server and library archives, so upgrading no longer redownloads 4 GB of PyTorch/CUDA DLLs.
+迄今为止最大的 Voicebox 版本。三个新的 TTS 引擎将产品线扩展到**七个** — HumeAI TADA、Kokoro 82M 和 Qwen CustomVoice 加入了 Qwen3-TTS、LuxTTS、Chatterbox Multilingual 和 Chatterbox Turbo 的行列。GPU 支持扩展到 Intel Arc（XPU）和 NVIDIA Blackwell（RTX 50 系列），并带有运行时诊断功能，可在您的 PyTorch 构建与 GPU 不匹配时发出警告。CUDA 后端现在拆分为独立版本化的服务器和库归档文件，因此升级不再需要重新下载 4 GB 的 PyTorch/CUDA DLL。
 
-This release also marks a big community moment: **13 new contributors** shipped fixes and features in 0.4.0. Thirty-plus bug fixes target the most-reported issues in the tracker — numpy 2.x TTS crashes, Windows background-server reliability, macOS 11 launch failures, audio playback silence, Stories clip-splitting races, history status staleness, and more.
+此版本也标志着一个重要的社区时刻：**13 位新贡献者**在 0.4.0 中提供了修复和功能。三十多个错误修复针对的是跟踪器中最常报告的问题 — numpy 2.x TTS 崩溃、Windows 后台服务器可靠性、macOS 11 启动失败、音频播放静音、故事剪辑拆分竞争、历史记录状态过时等等。
 
-### New TTS Engines
+### 新的 TTS 引擎
 
-#### HumeAI TADA — Expressive English & Multilingual ([#296](https://github.com/jamiepine/voicebox/pull/296))
-- Added `tada-1b` (English) and `tada-3b-ml` (multilingual) backends
-- Replaced `descript-audio-codec` with a lightweight DAC shim to cut dependencies
-- Switched audio decoding to `soundfile` to sidestep `torchcodec` bundling issues
-- Redirected gated Llama tokenizer lookups to an ungated mirror so model loading works out of the box
-- Fixed tokenizer patch that was corrupting `AutoTokenizer` for other engines
-- Fixed TorchScript error in frozen builds
+#### HumeAI TADA — 富有表现力的英语和多语言（[#296](https://github.com/jamiepine/voicebox/pull/296)）
+- 添加了 `tada-1b`（英语）和 `tada-3b-ml`（多语言）后端
+- 用轻量级 DAC 垫片替换了 `descript-audio-codec` 以减少依赖
+- 将音频解码切换到 `soundfile` 以规避 `torchcodec` 打包问题
+- 将受门控的 Llama 分词器查找重定向到无门控镜像，以便模型加载开箱即用
+- 修复了损坏其他引擎 `AutoTokenizer` 的分词器补丁
+- 修复了冻结构建中的 TorchScript 错误
 
-#### Kokoro 82M — Fast Lightweight TTS ([#325](https://github.com/jamiepine/voicebox/pull/325))
-- Added Kokoro 82M engine with a new voice profile type system that distinguishes preset voices from cloned profiles
-- Profile grid now handles engine compatibility directly — removed redundant dropdown filtering
-- Tightened Kokoro profile handling so preset voices can't be edited like cloned profiles
+#### Kokoro 82M — 快速轻量级 TTS（[#325](https://github.com/jamiepine/voicebox/pull/325)）
+- 添加了 Kokoro 82M 引擎，并引入了新的语音配置文件类型系统，用于区分预设声音和克隆配置文件
+- 配置文件网格现在直接处理引擎兼容性 — 移除了冗余的下拉菜单过滤
+- 收紧了 Kokoro 配置文件处理，使得预设声音不能像克隆配置文件那样被编辑
 
-#### Qwen CustomVoice ([#328](https://github.com/jamiepine/voicebox/pull/328))
-- Added `qwen-custom-voice` preset engine backed by Qwen3-TTS
-- Enforced preset/profile engine compatibility across the generation flow
-- Floating generator now shows all engines instead of silently filtering
+#### Qwen CustomVoice（[#328](https://github.com/jamiepine/voicebox/pull/328)）
+- 添加了由 Qwen3-TTS 支持的 `qwen-custom-voice` 预设引擎
+- 在整个生成流程中强制预设/配置文件引擎兼容性
+- 浮动生成器现在显示所有引擎，而不是静默过滤
 
-### Voice Profile UX
+### 语音配置文件 UX
 
-Until 0.4, every engine in Voicebox was a cloning model, so every voice profile was usable with every engine and the profile grid just showed them all. Introducing Kokoro and Qwen CustomVoice — which work from preset voices rather than cloned samples — broke that assumption for the first time. An early cut on `main` filtered the grid by the selected engine, which left users running pre-release builds thinking their cloned voices had vanished whenever they switched to a preset-only engine.
+直到 0.4 版本，Voicebox 中的每个引擎都是克隆模型，因此每个语音配置文件都可以与每个引擎一起使用，配置文件网格只是全部显示它们。引入 Kokoro 和 Qwen CustomVoice（它们基于预设声音而非克隆样本工作）首次打破了这一假设。`main` 分支上的早期版本通过所选引擎过滤网格，这导致运行预发布版本的用户认为，只要他们切换到仅预设引擎，他们克隆的声音就消失了。
 
-This release ships the resolution before it ever reaches a tagged version:
+此版本在问题到达标记版本之前就提供了解决方案：
 
-- **Grey-out instead of filter** — all profiles are always visible; unsupported ones render dimmed with a compatibility hint at the bottom of the grid
-- **Auto-switch on selection** — clicking a greyed-out profile selects it AND switches the engine to a compatible one, instead of silently doing nothing
-- **Instruct toggle restored for Qwen CustomVoice** — the floating generate box now reveals a delivery-instructions input (tone, emotion, pace) when CustomVoice is selected. Hidden across the board while the new multi-engine lineup was stabilizing because most engines don't honor the kwarg; now conditionally exposed only for the one engine that was actually trained for instruction-based style control
-- Supported profiles sort first; the grid scrolls the selected profile into view after engine/sort changes
-- Fixed engine desync on tab navigation — the form now initializes its engine from the store
-- Fixed the disabled-and-selected card click edge case by bouncing selection to re-trigger the auto-switch
-- Cleaned up scroll effect timers (requestAnimationFrame + setTimeout) to prevent stale DOM writes on unmount or rapid selection changes
+- **灰显而非过滤** — 所有配置文件始终可见；不受支持的配置文件以暗淡方式渲染，并在网格底部显示兼容性提示
+- **选择时自动切换** — 点击灰显的配置文件会选中它，并将引擎切换为兼容的引擎，而不是静默地什么都不做
+- **为 Qwen CustomVoice 恢复指令切换** — 当选择 CustomVoice 时，浮动生成框现在会显示一个交付指令输入（语气、情感、节奏）。在新的多引擎阵容稳定期间，该功能被全面隐藏，因为大多数引擎不尊重该 kwarg；现在仅针对实际为基于指令的风格控制而训练的那个引擎有条件地暴露
+- 受支持的配置文件排序在前；网格在引擎/排序更改后将选中的配置文件滚动到视图中
+- 修复了选项卡导航时的引擎不同步 — 表单现在从存储中初始化其引擎
+- 通过弹跳选择以重新触发自动切换，修复了禁用且选中的卡片点击边缘情况
+- 清理了滚动效果计时器（requestAnimationFrame + setTimeout），以防止在卸载或快速选择更改时出现过时的 DOM 写入
 
-### GPU & Platform
+### GPU 和平台
 
-#### Intel Arc (XPU) Support ([#320](https://github.com/jamiepine/voicebox/pull/320))
-- First-class Intel Arc support across all PyTorch-based backends
-- Device-aware seeding, XPU detection in the GPU status panel, and setup flow detection
-- Reports correct device name and VRAM in settings
+#### Intel Arc（XPU）支持（[#320](https://github.com/jamiepine/voicebox/pull/320)）
+- 所有基于 PyTorch 的后端均提供一流的 Intel Arc 支持
+- 设备感知的种子生成、GPU 状态面板中的 XPU 检测以及设置流程检测
+- 在设置中报告正确的设备名称和 VRAM
 
-#### Blackwell / RTX 50-series Support ([#316](https://github.com/jamiepine/voicebox/pull/316), [#401](https://github.com/jamiepine/voicebox/pull/401))
-- Upgraded the CUDA backend from cu126 → cu128 for RTX 50-series support
-- Added `sm_120+PTX` to the CUDA build via `TORCH_CUDA_ARCH_LIST` for forward-compatibility with Blackwell architectures (closes 5 open reports: #386, #395, #396, #399, #400)
-- GPU settings UI fixes around install/uninstall state
+#### Blackwell / RTX 50 系列支持（[#316](https://github.com/jamiepine/voicebox/pull/316)，[#401](https://github.com/jamiepine/voicebox/pull/401)）
+- 将 CUDA 后端从 cu126 升级到 cu128 以支持 RTX 50 系列
+- 通过 `TORCH_CUDA_ARCH_LIST` 向 CUDA 构建添加了 `sm_120+PTX`，以实现与 Blackwell 架构的前向兼容性（关闭了 5 个未解决的报告：#386、#395、#396、#399、#400）
+- GPU 设置 UI 围绕安装/卸载状态进行了修复
 
-#### GPU Compatibility Diagnostics ([#367](https://github.com/jamiepine/voicebox/pull/367), adapted)
-- New `check_cuda_compatibility()` compares the current device's compute capability against the bundled PyTorch's architecture list
-- Health endpoint exposes a `gpu_compatibility_warning` field so the UI can surface mismatches
-- Startup logs a `WARN` when the installed PyTorch build doesn't support the detected GPU
-- GPU status label shows `[UNSUPPORTED - see logs]` — no more silent "no kernel image" failures
+#### GPU 兼容性诊断（[#367](https://github.com/jamiepine/voicebox/pull/367)，改编）
+- 新的 `check_cuda_compatibility()` 函数比较当前设备的计算能力与捆绑的 PyTorch 的架构列表
+- 健康端点公开一个 `gpu_compatibility_warning` 字段，以便 UI 可以显示不匹配
+- 当安装的 PyTorch 构建不支持检测到的 GPU 时，启动日志会记录 `WARN`
+- GPU 状态标签显示 `[UNSUPPORTED - see logs]` — 不再有静默的“无内核映像”失败
 
-#### Split CUDA Backend ([#298](https://github.com/jamiepine/voicebox/pull/298))
-- CUDA backend now ships as two independently versioned archives: a small server binary and a large libs archive (the ~4 GB of PyTorch/CUDA DLLs)
-- Upgrading Voicebox no longer redownloads the libs archive when only the server binary changed
-- Added `asyncio.Lock` around `download_cuda_binary()` so auto-update and manual download can't race on the same temp file ([#428](https://github.com/jamiepine/voicebox/pull/428))
-- Updated `package_cuda.py` for PyInstaller 6.18 onedir layout
-- Temp archives are always cleaned up on failure, even when the install aborts mid-extract
+#### 拆分 CUDA 后端（[#298](https://github.com/jamiepine/voicebox/pull/298)）
+- CUDA 后端现在作为两个独立版本化的归档文件提供：一个小的服务器二进制文件和一个大的库归档文件（约 4 GB 的 PyTorch/CUDA DLL）
+- 升级 Voicebox 时，如果只有服务器二进制文件更改，则不再重新下载库归档文件
+- 在 `download_cuda_binary()` 周围添加了 `asyncio.Lock`，以便自动更新和手动下载不会竞争同一个临时文件（[#428](https://github.com/jamiepine/voicebox/pull/428)）
+- 更新了 `package_cuda.py` 以适配 PyInstaller 6.18 onedir 布局
+- 即使在提取过程中安装中止，临时归档文件也始终在失败时被清理
 
-### Bug Fixes
+### 错误修复
 
-#### Critical: TTS Generation
-- **numpy 2.x `torch.from_numpy` crash** ([#361](https://github.com/jamiepine/voicebox/pull/361)) — torch compiled against numpy 1.x ABI fails silently when paired with numpy 2.x, causing `RuntimeError: Numpy is not available` / `Unable to create tensor` on every TTS request in bundled macOS Intel / Rosetta builds. Pinned `numpy<2.0` in requirements and added a PyInstaller runtime hook with a `ctypes.memmove` fallback as belt-and-suspenders. Hardened afterward to raise on unknown dtypes instead of silently reinterpreting bytes as float32.
+#### 关键：TTS 生成
+- **numpy 2.x `torch.from_numpy` 崩溃**（[#361](https://github.com/jamiepine/voicebox/pull/361)）— 针对 numpy 1.x ABI 编译的 torch 在与 numpy 2.x 配对时静默失败，导致捆绑的 macOS Intel / Rosetta 构建中的每个 TTS 请求都出现 `RuntimeError: Numpy is not available` / `Unable to create tensor`。在 requirements 中锁定了 `numpy<2.0`，并添加了一个带有 `ctypes.memmove` 回退的 PyInstaller 运行时钩子作为双重保险。之后进行了强化，在遇到未知数据类型时引发错误，而不是静默地将字节重新解释为 float32。
 
-#### Platform Reliability
-- **Windows background server** ([#402](https://github.com/jamiepine/voicebox/pull/402)) — "keep server running after close" now actually keeps the server running. The HTTP `/watchdog/disable` request could lose the race against process exit on Windows; added a `.keep-running` sentinel file as a synchronous fallback, with stale-sentinel cleanup on startup to avoid orphan server processes
-- **macOS 11 launch crash** ([#424](https://github.com/jamiepine/voicebox/pull/424)) — weak-linked ScreenCaptureKit so the app can launch on macOS < 12.3 instead of crashing at dyld resolution. Gated system audio capture behind a real `sw_vers` version check so unsupported systems cleanly advertise "not available" rather than crashing at runtime
-- **macOS Intel (x86_64) setup** ([#416](https://github.com/jamiepine/voicebox/pull/416)) — relaxed `torch>=2.7.0` → `torch>=2.2.0`. PyTorch dropped pre-built x86_64 wheels after 2.2.2, so Intel Mac devs could no longer `pip install`. Now resolves to the latest compatible torch per platform
-- **Offline model loading** ([#318](https://github.com/jamiepine/voicebox/pull/318)) — Qwen TTS and Whisper force offline mode when loading cached models, so startup works without network access
-- **GUI startup with external server** ([#319](https://github.com/jamiepine/voicebox/pull/319)) — fixed GUI launch when pointed at a remote/external server, and added data refresh on server switch; hardened health validation and error handling
-- **Qwen3-TTS cache split on Windows** (adapted from [#218](https://github.com/jamiepine/voicebox/pull/218)) — route `Qwen3TTSModel.from_pretrained` through `hf_constants.HF_HUB_CACHE` so the speech tokenizer and `preprocessor_config.json` resolve from a single cache root
-- **Qwen3-TTS bundling** ([#305](https://github.com/jamiepine/voicebox/pull/305)) — bundle `qwen_tts` source files in the PyInstaller build to fix `inspect.getsource` errors in frozen builds
-- **Backend import paths** ([#345](https://github.com/jamiepine/voicebox/pull/345)) — moved lazy imports to top-level with absolute paths to resolve the "Failed to Save" preset error caused by `ModuleNotFoundError` in production builds
-- **Effects service import** ([#384](https://github.com/jamiepine/voicebox/pull/384)) — fixed `ModuleNotFoundError` on preset create/update by switching to relative imports (#349)
+#### 平台可靠性
+- **Windows 后台服务器**（[#402](https://github.com/jamiepine/voicebox/pull/402)）— “关闭后保持服务器运行”现在真正保持服务器运行。HTTP `/watchdog/disable` 请求可能在 Windows 上输给进程退出的竞争；添加了一个 `.keep-running` 哨兵文件作为同步回退，并在启动时清理过时的哨兵，以避免孤立的服务器进程
+- **macOS 11 启动崩溃**（[#424](https://github.com/jamiepine/voicebox/pull/424)）— 弱链接了 ScreenCaptureKit，以便应用可以在 macOS < 12.3 上启动，而不是在 dyld 解析时崩溃。将系统音频捕获置于真实的 `sw_vers` 版本检查之后，以便不受支持的系统干净地显示“不可用”，而不是在运行时崩溃
+- **macOS Intel（x86_64）设置**（[#416](https://github.com/jamiepine/voicebox/pull/416)）— 将 `torch>=2.7.0` 放宽为 `torch>=2.2.0`。PyTorch 在 2.2.2 之后放弃了预构建的 x86_64 wheel，因此 Intel Mac 开发者无法再 `pip install`。现在根据平台解析为最新的兼容 torch 版本
+- **离线模型加载**（[#318](https://github.com/jamiepine/voicebox/pull/318)）— Qwen TTS 和 Whisper 在加载缓存模型时强制启用离线模式，因此启动无需网络访问
+- **使用外部服务器的 GUI 启动**（[#319](https://github.com/jamiepine/voicebox/pull/319)）— 修复了指向远程/外部服务器时的 GUI 启动，并添加了服务器切换时的数据刷新；强化了健康验证和错误处理
+- **Windows 上的 Qwen3-TTS 缓存拆分**（改编自 [#218](https://github.com/jamiepine/voicebox/pull/218)）— 将 `Qwen3TTSModel.from_pretrained` 路由到 `hf_constants.HF_HUB_CACHE`，以便语音分词器和 `preprocessor_config.json` 从单个缓存根目录解析
+- **Qwen3-TTS 打包**（[#305](https://github.com/jamiepine/voicebox/pull/305)）— 在 PyInstaller 构建中打包 `qwen_tts` 源文件，以修复冻结构建中的 `inspect.getsource` 错误
+- **后端导入路径**（[#345](https://github.com/jamiepine/voicebox/pull/345)）— 将惰性导入移至顶层并使用绝对路径，以解决由生产构建中的 `ModuleNotFoundError` 引起的“保存预设失败”错误
+- **效果服务导入**（[#384](https://github.com/jamiepine/voicebox/pull/384)）— 通过切换到相对导入修复了预设创建/更新时的 `ModuleNotFoundError`（#349）
 
-#### Audio & Playback
-- **cpal stream silent playback** ([#405](https://github.com/jamiepine/voicebox/pull/405)) — `cpal::Stream` was dropped on function return immediately after `play()`, causing every playback to fall silent. Now holds the stream until either the buffer drains or the stop flag fires (#404)
+#### 音频和播放
+- **cpal 流静默播放**（[#405](https://github.com/jamiepine/voicebox/pull/405)）— `cpal::Stream` 在 `play()` 之后立即在函数返回时被丢弃，导致每次播放都变为静音。现在保持流直到缓冲区耗尽或停止标志触发（#404）
 
-#### Stories & History
-- **Clip-splitting race** ([#403](https://github.com/jamiepine/voicebox/pull/403)) — rapid double-clicks on split could race through `split_story_item` with inconsistent state. Added `with_for_update()` row locking on the backend and an `isPending` guard on the frontend (#366)
-- **History `status` staleness** ([#394](https://github.com/jamiepine/voicebox/pull/394)) — `GET /history/{id}` was hardcoding `status="completed"` regardless of the DB row, breaking any client polling for job completion. Now returns `status`, `error`, `engine`, `model_size`, and `is_favorited` from the actual row
-- **"Clear failed" bulk button** ([#412](https://github.com/jamiepine/voicebox/pull/412)) — new `DELETE /history/failed` endpoint and a header strip showing `"N failed generations"` with a Clear button, complementing the per-row trash icon added in #321 (#410)
-- **Delete failed generations** ([#321](https://github.com/jamiepine/voicebox/pull/321)) — added a trash icon next to the retry button so failed entries can be cleaned up without having to retry first
+#### 故事和历史记录
+- **剪辑拆分竞争**（[#403](https://github.com/jamiepine/voicebox/pull/403)）— 快速双击拆分可能以不一致的状态竞争进入 `split_story_item`。在后端添加了 `with_for_update()` 行锁定，在前端添加了 `isPending` 保护（#366）
+- **历史记录 `status` 过时**（[#394](https://github.com/jamiepine/voicebox/pull/394)）— `GET /history/{id}` 硬编码了 `status="completed"`，忽略了数据库行，破坏了任何轮询作业完成的客户端。现在从实际行返回 `status`、`error`、`engine`、`model_size` 和 `is_favorited`
+- **“清除失败的”批量按钮**（[#412](https://github.com/jamiepine/voicebox/pull/412)）— 新的 `DELETE /history/failed` 端点和一个显示 `"N failed generations"` 并带有清除按钮的标题条，补充了 #321 中添加的每行垃圾桶图标（#410）
+- **删除失败的生成**（[#321](https://github.com/jamiepine/voicebox/pull/321)）— 在重试按钮旁边添加了一个垃圾桶图标，以便可以清理失败的条目，而无需先重试
 
-#### Security & Safety
-- **Voice prompt cache hardening** ([#429](https://github.com/jamiepine/voicebox/pull/429)) — `torch.load(weights_only=True)` on cached voice prompts per PyTorch 2.6 recommendation; replaced string-based SPA path guard with `Path.is_relative_to()` for more robust path-traversal protection
+#### 安全与保障
+- **语音提示缓存强化**（[#429](https://github.com/jamiepine/voicebox/pull/429)）— 根据 PyTorch 2.6 建议，对缓存的语音提示使用 `torch.load(weights_only=True)`；用 `Path.is_relative_to()` 替换了基于字符串的 SPA 路径保护，以实现更健壮的路径遍历保护
 
-#### Infrastructure & Docker
-- **Docker web build** ([#344](https://github.com/jamiepine/voicebox/pull/344)) — include `CHANGELOG.md` in the Docker web build so the in-app changelog page works in Docker deployments
-- **Docker numba cache** ([#425](https://github.com/jamiepine/voicebox/pull/425)) — set `NUMBA_CACHE_DIR` in docker-compose so numba can write its JIT cache in container runtime (#308)
-- **Relative media paths** ([#332](https://github.com/jamiepine/voicebox/pull/332)) — media paths now stored relative to the configured data dir rather than resolved against CWD, so the data directory is portable between installs
+#### 基础设施和 Docker
+- **Docker Web 构建**（[#344](https://github.com/jamiepine/voicebox/pull/344)）— 在 Docker Web 构建中包含 `CHANGELOG.md`，以便应用内更新日志页面在 Docker 部署中工作
+- **Docker numba 缓存**（[#425](https://github.com/jamiepine/voicebox/pull/425)）— 在 docker-compose 中设置 `NUMBA_CACHE_DIR`，以便 numba 可以在容器运行时写入其 JIT 缓存（#308）
+- **相对媒体路径**（[#332](https://github.com/jamiepine/voicebox/pull/332)）— 媒体路径现在相对于配置的数据目录存储，而不是相对于 CWD 解析，因此数据目录可以在安装之间移植
 
-### Developer Tooling
+### 开发者工具
 
-- New `triage-prs` agent skill — encodes the end-to-end PR-speedrun workflow (classification → triage doc → rebase → squash-merge → follow-ups) so future release cycles can reproduce it
-- Rewrote the TTS engine guide with the patterns learned from adding TADA and Kokoro
-- Added the API refactor plan and CUDA libs addon design doc
-- Fixed broken links in the Get Started section ([#332](https://github.com/jamiepine/voicebox/pull/332))
+- 新的 `triage-prs` agent 技能 — 编码了端到端的 PR 快速运行工作流（分类 → 分类文档 → 变基 → 压缩合并 → 后续），以便未来的发布周期可以重现它
+- 使用添加 TADA 和 Kokoro 学到的模式重写了 TTS 引擎指南
+- 添加了 API 重构计划和 CUDA 库附加组件设计文档
+- 修复了入门部分中的损坏链接（[#332](https://github.com/jamiepine/voicebox/pull/332)）
 
-### New Contributors
+### 新贡献者
 
-Huge thank you to everyone who contributed their first PR to Voicebox in this release:
+衷心感谢所有在此版本中向 Voicebox 贡献首个 PR 的人：
 
-[@liorshahverdi](https://github.com/liorshahverdi), [@nicoschtein](https://github.com/nicoschtein), [@ArfianID](https://github.com/ArfianID), [@aimaaaimaa](https://github.com/aimaaaimaa), [@maxmcoding](https://github.com/maxmcoding), [@Khalodddd](https://github.com/Khalodddd), [@LuisSambrano](https://github.com/LuisSambrano), [@shaun0927](https://github.com/shaun0927), [@malletfils](https://github.com/malletfils), [@mvanhorn](https://github.com/mvanhorn), [@kuishou68](https://github.com/kuishou68), [@txhno](https://github.com/txhno), [@MukundaKatta](https://github.com/MukundaKatta)
+[@liorshahverdi](https://github.com/liorshahverdi)、[@nicoschtein](https://github.com/nicoschtein)、[@ArfianID](https://github.com/ArfianID)、[@aimaaaimaa](https://github.com/aimaaaimaa)、[@maxmcoding](https://github.com/maxmcoding)、[@Khalodddd](https://github.com/Khalodddd)、[@LuisSambrano](https://github.com/LuisSambrano)、[@shaun0927](https://github.com/shaun0927)、[@malletfils](https://github.com/malletfils)、[@mvanhorn](https://github.com/mvanhorn)、[@kuishou68](https://github.com/kuishou68)、[@txhno](https://github.com/txhno)、[@MukundaKatta](https://github.com/MukundaKatta)
 
 ## [0.3.0] - 2026-03-17
 
-This release rewrites the backend into a modular architecture, overhauls the settings UI into routed sub-pages, fixes audio player freezing, migrates documentation to Fumadocs, and ships a batch of bug fixes targeting the most-reported issues from the tracker.
+此版本将后端重写为模块化架构，将设置 UI 彻底改造为路由子页面，修复了音频播放器冻结问题，将文档迁移到 Fumadocs，并发布了一批针对跟踪器中最常报告问题的错误修复。
 
-The backend's 3,000-line monolith `main.py` has been decomposed into domain routers, a services layer, and a proper database package. A style guide and ruff configuration now enforce consistency. On the frontend, settings have been split into dedicated routed pages with server logs, a changelog viewer, and an about page. The audio player no longer freezes mid-playback, and model loading status is now visible in the UI. Seven user-reported bugs have been fixed, including server crashes during sample uploads, generation list staleness, cryptic error messages, and CUDA support for RTX 50-series GPUs.
+后端的 3000 行单体 `main.py` 已被分解为领域路由器、服务层和适当的数据库包。样式指南和 ruff 配置现在强制执行一致性。在前端，设置已被拆分为专用的路由页面，包括服务器日志、更新日志查看器和关于页面。音频播放器不再在播放过程中冻结，模型加载状态现在在 UI 中可见。修复了七个用户报告的错误，包括样本上传期间的服务器崩溃、生成列表过时、晦涩的错误消息以及 RTX 50 系列 GPU 的 CUDA 支持。
 
-### Settings Overhaul ([#294](https://github.com/jamiepine/voicebox/pull/294))
-- Split settings into routed sub-tabs: General, Generation, GPU, Logs, Changelog, About
-- Added live server log viewer with auto-scroll
-- Added in-app changelog page that parses `CHANGELOG.md` at build time
-- Added About page with version info, license, and generation folder quick-open
-- Extracted reusable `SettingRow` component for consistent setting layouts
+### 设置彻底改造（[#294](https://github.com/jamiepine/voicebox/pull/294)）
+- 将设置拆分为路由子标签：通用、生成、GPU、日志、更新日志、关于
+- 添加了带有自动滚动的实时服务器日志查看器
+- 添加了在构建时解析 `CHANGELOG.md` 的应用内更新日志页面
+- 添加了关于页面，包含版本信息、许可证和生成文件夹快速打开
+- 提取了可重用的 `SettingRow` 组件，以实现一致的设置布局
 
-### Audio Player Fix ([#293](https://github.com/jamiepine/voicebox/pull/293))
-- Fixed audio player freezing during playback
-- Improved playback UX with better state management and listener cleanup
-- Fixed restart race condition during regeneration
-- Added stable keys for audio element re-rendering
-- Improved accessibility across player controls
+### 音频播放器修复（[#293](https://github.com/jamiepine/voicebox/pull/293)）
+- 修复了音频播放器在播放过程中冻结的问题
+- 通过更好的状态管理和监听器清理改进了播放 UX
+- 修复了重新生成期间的重启竞争条件
+- 为音频元素重新渲染添加了稳定的键
+- 改进了播放器控件的可访问性
 
-### Backend Refactor ([#285](https://github.com/jamiepine/voicebox/pull/285))
-- Extracted all routes from `main.py` into 13 domain routers under `backend/routes/` — `main.py` dropped from ~3,100 lines to ~10
-- Moved CRUD and service modules into `backend/services/`, platform detection into `backend/utils/`
-- Split monolithic `database.py` into a `database/` package with separate `models`, `session`, `migrations`, and `seed` modules
-- Added `backend/STYLE_GUIDE.md` and `pyproject.toml` with ruff linting config
-- Removed dead code: unused `_get_cuda_dll_excludes`, stale `studio.py`, `example_usage.py`, old `Makefile`
-- Deduplicated shared logic across TTS backends into `backends/base.py`
-- Improved startup logging with version, platform, data directory, and database stats
-- Fixed startup database session leak — sessions now rollback and close in `finally` block
-- Isolated shutdown unload calls so one backend failure doesn't block the others
-- Handled null duration in `story_items` migration
-- Reject model migration when target is a subdirectory of source cache
+### 后端重构（[#285](https://github.com/jamiepine/voicebox/pull/285)）
+- 将所有路由从 `main.py` 提取到 `backend/routes/` 下的 13 个领域路由器中 — `main.py` 从约 3100 行减少到约 10 行
+- 将 CRUD 和服务模块移动到 `backend/services/`，平台检测移动到 `backend/utils/`
+- 将单体 `database.py` 拆分为 `database/` 包，包含独立的 `models`、`session`、`migrations` 和 `seed` 模块
+- 添加了 `backend/STYLE_GUIDE.md` 和带有 ruff 代码检查配置的 `pyproject.toml`
+- 移除了死代码：未使用的 `_get_cuda_dll_excludes`、过时的 `studio.py`、`example_usage.py`、旧的 `Makefile`
+- 将跨 TTS 后端的共享逻辑去重到 `backends/base.py`
+- 改进了启动日志记录，包含版本、平台、数据目录和数据库统计信息
+- 修复了启动数据库会话泄漏 — 会话现在在 `finally` 块中回滚和关闭
+- 隔离了关闭卸载调用，以便一个后端故障不会阻塞其他后端
+- 处理了 `story_items` 迁移中的空持续时间
+- 当目标是源缓存的子目录时，拒绝模型迁移
 
-### Documentation Rewrite ([#288](https://github.com/jamiepine/voicebox/pull/288))
-- Migrated docs site from Mintlify to Fumadocs (Next.js-based)
-- Rewrote introduction and root page with content from README
-- Added "Edit on GitHub" links and last-updated timestamps on all pages
-- Generated OpenAPI spec and auto-generated API reference pages
-- Removed stale planning docs (`CUDA_BACKEND_SWAP`, `EXTERNAL_PROVIDERS`, `MLX_AUDIO`, `TTS_PROVIDER_ARCHITECTURE`, etc.)
-- Sidebar groups now expand by default; root redirects to `/docs`
-- Added OG image metadata and `/og` preview page
+### 文档重写（[#288](https://github.com/jamiepine/voicebox/pull/288)）
+- 将文档站点从 Mintlify 迁移到 Fumadocs（基于 Next.js）
+- 使用 README 中的内容重写了介绍和根页面
+- 在所有页面上添加了“在 GitHub 上编辑”链接和最后更新时间戳
+- 生成了 OpenAPI 规范并自动生成了 API 参考页面
+- 移除了过时的规划文档（`CUDA_BACKEND_SWAP`、`EXTERNAL_PROVIDERS`、`MLX_AUDIO`、`TTS_PROVIDER_ARCHITECTURE` 等）
+- 侧边栏组现在默认展开；根目录重定向到 `/docs`
+- 添加了 OG 图像元数据和 `/og` 预览页面
 
-### UI & Frontend
-- Added model loading status indicator and effects preset dropdown ([3187344](https://github.com/jamiepine/voicebox/commit/3187344))
-- Fixed take-label race condition during regeneration
-- Added accessible focus styling to select component
-- Softened select focus indicator opacity
-- Addressed 4 critical and 12 major issues from CodeRabbit review
+### UI 和前端
+- 添加了模型加载状态指示器和效果预设下拉菜单（[3187344](https://github.com/jamiepine/voicebox/commit/3187344)）
+- 修复了重新生成期间的标签竞争条件
+- 为选择组件添加了可访问的焦点样式
+- 柔化了选择焦点指示器的不透明度
+- 解决了 CodeRabbit 审查中的 4 个关键问题和 12 个主要问题
 
-### Bug Fixes ([#295](https://github.com/jamiepine/voicebox/pull/295))
-- Fixed sample uploads crashing the server — audio decoding now runs in a thread pool instead of blocking the async event loop ([#278](https://github.com/jamiepine/voicebox/issues/278))
-- Fixed generation list not updating when a generation completes — switched to `refetchQueries` for reliable cache busting, added SSE error fallback, and page reset on completion ([#231](https://github.com/jamiepine/voicebox/issues/231))
-- Fixed error toasts showing `[object Object]` instead of the actual error message ([#290](https://github.com/jamiepine/voicebox/issues/290))
-- Added Whisper model selection (`base`, `small`, `medium`, `large`, `turbo`) and expanded language support to the `/transcribe` endpoint ([#233](https://github.com/jamiepine/voicebox/issues/233))
-- Upgraded CUDA backend build from cu121 to cu126 for RTX 50-series (Blackwell) GPU support ([#289](https://github.com/jamiepine/voicebox/issues/289))
-- Handled client disconnects in SSE and streaming endpoints to suppress `[Errno 32] Broken Pipe` errors ([#248](https://github.com/jamiepine/voicebox/issues/248))
-- Fixed Docker build failure from pip hash mismatch on Qwen3-TTS dependencies ([#286](https://github.com/jamiepine/voicebox/issues/286))
-- Added 50 MB upload size limit with chunked reads to prevent unbounded memory allocation on sample uploads
-- Eliminated redundant double audio decode in sample processing pipeline
+### 错误修复（[#295](https://github.com/jamiepine/voicebox/pull/295)）
+- 修复了样本上传导致服务器崩溃的问题 — 音频解码现在在线程池中运行，而不是阻塞异步事件循环（[#278](https://github.com/jamiepine/voicebox/issues/278)）
+- 修复了生成完成时生成列表不更新的问题 — 切换到 `refetchQueries` 以实现可靠的缓存失效，添加了 SSE 错误回退，并在完成时重置页面（[#231](https://github.com/jamiepine/voicebox/issues/231)）
+- 修复了错误 toast 显示 `[object Object]` 而不是实际错误消息的问题（[#290](https://github.com/jamiepine/voicebox/issues/290)）
+- 为 `/transcribe` 端点添加了 Whisper 模型选择（`base`、`small`、`medium`、`large`、`turbo`）并扩展了语言支持（[#233](https://github.com/jamiepine/voicebox/issues/233)）
+- 将 CUDA 后端构建从 cu121 升级到 cu126，以支持 RTX 50 系列（Blackwell）GPU（[#289](https://github.com/jamiepine/voicebox/issues/289)）
+- 处理了 SSE 和流式端点中的客户端断开连接，以抑制 `[Errno 32] Broken Pipe` 错误（[#248](https://github.com/jamiepine/voicebox/issues/248)）
+- 修复了由于 Qwen3-TTS 依赖项上的 pip 哈希不匹配导致的 Docker 构建失败（[#286](https://github.com/jamiepine/voicebox/issues/286)）
+- 添加了 50 MB 上传大小限制，并采用分块读取以防止样本上传时出现无界内存分配
+- 消除了样本处理管道中冗余的双重音频解码
 
-### Platform Fixes
-- Replaced `netstat` with `TcpStream` + PowerShell for Windows port detection ([#277](https://github.com/jamiepine/voicebox/pull/277))
-- Fixed Docker frontend build and cleaned up Docker docs
-- Fixed macOS download links to use `.dmg` instead of `.app.tar.gz`
-- Added dynamic download redirect routes to landing site
+### 平台修复
+- 用 `TcpStream` + PowerShell 替换了 Windows 端口检测中的 `netstat`（[#277](https://github.com/jamiepine/voicebox/pull/277)）
+- 修复了 Docker 前端构建并清理了 Docker 文档
+- 修复了 macOS 下载链接以使用 `.dmg` 而不是 `.app.tar.gz`
+- 向着陆站点添加了动态下载重定向路由
 
-### Release Tooling
-- Added `draft-release-notes` and `release-bump` agent skills
-- Wired CI release workflow to extract notes from `CHANGELOG.md` for GitHub Releases
-- Backfilled changelog with all historical releases
+### 发布工具
+- 添加了 `draft-release-notes` 和 `release-bump` agent 技能
+- 连接了 CI 发布工作流，以从 `CHANGELOG.md` 中提取发布说明用于 GitHub Releases
+- 用所有历史版本回填了更新日志
 
 ## [0.2.3] - 2026-03-15
 
-The "it works in dev but not in prod" release. This version fixes a series of PyInstaller bundling issues that prevented model downloading, loading, generation, and progress tracking from working in production builds.
+“开发环境能用，生产环境不行”版本。此版本修复了一系列 PyInstaller 打包问题，这些问题阻止了模型下载、加载、生成和进度跟踪在生产构建中工作。
 
-### Model Downloads Now Actually Work
+### 模型下载现在真正有效
 
-The v0.2.1/v0.2.2 builds could not download or load models that weren't already cached from a dev install. This release fixes the entire chain:
+v0.2.1/v0.2.2 构建无法下载或加载开发安装中尚未缓存的模型。此版本修复了整个链条：
 
-- **Chatterbox, Chatterbox Turbo, and LuxTTS** all download, load, and generate correctly in bundled builds
-- **Real-time download progress** — byte-level progress bars now work in production. The root cause: `huggingface_hub` silently disables tqdm progress bars based on logger level, which prevented our progress tracker from receiving byte updates. We now force-enable the internal counter regardless.
-- **Fixed Python 3.12.0 `code.replace()` bug** — the macOS build was on Python 3.12.0, which has a [known CPython bug](https://github.com/pyinstaller/pyinstaller/issues/7992) that corrupts bytecode when PyInstaller rewrites code objects. This caused `NameError: name 'obj' is not defined` crashes during scipy/torch imports. Upgraded to Python 3.12.13.
+- **Chatterbox、Chatterbox Turbo 和 LuxTTS** 都能在捆绑构建中正确下载、加载和生成
+- **实时下载进度** — 字节级进度条现在在生产环境中工作。根本原因：`huggingface_hub` 根据记录器级别静默禁用 tqdm 进度条，这阻止了我们的进度跟踪器接收字节更新。我们现在强制启用内部计数器，无论日志级别如何。
+- **修复了 Python 3.12.0 `code.replace()` 错误** — macOS 构建使用的是 Python 3.12.0，它有一个[已知的 CPython 错误](https://github.com/pyinstaller/pyinstaller/issues/7992)，当 PyInstaller 重写代码对象时会损坏字节码。这导致在 scipy/torch 导入期间出现 `NameError: name 'obj' is not defined` 崩溃。已升级到 Python 3.12.13。
 
-### PyInstaller Fixes
+### PyInstaller 修复
 
-- Collect all `inflect` files — `typeguard`'s `@typechecked` decorator calls `inspect.getsource()` at import time, which needs `.py` source files, not just bytecode. Fixes LuxTTS "could not get source code" error.
-- Collect all `perth` files — bundles the pretrained watermark model (`hparams.yaml`, `.pth.tar`) needed by Chatterbox at runtime
-- Collect all `piper_phonemize` files — bundles `espeak-ng-data/` (phoneme tables, language dicts) needed by LuxTTS for text-to-phoneme conversion
-- Set `ESPEAK_DATA_PATH` in frozen builds so the espeak-ng C library finds the bundled data instead of looking at `/usr/share/espeak-ng-data/`
-- Collect all `linacodec` files — fixes `inspect.getsource` error in Vocos codec
-- Collect all `zipvoice` files — fixes source code lookup in LuxTTS voice cloning
-- Copy metadata for `requests`, `transformers`, `huggingface-hub`, `tokenizers`, `safetensors`, `tqdm` — fixes `importlib.metadata` lookups in frozen binary
-- Add hidden imports for `chatterbox`, `chatterbox_turbo`, `luxtts`, `zipvoice` backends
-- Add `multiprocessing.freeze_support()` to fix resource_tracker subprocess crash in frozen binary
-- `--noconsole` now only applied on Windows — macOS/Linux need stdout/stderr for Tauri sidecar log capture
-- Hardened `sys.stdout`/`sys.stderr` devnull redirect to test writability, not just `None` check
+- 收集所有 `inflect` 文件 — `typeguard` 的 `@typechecked` 装饰器在导入时调用 `inspect.getsource()`，这需要 `.py` 源文件，而不仅仅是字节码。修复了 LuxTTS “无法获取源代码”错误。
+- 收集所有 `perth` 文件 — 捆绑了 Chatterbox 在运行时需要的预训练水印模型（`hparams.yaml`、`.pth.tar`）
+- 收集所有 `piper_phonemize` 文件 — 捆绑了 LuxTTS 进行文本到音素转换所需的 `espeak-ng-data/`（音素表、语言词典）
+- 在冻结构建中设置 `ESPEAK_DATA_PATH`，以便 espeak-ng C 库找到捆绑的数据，而不是查看 `/usr/share/espeak-ng-data/`
+- 收集所有 `linacodec` 文件 — 修复了 Vocos 编解码器中的 `inspect.getsource` 错误
+- 收集所有 `zipvoice` 文件 — 修复了 LuxTTS 语音克隆中的源代码查找
+- 复制 `requests`、`transformers`、`huggingface-hub`、`tokenizers`、`safetensors`、`tqdm` 的元数据 — 修复了冻结二进制文件中的 `importlib.metadata` 查找
+- 为 `chatterbox`、`chatterbox_turbo`、`luxtts`、`zipvoice` 后端添加了隐藏导入
+- 添加了 `multiprocessing.freeze_support()` 以修复冻结二进制文件中的 resource_tracker 子进程崩溃
+- `--noconsole` 现在仅适用于 Windows — macOS/Linux 需要 stdout/stderr 用于 Tauri 侧车程序日志捕获
+- 强化了 `sys.stdout`/`sys.stderr` devnull 重定向，以测试可写性，而不仅仅是 `None` 检查
 
-### Updater
+### 更新程序
 
-- Fixed updater artifact generation with `v1Compatible` for `tauri-action` signature files
-- Updated `tauri-action` to v0.6 to fix updater JSON and `.sig` generation
+- 修复了使用 `v1Compatible` 为 `tauri-action` 签名文件生成更新程序工件的问题
+- 将 `tauri-action` 更新到 v0.6 以修复更新程序 JSON 和 `.sig` 生成
 
-### Other Fixes
+### 其他修复
 
-- Full traceback logging on all backend model loading errors (was just `str(e)` before)
+- 所有后端模型加载错误现在都记录完整回溯（之前只是 `str(e)`）
 
 ## [0.2.2] - 2026-03-15
 
-- Fix Chatterbox model support in bundled builds
-- Fix LuxTTS/ZipVoice support in bundled builds
-- Auto-update CUDA binary when app version changes
-- CUDA download progress bar
-- Fix server process staying alive on macOS (SIGHUP handling, watchdog grace period)
-- Hide console window when running CUDA binary on Windows
+- 修复了捆绑构建中的 Chatterbox 模型支持
+- 修复了捆绑构建中的 LuxTTS/ZipVoice 支持
+- 当应用版本更改时自动更新 CUDA 二进制文件
+- CUDA 下载进度条
+- 修复了 macOS 上服务器进程保持活动的问题（SIGHUP 处理、看门狗宽限期）
+- 在 Windows 上运行 CUDA 二进制文件时隐藏控制台窗口
 
 ## [0.2.1] - 2026-03-15
 
-Voicebox v0.1.x was a single-engine voice cloning app built around Qwen3-TTS. v0.2.0 is a ground-up rethink: four TTS engines, 23 languages, paralinguistic emotion controls, a post-processing effects pipeline, unlimited generation length, an async generation queue, and support for every major GPU vendor. Plus Docker.
+Voicebox v0.1.x 是一个围绕 Qwen3-TTS 构建的单引擎语音克隆应用。v0.2.0 是一次从头开始的重新思考：四个 TTS 引擎、23 种语言、副语言情感控制、后处理效果管道、无限生成长度、异步生成队列，以及对每个主要 GPU 供应商的支持。还有 Docker。
 
-### New TTS Engines
+### 新的 TTS 引擎
 
-#### Multi-Engine Architecture
+#### 多引擎架构
 
-Voicebox now runs **four independent TTS engines** behind a thread-safe per-engine backend registry. Switch engines per-generation from a single dropdown — no restart required.
+Voicebox 现在在线程安全的每引擎后端注册表后面运行**四个独立的 TTS 引擎**。通过单个下拉菜单按生成切换引擎 — 无需重启。
 
-| Engine                      | Languages | Size    | Key Strengths                                 |
-| --------------------------- | --------- | ------- | --------------------------------------------- |
-| **Qwen3-TTS 1.7B**          | 10        | ~3.5 GB | Highest quality, delivery instructions        |
-| **Qwen3-TTS 0.6B**          | 10        | ~1.2 GB | Lighter, faster variant                       |
-| **LuxTTS**                  | English   | ~300 MB | CPU-friendly, 48 kHz output, 150x realtime    |
-| **Chatterbox Multilingual** | 23        | ~3.2 GB | Broadest language coverage, zero-shot cloning |
-| **Chatterbox Turbo**        | English   | ~1.5 GB | 350M params, low latency, paralinguistic tags |
+| 引擎                          | 语言     | 大小    | 主要优势                                     |
+| --------------------------- | -------- | ------- | -------------------------------------------- |
+| **Qwen3-TTS 1.7B**          | 10       | ~3.5 GB | 最高质量，交付指令                             |
+| **Qwen3-TTS 0.6B**          | 10       | ~1.2 GB | 更轻量、更快的变体                             |
+| **LuxTTS**                  | 英语     | ~300 MB | CPU 友好，48 kHz 输出，150 倍实时速度          |
+| **Chatterbox Multilingual** | 23       | ~3.2 GB | 最广泛的语言覆盖，零样本克隆                   |
+| **Chatterbox Turbo**        | 英语     | ~1.5 GB | 350M 参数，低延迟，副语言标签                  |
 
-#### Chatterbox Multilingual — 23 Languages ([#257](https://github.com/jamiepine/voicebox/pull/257))
+#### Chatterbox Multilingual — 23 种语言（[#257](https://github.com/jamiepine/voicebox/pull/257)）
 
-Zero-shot voice cloning in Arabic, Chinese, Danish, Dutch, English, Finnish, French, German, Greek, Hebrew, Hindi, Italian, Japanese, Korean, Malay, Norwegian, Polish, Portuguese, Russian, Spanish, Swahili, Swedish, and Turkish.
+支持阿拉伯语、中文、丹麦语、荷兰语、英语、芬兰语、法语、德语、希腊语、希伯来语、印地语、意大利语、日语、韩语、马来语、挪威语、波兰语、葡萄牙语、俄语、西班牙语、斯瓦希里语、瑞典语和土耳其语的零样本语音克隆。
 
-#### LuxTTS — Lightweight English TTS ([#254](https://github.com/jamiepine/voicebox/pull/254))
+#### LuxTTS — 轻量级英语 TTS（[#254](https://github.com/jamiepine/voicebox/pull/254)）
 
-A fast, CPU-friendly English engine. ~300 MB download, 48 kHz output, runs at 150x realtime on CPU.
+一个快速、CPU 友好的英语引擎。约 300 MB 下载，48 kHz 输出，在 CPU 上以 150 倍实时速度运行。
 
-#### Chatterbox Turbo — Expressive English ([#258](https://github.com/jamiepine/voicebox/pull/258))
+#### Chatterbox Turbo — 富有表现力的英语（[#258](https://github.com/jamiepine/voicebox/pull/258)）
 
-A fast 350M-parameter English model with inline paralinguistic tags.
+一个快速的 350M 参数英语模型，带有内联副语言标签。
 
-#### Paralinguistic Tags Autocomplete ([#265](https://github.com/jamiepine/voicebox/pull/265))
+#### 副语言标签自动完成（[#265](https://github.com/jamiepine/voicebox/pull/265)）
 
-Type `/` in the text input with Chatterbox Turbo selected to open an autocomplete for **9 expressive tags**: `[laugh]` `[chuckle]` `[gasp]` `[cough]` `[sigh]` `[groan]` `[sniff]` `[shush]` `[clear throat]`
+在文本输入中键入 `/` 并选择 Chatterbox Turbo，即可打开**9 个表现力标签**的自动完成：`[laugh]` `[chuckle]` `[gasp]` `[cough]` `[sigh]` `[groan]` `[sniff]` `[shush]` `[clear throat]`
 
-### Generation
+### 生成
 
-#### Unlimited Generation Length — Auto-Chunking ([#266](https://github.com/jamiepine/voicebox/pull/266))
+#### 无限生成长度 — 自动分块（[#266](https://github.com/jamiepine/voicebox/pull/266)）
 
-Long text is now automatically split at sentence boundaries, generated per-chunk, and crossfaded back together. Engine-agnostic.
+长文本现在自动在句子边界处拆分，按块生成，然后交叉淡入淡出拼接在一起。引擎无关。
 
-- Auto-chunking limit slider — 100–5,000 chars (default 800)
-- Crossfade slider — 0–200ms (default 50ms)
-- Max text length raised to 50,000 characters
-- Smart splitting respects abbreviations, CJK punctuation, and `[tags]`
+- 自动分块限制滑块 — 100–5,000 个字符（默认 800）
+- 交叉淡入淡出滑块 — 0–200ms（默认 50ms）
+- 最大文本长度提高到 50,000 个字符
+- 智能拆分尊重缩写、CJK 标点和 `[tags]`
 
-#### Asynchronous Generation Queue ([#269](https://github.com/jamiepine/voicebox/pull/269))
+#### 异步生成队列（[#269](https://github.com/jamiepine/voicebox/pull/269)）
 
-Generation is now fully non-blocking. Serial execution queue prevents GPU contention. Real-time SSE status streaming.
+生成现在完全非阻塞。串行执行队列防止 GPU 争用。实时 SSE 状态流式传输。
 
-#### Generation Versions
+#### 生成版本
 
-Every generation now supports multiple versions with provenance tracking — original, effects versions, takes, source tracking, version pinning in stories, and favorites.
+每个生成现在支持多个版本，并带有来源跟踪 — 原始版本、效果版本、录制版本、来源跟踪、故事中的版本固定以及收藏夹。
 
-### Post-Processing Effects ([#271](https://github.com/jamiepine/voicebox/pull/271))
+### 后处理效果（[#271](https://github.com/jamiepine/voicebox/pull/271)）
 
-A full audio effects system powered by Spotify's `pedalboard` library: Pitch Shift, Reverb, Delay, Chorus/Flanger, Compressor, Gain, High-Pass Filter, Low-Pass Filter. 4 built-in presets, custom presets, per-profile default effects, and live preview.
+由 Spotify 的 `pedalboard` 库驱动的完整音频效果系统：音高偏移、混响、延迟、合唱/镶边、压缩器、增益、高通滤波器、低通滤波器。4 个内置预设、自定义预设、每个配置文件的默认效果和实时预览。
 
-### Platform Support
+### 平台支持
 
-- **Windows Support** ([#272](https://github.com/jamiepine/voicebox/pull/272)) — Full Windows support with CUDA GPU detection
-- **Linux** ([#262](https://github.com/jamiepine/voicebox/pull/262)) — AMD ROCm, NVIDIA GBM fix, WebKitGTK mic access (build from source)
-- **NVIDIA CUDA Backend Swap** ([#252](https://github.com/jamiepine/voicebox/pull/252)) — Download and swap in CUDA backend from within the app
-- **Intel Arc (XPU) and DirectML** — PyTorch backend supports Intel Arc and DirectML
-- **Docker + Web Deployment** ([#161](https://github.com/jamiepine/voicebox/pull/161)) — 3-stage build, non-root runtime, health checks
-- **Whisper Turbo** — Added `openai/whisper-large-v3-turbo` as a transcription model option
+- **Windows 支持**（[#272](https://github.com/jamiepine/voicebox/pull/272)）— 完整的 Windows 支持，带有 CUDA GPU 检测
+- **Linux**（[#262](https://github.com/jamiepine/voicebox/pull/262)）— AMD ROCm、NVIDIA GBM 修复、WebKitGTK 麦克风访问（从源代码构建）
+- **NVIDIA CUDA 后端交换**（[#252](https://github.com/jamiepine/voicebox/pull/252)）— 从应用内下载并交换 CUDA 后端
+- **Intel Arc（XPU）和 DirectML** — PyTorch 后端支持 Intel Arc 和 DirectML
+- **Docker + Web 部署**（[#161](https://github.com/jamiepine/voicebox/pull/161)）— 3 阶段构建、非 root 运行时、健康检查
+- **Whisper Turbo** — 添加了 `openai/whisper-large-v3-turbo` 作为转录模型选项
 
-### Model Management ([#268](https://github.com/jamiepine/voicebox/pull/268))
+### 模型管理（[#268](https://github.com/jamiepine/voicebox/pull/268)）
 
-Per-model unload, custom models directory, model folder migration, download cancel/clear UI ([#238](https://github.com/jamiepine/voicebox/pull/238)), restructured settings UI.
+按模型卸载、自定义模型目录、模型文件夹迁移、下载取消/清除 UI（[#238](https://github.com/jamiepine/voicebox/pull/238)）、重构的设置 UI。
 
-### Security & Reliability
+### 安全性和可靠性
 
-- CORS hardening ([#88](https://github.com/jamiepine/voicebox/pull/88))
-- Network access toggle ([#133](https://github.com/jamiepine/voicebox/pull/133))
-- Offline crash fix ([#152](https://github.com/jamiepine/voicebox/pull/152))
-- Atomic audio saves ([#263](https://github.com/jamiepine/voicebox/pull/263))
-- Filesystem health endpoint
-- Chatterbox float64 dtype fix ([#264](https://github.com/jamiepine/voicebox/pull/264))
+- CORS 强化（[#88](https://github.com/jamiepine/voicebox/pull/88)）
+- 网络访问切换（[#133](https://github.com/jamiepine/voicebox/pull/133)）
+- 离线崩溃修复（[#152](https://github.com/jamiepine/voicebox/pull/152)）
+- 原子音频保存（[#263](https://github.com/jamiepine/voicebox/pull/263)）
+- 文件系统健康端点
+- Chatterbox float64 数据类型修复（[#264](https://github.com/jamiepine/voicebox/pull/264)）
 
-### Accessibility ([#243](https://github.com/jamiepine/voicebox/pull/243))
+### 可访问性（[#243](https://github.com/jamiepine/voicebox/pull/243)）
 
-Screen reader support, keyboard navigation, state-aware `aria-label` attributes on all interactive controls.
+屏幕阅读器支持、键盘导航、所有交互控件上具有状态感知的 `aria-label` 属性。
 
-### UI Polish
+### UI 打磨
 
-- Redesigned landing page ([#274](https://github.com/jamiepine/voicebox/pull/274))
-- Voices tab overhaul with inline inspector
-- Responsive layout improvements
-- Duplicate profile name validation ([#175](https://github.com/jamiepine/voicebox/pull/175))
+- 重新设计的着陆页（[#274](https://github.com/jamiepine/voicebox/pull/274)）
+- 声音选项卡彻底改造，带有内联检查器
+- 响应式布局改进
+- 重复配置文件名称验证（[#175](https://github.com/jamiepine/voicebox/pull/175)）
 
-### Community Contributors
+### 社区贡献者
 
-[@haosenwang1018](https://github.com/haosenwang1018), [@Balneario-de-Cofrentes](https://github.com/Balneario-de-Cofrentes), [@ageofalgo](https://github.com/ageofalgo), [@mikeswann](https://github.com/mikeswann), [@rayl15](https://github.com/rayl15), [@mpecanha](https://github.com/mpecanha), [@ways2read](https://github.com/ways2read), [@ieguiguren](https://github.com/ieguiguren), [@Vaibhavee89](https://github.com/Vaibhavee89), [@pandego](https://github.com/pandego), [@luminest-llc](https://github.com/luminest-llc)
+[@haosenwang1018](https://github.com/haosenwang1018)、[@Balneario-de-Cofrentes](https://github.com/Balneario-de-Cofrentes)、[@ageofalgo](https://github.com/ageofalgo)、[@mikeswann](https://github.com/mikeswann)、[@rayl15](https://github.com/rayl15)、[@mpecanha](https://github.com/mpecanha)、[@ways2read](https://github.com/ways2read)、[@ieguiguren](https://github.com/ieguiguren)、[@Vaibhavee89](https://github.com/Vaibhavee89)、[@pandego](https://github.com/pandego)、[@luminest-llc](https://github.com/luminest-llc)
 
 ## [0.1.13] - 2026-02-23
 
-### Stability and reliability
+### 稳定性和可靠性
 
-- [#95](https://github.com/jamiepine/voicebox/pull/95) Fix: selecting 0.6B model still downloads and uses 1.7B
-- [#93](https://github.com/jamiepine/voicebox/pull/93) fix(mlx): bundle native libs and broaden error handling for Apple Silicon
-- [#79](https://github.com/jamiepine/voicebox/pull/79) fix: handle non-ASCII filenames in Content-Disposition headers
-- [#78](https://github.com/jamiepine/voicebox/pull/78) fix: guard getUserMedia call against undefined mediaDevices in non-secure contexts
-- [#77](https://github.com/jamiepine/voicebox/pull/77) fix: await for confirmation before deleting voices and channels
-- [#128](https://github.com/jamiepine/voicebox/pull/128) fix: resolve multiple issues (#96, #119, #111, #108, #121, #125, #127)
-- [#40](https://github.com/jamiepine/voicebox/pull/40) Fix: audio export path resolution
+- [#95](https://github.com/jamiepine/voicebox/pull/95) 修复：选择 0.6B 模型仍会下载并使用 1.7B
+- [#93](https://github.com/jamiepine/voicebox/pull/93) fix(mlx)：为 Apple Silicon 捆绑原生库并放宽错误处理
+- [#79](https://github.com/jamiepine/voicebox/pull/79) 修复：处理 Content-Disposition 头中的非 ASCII 文件名
+- [#78](https://github.com/jamiepine/voicebox/pull/78) 修复：在非安全上下文中保护 getUserMedia 调用免受未定义 mediaDevices 的影响
+- [#77](https://github.com/jamiepine/voicebox/pull/77) 修复：在删除声音和通道前等待确认
+- [#128](https://github.com/jamiepine/voicebox/pull/128) 修复：解决多个问题（#96、#119、#111、#108、#121、#125、#127）
+- [#40](https://github.com/jamiepine/voicebox/pull/40) 修复：音频导出路径解析
 
-### Build and packaging
+### 构建和打包
 
-- [#122](https://github.com/jamiepine/voicebox/pull/122) fix(web): add @tailwindcss/vite plugin to web config
-- [#126](https://github.com/jamiepine/voicebox/pull/126) Create requirements.txt
+- [#122](https://github.com/jamiepine/voicebox/pull/122) fix(web)：向 web 配置添加 @tailwindcss/vite 插件
+- [#126](https://github.com/jamiepine/voicebox/pull/126) 创建 requirements.txt
 
-### UX and docs
+### UX 和文档
 
-- [#44](https://github.com/jamiepine/voicebox/pull/44) Enhances floating generate box UX
-- [#57](https://github.com/jamiepine/voicebox/pull/57) chore: updates repo URL in README
-- [#146](https://github.com/jamiepine/voicebox/pull/146) Add Spacebot banner to landing page
-- [#1](https://github.com/jamiepine/voicebox/pull/1) Improvements
+- [#44](https://github.com/jamiepine/voicebox/pull/44) 增强浮动生成框 UX
+- [#57](https://github.com/jamiepine/voicebox/pull/57) chore：更新 README 中的仓库 URL
+- [#146](https://github.com/jamiepine/voicebox/pull/146) 向着陆页添加 Spacebot 横幅
+- [#1](https://github.com/jamiepine/voicebox/pull/1) 改进
 
 ## [0.1.12] - 2026-01-31
 
-### Model Download UX Overhaul
+### 模型下载 UX 彻底改造
 
-- Real-time download progress tracking with accurate percentage and speed info
-- No more downloading notifications during generation even when its not downloading
-- Better error handling and status reporting throughout the download process
+- 实时下载进度跟踪，带有准确的百分比和速度信息
+- 即使没有下载，生成期间也不再显示下载通知
+- 整个下载过程中更好的错误处理和状态报告
 
-### Other Improvements
+### 其他改进
 
-- Enhanced health check endpoint with GPU type information
-- Improved model caching verification
-- More reliable SSE progress updates
-- Actual update notifications — no need to manually check in settings anymore
+- 增强了健康检查端点，包含 GPU 类型信息
+- 改进了模型缓存验证
+- 更可靠的 SSE 进度更新
+- 实际更新通知 — 不再需要手动在设置中检查
 
 ## [0.1.11] - 2026-01-30
 
-- Fixed transcriptions on MLX
-- Fixed model download progress (finally)
+- 修复了 MLX 上的转录
+- 修复了模型下载进度（终于）
 
 ## [0.1.10] - 2026-01-30
 
-### Faster generation on Apple Silicon
+### Apple Silicon 上更快的生成
 
-Massive speed gains, from around 20s per generation to 2-3s. Added native MLX backend support for Apple Silicon, providing significantly faster TTS and STT generation on M-series macOS machines.
+巨大的速度提升，从每次生成约 20 秒降至 2-3 秒。为 Apple Silicon 添加了原生 MLX 后端支持，在 M 系列 macOS 机器上提供了显著更快的 TTS 和 STT 生成。
 
-- **MLX Backend** — New backend implementation optimized for Apple Silicon using MLX framework
-- **Dynamic Backend Selection** — Automatically detects platform and selects between MLX (macOS) and PyTorch (other platforms)
-- Refactored TTS and STT logic into modular backend implementations
-- Updated build process to include MLX-specific dependencies for macOS builds
+- **MLX 后端** — 使用 MLX 框架为 Apple Silicon 优化的新后端实现
+- **动态后端选择** — 自动检测平台并在 MLX（macOS）和 PyTorch（其他平台）之间选择
+- 将 TTS 和 STT 逻辑重构为模块化后端实现
+- 更新了构建过程，为 macOS 构建包含 MLX 特定依赖项
 
 ## [0.1.9] - 2026-01-30
 
-### Improved voice profile creation flow
+### 改进了语音配置文件创建流程
 
-- Voice create drafts: No longer lose work if you close the modal
-- Fixed whisper only transcribing English or Chinese, now has support for all languages
+- 语音创建草稿：关闭模态框不再丢失工作
+- 修复了 Whisper 仅转录英语或中文的问题，现在支持所有语言
 
-### Improved Stories editor
+### 改进了故事编辑器
 
-- Added spacebar for play/pause
-- Timeline now auto-scrolls to follow playhead during playback
-- Fixed misalignment of the items with mouse when picking up
-- Fixed hitbox for selecting an item
-- Fixed playhead jumping forward when pressing play
+- 添加了空格键用于播放/暂停
+- 时间线现在在播放期间自动滚动以跟随播放头
+- 修复了拾取时项目与鼠标的对齐问题
+- 修复了选择项目的点击区域
+- 修复了按下播放时播放头向前跳转的问题
 
-### Generation box improvements
+### 生成框改进
 
-- Instruct mode no longer wipes prompt text
-- Improved UI cleanliness
+- 指令模式不再清除提示文本
+- 改进了 UI 整洁度
 
-### Misc
+### 杂项
 
-- Fixed "Model downloading" toast during generation when model is already downloaded
+- 修复了模型已下载时生成期间显示“模型下载中”toast 的问题
 
 ## [0.1.8] - 2026-01-29
 
-### Model Download Timeout Issues
+### 模型下载超时问题
 
-Fixed critical issue where model downloads would fail with "Failed to fetch" errors on Windows. Refactored download endpoints to return immediately and continue downloads in background.
+修复了关键问题，即模型下载在 Windows 上会因“获取失败”错误而失败。重构了下载端点，使其立即返回并在后台继续下载。
 
-### Cross-Platform Cache Path Issues
+### 跨平台缓存路径问题
 
-Fixed hardcoded `~/.cache/huggingface/hub` paths that don't work on Windows. All cache paths now use `hf_constants.HF_HUB_CACHE` for proper cross-platform support.
+修复了在 Windows 上不起作用的硬编码 `~/.cache/huggingface/hub` 路径。所有缓存路径现在使用 `hf_constants.HF_HUB_CACHE` 以实现正确的跨平台支持。
 
-### Windows Process Management
+### Windows 进程管理
 
-- Added `/shutdown` endpoint for graceful server shutdown on Windows
-- Added `gpu_type` field to health check response
+- 添加了 `/shutdown` 端点，用于在 Windows 上优雅关闭服务器
+- 向健康检查响应添加了 `gpu_type` 字段
 
 ## [0.1.7] - 2026-01-29
 
-- Trim and split audio clips in Story Editor
-- Auto-activation of stories in Story Editor with visible playhead
-- Conditional auto-play support in AudioPlayer for better user control
-- Refactored audio loading across HistoryTable, SampleList, and generation forms
-- Audio now only auto-plays when explicitly intended, preventing unexpected playback
+- 在故事编辑器中修剪和拆分音频剪辑
+- 故事编辑器中故事的自动激活，带有可见的播放头
+- AudioPlayer 中的条件自动播放支持，以实现更好的用户控制
+- 重构了 HistoryTable、SampleList 和生成表单中的音频加载
+- 音频现在仅在明确意图时自动播放，防止意外播放
 
 ## [0.1.6] - 2026-01-29
 
-### Introducing Stories
+### 引入故事
 
-A full voice editor for composing podcasts and generated conversations.
+一个用于创作播客和生成对话的完整语音编辑器。
 
-- **Stories Editor** — Create multi-voice narratives, podcasts, or conversations with a timeline-based editor
-- Compose tracks with different voices
-- Edit and arrange audio segments inline
-- Build generated conversations with multiple participants
-- **Improved Voice Generation UI** — Auto-resizing input, default voice selection, better layout
-- **Track Editor Integration** — Inline track editing within story items
+- **故事编辑器** — 使用基于时间线的编辑器创建多声音叙事、播客或对话
+- 用不同的声音创作音轨
+- 内联编辑和排列音频片段
+- 构建包含多个参与者的生成对话
+- **改进的语音生成 UI** — 自动调整大小的输入、默认声音选择、更好的布局
+- **音轨编辑器集成** — 故事项目中的内联音轨编辑
 
 ## [0.1.5] - 2026-01-28
 
-Fixed recording length limit at 0:29 to auto stop instead of passing the limit and getting an error, which would cause users to lose their recording.
+修复了录制时长限制在 0:29 时自动停止，而不是超过限制并出错，导致用户丢失录制内容的问题。
 
 ## [0.1.4] - 2026-01-28
 
-- Audio channel management system
-- Native audio playback handling in AudioPlayer component
-- Refactored ConnectionForm and Checkbox components
-- Improved layout consistency and responsiveness
-- Added safe area constants for better responsive design
+- 音频通道管理系统
+- AudioPlayer 组件中的原生音频播放处理
+- 重构了 ConnectionForm 和 Checkbox 组件
+- 改进了布局一致性和响应性
+- 添加了安全区域常量以实现更好的响应式设计
 
 ## [0.1.3] - 2026-01-27
 
-- Improved the generate textbox
-- Maybe fixed Windows autoupdate restarting entire computer
+- 改进了生成文本框
+- 可能修复了 Windows 自动更新重启整个计算机的问题
 
 ## [0.1.2] - 2026-01-27
 
-### Audio Capture & Format Conversion
+### 音频捕获和格式转换
 
-- Added audio format conversion util
-- Enhanced system audio capture on macOS and Windows
-- Improved audio recording hooks
-- Added audio input entitlement for macOS
-- Added audio capture tests
+- 添加了音频格式转换工具
+- 增强了 macOS 和 Windows 上的系统音频捕获
+- 改进了音频录制钩子
+- 为 macOS 添加了音频输入授权
+- 添加了音频捕获测试
 
-### Update System
+### 更新系统
 
-- Enhanced auto-updater functionality and update status display
+- 增强了自动更新程序功能和更新状态显示
 
 ## [0.1.1] - 2026-01-27
 
-### Platform Support
+### 平台支持
 
-- **macOS Audio Capture** — Native audio capture support for sample creation
-- **Windows Audio Capture** — WASAPI implementation with improved thread safety
-- **Linux Support** — Temporarily removed builds due to runner disk space constraints
+- **macOS 音频捕获** — 用于样本创建的原生音频捕获支持
+- **Windows 音频捕获** — WASAPI 实现，改进了线程安全性
+- **Linux 支持** — 由于运行器磁盘空间限制，暂时移除了构建
 
-### Audio Features
+### 音频功能
 
-- Play/pause for audio samples across all components
-- Three new sample components: Recording, System capture, Upload with drag-and-drop
-- Audio validation, error handling, and consistent cleanup
+- 所有组件中音频样本的播放/暂停
+- 三个新的样本组件：录制、系统捕获、带拖放功能的上传
+- 音频验证、错误处理和一致的清理
 
-### Voice Profile Management
+### 语音配置文件管理
 
-- Profile import with file size validation (100MB limit)
-- Enhanced profile form with new audio sample components
-- Drag-and-drop support for audio file uploads
+- 配置文件导入，带有文件大小验证（100MB 限制）
+- 增强的配置文件表单，带有新的音频样本组件
+- 音频文件上传的拖放支持
 
-### Server Management
+### 服务器管理
 
-- Changed default URL from `localhost:8000` to `127.0.0.1:17493`
-- Server reuse logic, "keep server running" preference, orphaned process handling
+- 默认 URL 从 `localhost:8000` 更改为 `127.0.0.1:17493`
+- 服务器重用逻辑、“保持服务器运行”偏好、孤立进程处理
 
-### Build & Release
+### 构建和发布
 
-- Added `.bumpversion.cfg` for automated version management
-- Enhanced icon generation script for multi-size Windows icons
+- 添加了 `.bumpversion.cfg` 用于自动化版本管理
+- 增强了图标生成脚本，支持多尺寸 Windows 图标
 
-### Bug Fixes
+### 错误修复
 
-- Fixed date formatting for timezone-less date strings
-- Fixed getLatestRelease file filtering
-- Improved audio duration metadata on Windows
+- 修复了无时区日期字符串的日期格式化
+- 修复了 getLatestRelease 文件过滤
+- 改进了 Windows 上的音频时长元数据
 
 ## [0.1.0] - 2026-01-27
 
-The first public release of Voicebox — an open-source voice synthesis studio powered by Qwen3-TTS.
+Voicebox 的首个公开版本 — 一个由 Qwen3-TTS 支持的开源语音合成工作室。
 
-### Voice Cloning with Qwen3-TTS
+### 使用 Qwen3-TTS 进行语音克隆
 
-- Automatic model download from HuggingFace
-- Multiple model sizes (1.7B and 0.6B)
-- Voice prompt caching for instant regeneration
-- English and Chinese support
+- 从 HuggingFace 自动下载模型
+- 多种模型大小（1.7B 和 0.6B）
+- 用于即时重新生成的语音提示缓存
+- 英语和中文支持
 
-### Voice Profile Management
+### 语音配置文件管理
 
-- Create profiles from audio files or record directly in the app
-- Multiple samples per profile for higher quality cloning
-- Import/Export profiles
-- Automatic transcription via Whisper
+- 从音频文件创建配置文件，或直接在应用中录制
+- 每个配置文件多个样本，以实现更高质量的克隆
+- 导入/导出配置文件
+- 通过 Whisper 自动转录
 
-### Speech Generation
+### 语音生成
 
-- Simple text-to-speech with profile selection
-- Seed control for reproducible generations
-- Long-form support up to 5,000 characters
-
-### Generation History
-
-- Full history with metadata
-- Search by text content
-- Inline playback and download
-
-### Flexible Deployment
-
-- Local mode with bundled backend
-- Remote mode for GPU servers on your network
-- One-click server setup
-
-### Desktop Experience
-
-- Built with Tauri v2 (Rust) — native performance, not Electron
-- Cross-platform: macOS and Windows
-- No Python installation required
-
-### Tech Stack
-
-Tauri v2, React, TypeScript, Tailwind CSS, FastAPI, Qwen3-TTS, Whisper, SQLite
-
-[0.5.0]: https://github.com/jamiepine/voicebox/compare/v0.4.5...v0.5.0
-[0.4.5]: https://github.com/jamiepine/voicebox/compare/v0.4.4...v0.4.5
-[0.4.4]: https://github.com/jamiepine/voicebox/compare/v0.4.3...v0.4.4
-[0.4.3]: https://github.com/jamiepine/voicebox/compare/v0.4.2...v0.4.3
-[0.4.2]: https://github.com/jamiepine/voicebox/compare/v0.4.1...v0.4.2
-[0.4.1]: https://github.com/jamiepine/voicebox/compare/v0.4.0...v0.4.1
-[0.4.0]: https://github.com/jamiepine/voicebox/compare/v0.3.0...v0.4.0
-[0.3.0]: https://github.com/jamiepine/voicebox/compare/v0.2.3...v0.3.0
-[0.2.3]: https://github.com/jamiepine/voicebox/compare/v0.2.2...v0.2.3
-[0.2.2]: https://github.com/jamiepine/voicebox/compare/v0.2.1...v0.2.2
-[0.2.1]: https://github.com/jamiepine/voicebox/compare/v0.1.13...v0.2.1
-[0.1.13]: https://github.com/jamiepine/voicebox/compare/v0.1.12...v0.1.13
-[0.1.12]: https://github.com/jamiepine/voicebox/compare/v0.1.11...v0.1.12
-[0.1.11]: https://github.com/jamiepine/voicebox/compare/v0.1.10...v0.1.11
-[0.1.10]: https://github.com/jamiepine/voicebox/compare/v0.1.9...v0.1.10
-[0.1.9]: https://github.com/jamiepine/voicebox/compare/v0.1.8...v0.1.9
-[0.1.8]: https://github.com/jamiepine/voicebox/compare/v0.1.7...v0.1.8
-[0.1.7]: https://github.com/jamiepine/voicebox/compare/v0.1.6...v0.1.7
-[0.1.6]: https://github.com/jamiepine/voicebox/compare/v0.1.5...v0.1.6
-[0.1.5]: https://github.com/jamiepine/voicebox/compare/v0.1.4...v0.1.5
-[0.1.4]: https://github.com/jamiepine/voicebox/compare/v0.1.3...v0.1.4
-[0.1.3]: https://github.com/jamiepine/voicebox/compare/v0.1.2...v0.1.3
-[0.1.2]: https://github.com/jamiepine/voicebox/compare/v0.1.1...v0.1.2
-[0.1.1]: https://github.com/jamiepine/voicebox/compare/v0.1.0...v0.1.1
-[0.1.0]: https://github.com/jamiepine/voicebox/releases/tag/v0.1.0
+- 带有配置文件选择的简单文本转语音
+- 用于可

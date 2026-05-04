@@ -1,392 +1,392 @@
-# Contributing to Voicebox
+# 为 Voicebox 做贡献
 
-Thank you for your interest in contributing to Voicebox! This document provides guidelines and instructions for contributing.
+感谢您有兴趣为 Voicebox 做出贡献！本文档提供了贡献指南和说明。
 
-## Code of Conduct
+## 行为准则
 
-- Be respectful and inclusive
-- Welcome newcomers and help them learn
-- Focus on constructive feedback
-- Respect different viewpoints and experiences
+- 保持尊重和包容
+- 欢迎新手并帮助他们学习
+- 专注于建设性的反馈
+- 尊重不同的观点和经验
 
-## Getting Started
+## 开始上手
 
-### Prerequisites
+### 前提条件
 
-- **[Bun](https://bun.sh)** - Fast JavaScript runtime and package manager
+- **[Bun](https://bun.sh)** - 快速的 JavaScript 运行时和包管理器
   ```bash
   curl -fsSL https://bun.sh/install | bash
   ```
 
-- **[Python 3.11+](https://python.org)** - For backend development
+- **[Python 3.11+](https://python.org)** - 用于后端开发
   ```bash
-  python --version  # Should be 3.11 or higher
+  python --version  # 应为 3.11 或更高版本
   ```
 
-- **[Rust](https://rustup.rs)** - For Tauri desktop app (installed automatically by Tauri CLI)
+- **[Rust](https://rustup.rs)** - 用于 Tauri 桌面应用（由 Tauri CLI 自动安装）
   ```bash
-  rustc --version  # Check if installed
+  rustc --version  # 检查是否已安装
   ```
-- **[Tauri Prerequisites](https://v2.tauri.app/start/prerequisites)** - Tauri-specific system dependencies (varies by OS).
+- **[Tauri 前提条件](https://v2.tauri.app/start/prerequisites)** - Tauri 特定的系统依赖项（因操作系统而异）。
 
-- **Git** - Version control
+- **Git** - 版本控制
 
-### Development Setup
+### 开发环境设置
 
-Install [just](https://github.com/casey/just) (`brew install just`, `cargo install just`, or `winget install Casey.Just`), then:
+安装 [just](https://github.com/casey/just)（`brew install just`、`cargo install just` 或 `winget install Casey.Just`），然后：
 
 ```bash
 git clone https://github.com/YOUR_USERNAME/voicebox.git
 cd voicebox
 
-just setup   # creates venv, installs Python + JS deps
-just dev     # starts backend + desktop app
+just setup   # 创建 venv，安装 Python + JS 依赖
+just dev     # 启动后端 + 桌面应用
 ```
 
-`just setup` handles everything automatically, including:
-- Creating a Python virtual environment
-- Installing Python dependencies (with CUDA PyTorch on Windows if an NVIDIA GPU is detected)
-- Installing MLX dependencies on Apple Silicon
-- Installing JavaScript dependencies
+`just setup` 自动处理所有事项，包括：
+- 创建 Python 虚拟环境
+- 安装 Python 依赖（如果在 Windows 上检测到 NVIDIA GPU，则安装 CUDA PyTorch）
+- 在 Apple Silicon 上安装 MLX 依赖
+- 安装 JavaScript 依赖
 
-`just dev` starts the backend and desktop app together. If a backend is already running (e.g. from `just dev-backend` in another terminal), it detects it and only starts the frontend.
+`just dev` 同时启动后端和桌面应用。如果后端已在运行（例如，从另一个终端通过 `just dev-backend` 启动），它会检测到并仅启动前端。
 
-Other useful commands:
+其他有用的命令：
 
 ```bash
-just dev-web       # backend + web app (no Tauri/Rust build)
-just dev-backend   # backend only
-just dev-frontend  # Tauri app only (backend must be running)
-just kill          # stop all dev processes
-just clean-all     # nuke everything and start fresh
-just --list        # see all available commands
+just dev-web       # 后端 + Web 应用（无 Tauri/Rust 构建）
+just dev-backend   # 仅后端
+just dev-frontend  # 仅 Tauri 应用（后端必须正在运行）
+just kill          # 停止所有开发进程
+just clean-all     # 清除所有内容并重新开始
+just --list        # 查看所有可用命令
 ```
 
-> **Note:** In dev mode, the app connects to a manually-started Python server.
-> The bundled server binary is only used in production builds.
+> **注意：** 在开发模式下，应用连接到手动启动的 Python 服务器。
+> 捆绑的服务器二进制文件仅在生产构建中使用。
 
-#### Windows Notes
+#### Windows 注意事项
 
-The justfile works natively on Windows via PowerShell. No WSL or Git Bash required. On Windows with an NVIDIA GPU, `just setup` automatically installs CUDA-enabled PyTorch for GPU acceleration.
+justfile 通过 PowerShell 在 Windows 上原生运行。无需 WSL 或 Git Bash。在带有 NVIDIA GPU 的 Windows 上，`just setup` 会自动安装支持 CUDA 的 PyTorch 以实现 GPU 加速。
 
-### Model Downloads
+### 模型下载
 
-Models are automatically downloaded from HuggingFace Hub on first use:
-- **Whisper** (transcription): Auto-downloads on first transcription
-- **Qwen3-TTS** (voice cloning): Auto-downloads on first generation (~2-4GB)
+模型在首次使用时自动从 HuggingFace Hub 下载：
+- **Whisper**（转录）：首次转录时自动下载
+- **Qwen3-TTS**（语音克隆）：首次生成时自动下载（约 2-4GB）
 
-First-time usage will be slower due to model downloads, but subsequent runs will use cached models.
+首次使用会因模型下载而较慢，但后续运行将使用缓存的模型。
 
-### Building
+### 构建
 
-**Build production app:**
+**构建生产应用：**
 
 ```bash
-just build        # Build CPU server binary + Tauri installer
+just build        # 构建 CPU 服务器二进制文件 + Tauri 安装程序
 ```
 
-On Windows, to build with CUDA support for local testing:
+在 Windows 上，为本地测试构建 CUDA 支持：
 
 ```bash
-just build-local  # Build CPU + CUDA server binaries + Tauri installer
+just build-local  # 构建 CPU + CUDA 服务器二进制文件 + Tauri 安装程序
 ```
 
-This builds the CPU sidecar (bundled with the app), the CUDA binary (placed in `%APPDATA%/com.voicebox.app/backends/` for runtime GPU switching), and the installable Tauri app.
+这会构建 CPU sidecar（与应用捆绑）、CUDA 二进制文件（放置在 `%APPDATA%/com.voicebox.app/backends/` 中用于运行时 GPU 切换）以及可安装的 Tauri 应用。
 
-Creates platform-specific installers (`.dmg`, `.msi`, `.AppImage`) in `tauri/src-tauri/target/release/bundle/`.
+在 `tauri/src-tauri/target/release/bundle/` 中创建特定平台的安装程序（`.dmg`、`.msi`、`.AppImage`）。
 
-**Individual build targets:**
+**单独的构建目标：**
 
 ```bash
-just build-server       # CPU server binary only
-just build-server-cuda  # CUDA server binary only (Windows)
-just build-tauri        # Tauri desktop app only
-just build-web          # Web app only
+just build-server       # 仅 CPU 服务器二进制文件
+just build-server-cuda  # 仅 CUDA 服务器二进制文件（Windows）
+just build-tauri        # 仅 Tauri 桌面应用
+just build-web          # 仅 Web 应用
 ```
 
-**Building with local Qwen3-TTS development version:**
+**使用本地 Qwen3-TTS 开发版本构建：**
 
-If you're actively developing or modifying the Qwen3-TTS library, set the `QWEN_TTS_PATH` environment variable to point to your local clone:
+如果您正在积极开发或修改 Qwen3-TTS 库，请设置 `QWEN_TTS_PATH` 环境变量指向您的本地克隆：
 
 ```bash
 export QWEN_TTS_PATH=~/path/to/your/Qwen3-TTS
 just build-server
 ```
 
-This makes PyInstaller use your local qwen-tts version instead of the pip-installed package.
+这会使 PyInstaller 使用您本地的 qwen-tts 版本，而不是 pip 安装的包。
 
-### Generate OpenAPI Client
+### 生成 OpenAPI 客户端
 
-After starting the backend server:
+启动后端服务器后：
 ```bash
 ./scripts/generate-api.sh
 ```
-This downloads the OpenAPI schema and generates the TypeScript client in `app/src/lib/api/`
+这会下载 OpenAPI schema 并在 `app/src/lib/api/` 中生成 TypeScript 客户端
 
-### Convert Assets to Web Formats
+### 将资源转换为 Web 格式
 
-To optimize images and videos for the web, run:
+要优化用于 Web 的图片和视频，请运行：
 ```bash
 bun run convert:assets
 ```
 
-This script:
-- Converts PNG → WebP (better compression, same quality)
-- Converts MOV → WebM (VP9 codec, smaller file size)
-- Processes files in `landing/public/` and `docs/public/`
-- **Deletes original files** after successful conversion
+此脚本：
+- 将 PNG 转换为 WebP（更好的压缩，相同的质量）
+- 将 MOV 转换为 WebM（VP9 编解码器，更小的文件大小）
+- 处理 `landing/public/` 和 `docs/public/` 中的文件
+- **成功转换后删除原始文件**
 
-**Requirements:** Install `webp` and `ffmpeg`:
+**要求：** 安装 `webp` 和 `ffmpeg`：
 ```bash
 brew install webp ffmpeg
 ```
 
-> **Note:** Run this before committing new images or videos to keep the repository size small.
+> **注意：** 在提交新图片或视频之前运行此命令，以保持仓库大小较小。
 
-## Development Workflow
+## 开发工作流程
 
-### 1. Create a Branch
+### 1. 创建分支
 
 ```bash
 git checkout -b feature/your-feature-name
-# or
+# 或
 git checkout -b fix/your-bug-fix
 ```
 
-### 2. Make Your Changes
+### 2. 进行更改
 
-- Write clean, readable code
-- Follow existing code style
-- Add comments for complex logic
-- Update documentation as needed
+- 编写清晰、可读的代码
+- 遵循现有代码风格
+- 为复杂逻辑添加注释
+- 根据需要更新文档
 
-### 3. Test Your Changes
+### 3. 测试更改
 
-- Test manually in the app
-- Ensure backend API endpoints work
-- Check for TypeScript/Python errors
-- Verify UI components render correctly
+- 在应用中手动测试
+- 确保后端 API 端点正常工作
+- 检查 TypeScript/Python 错误
+- 验证 UI 组件正确渲染
 
-### 4. Commit Your Changes
+### 4. 提交更改
 
-Write clear, descriptive commit messages:
+编写清晰、描述性的提交信息：
 
 ```bash
-git commit -m "Add feature: voice profile export"
-git commit -m "Fix: audio playback stops after 30 seconds"
+git commit -m "添加功能：语音配置文件导出"
+git commit -m "修复：音频播放 30 秒后停止"
 ```
 
-### 5. Push and Create Pull Request
+### 5. 推送并创建 Pull Request（拉取请求）
 
 ```bash
 git push origin feature/your-feature-name
 ```
 
-Then create a pull request on GitHub with:
-- Clear description of changes
-- Screenshots (for UI changes)
-- Reference to related issues
+然后在 GitHub 上创建一个 Pull Request（拉取请求），包含：
+- 清晰的更改描述
+- 截图（针对 UI 更改）
+- 引用相关问题
 
-## Code Style
+## 代码风格
 
 ### TypeScript/React
 
-- Use TypeScript strict mode
-- Follow React best practices
-- Use functional components with hooks
-- Prefer named exports
-- Format with Biome (runs automatically)
+- 使用 TypeScript 严格模式
+- 遵循 React 最佳实践
+- 使用带有 hooks（钩子）的函数式组件
+- 优先使用命名导出
+- 使用 Biome 格式化（自动运行）
 
 ```typescript
-// Good
+// 良好
 export function ProfileCard({ profile }: { profile: Profile }) {
   return <div>{profile.name}</div>;
 }
 
-// Avoid
+// 避免
 export const ProfileCard = (props) => { ... }
 ```
 
 ### Python
 
-- Follow PEP 8 style guide
-- Use type hints
-- Use async/await for I/O operations
-- Format with Black (if configured)
+- 遵循 PEP 8 风格指南
+- 使用类型提示
+- 对 I/O 操作使用 async/await
+- 使用 Black 格式化（如果已配置）
 
 ```python
-# Good
+# 良好
 async def create_profile(name: str, language: str) -> Profile:
-    """Create a new voice profile."""
+    """创建一个新的语音配置文件。"""
     ...
 
-# Avoid
+# 避免
 def create_profile(name, language):
     ...
 ```
 
 ### Rust
 
-- Follow Rust conventions
-- Use meaningful variable names
-- Handle errors explicitly
-- Format with `rustfmt`
+- 遵循 Rust 惯例
+- 使用有意义的变量名
+- 显式处理错误
+- 使用 `rustfmt` 格式化
 
-## Project Structure
+## 项目结构
 
 ```
 voicebox/
-├── app/              # Shared React frontend
+├── app/              # 共享的 React 前端
 │   └── src/
-│       ├── components/   # UI components
-│       ├── lib/          # Utilities and API client
-│       └── hooks/        # React hooks
-├── backend/          # Python FastAPI server
-│   ├── main.py       # API routes
-│   ├── tts.py        # Voice synthesis
+│       ├── components/   # UI 组件
+│       ├── lib/          # 工具和 API 客户端
+│       └── hooks/        # React hooks（钩子）
+├── backend/          # Python FastAPI 服务器
+│   ├── main.py       # API 路由
+│   ├── tts.py        # 语音合成
 │   └── ...
-├── tauri/            # Desktop app wrapper
-│   └── src-tauri/    # Rust backend
-└── scripts/          # Build scripts
+├── tauri/            # 桌面应用包装器
+│   └── src-tauri/    # Rust 后端
+└── scripts/          # 构建脚本
 ```
 
-## Areas for Contribution
+## 可贡献的领域
 
-### 🐛 Bug Fixes
+### 🐛 Bug 修复
 
-- Check existing issues for bugs to fix
-- Test your fix thoroughly
-- Add tests if possible
+- 检查现有 issues 中待修复的 bug
+- 彻底测试您的修复
+- 如果可能，添加测试
 
-### ✨ New Features
+### ✨ 新功能
 
-- Check the roadmap in README.md and the engineering status in [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md) before proposing work — it lists prioritized tasks (Tier 1 → 3), known architectural bottlenecks, and candidate TTS engines already under evaluation (including why some have been backlogged)
-- Discuss major features in an issue first
-- Keep features focused and well-scoped
+- 在提出工作之前，检查 README.md 中的路线图和 [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md) 中的工程状态——它列出了优先任务（第 1 层 → 第 3 层）、已知的架构瓶颈以及正在评估的候选 TTS 引擎（包括某些引擎被搁置的原因）
+- 先在 issue 中讨论主要功能
+- 保持功能聚焦且范围明确
 
-### 📚 Documentation
+### 📚 文档
 
-- Improve README clarity
-- Add code comments
-- Write API documentation
-- Create tutorials or guides
+- 提高 README 的清晰度
+- 添加代码注释
+- 编写 API 文档
+- 创建教程或指南
 
-### 🎨 UI/UX Improvements
+### 🎨 UI/UX 改进
 
-- Improve accessibility
-- Enhance visual design
-- Optimize performance
-- Add animations/transitions
+- 改进可访问性
+- 增强视觉设计
+- 优化性能
+- 添加动画/过渡效果
 
-### 🔧 Infrastructure
+### 🔧 基础设施
 
-- Improve build process
-- Add CI/CD improvements
-- Optimize bundle size
-- Add testing infrastructure
+- 改进构建过程
+- 添加 CI/CD 改进
+- 优化打包大小
+- 添加测试基础设施
 
-## API Development
+## API 开发
 
-When adding new API endpoints:
+添加新的 API 端点时：
 
-1. **Add route in `backend/main.py`**
-2. **Create Pydantic models in `backend/models.py`**
-3. **Implement business logic in appropriate module**
-4. **Update OpenAPI schema** (automatic with FastAPI)
-5. **Regenerate TypeScript client:**
+1. **在 `backend/main.py` 中添加路由**
+2. **在 `backend/models.py` 中创建 Pydantic 模型**
+3. **在适当的模块中实现业务逻辑**
+4. **更新 OpenAPI schema**（FastAPI 自动完成）
+5. **重新生成 TypeScript 客户端：**
    ```bash
    bun run generate:api
    ```
-6. **Update `backend/README.md`** with endpoint documentation
+6. **使用端点文档更新 `backend/README.md`**
 
-## Testing
+## 测试
 
-Currently, testing is primarily manual. When adding tests:
+目前，测试主要是手动的。添加测试时：
 
-- **Backend**: Use pytest for Python tests
-- **Frontend**: Use Vitest for React component tests
-- **E2E**: Use Playwright for end-to-end tests (future)
+- **后端**：使用 pytest 进行 Python 测试
+- **前端**：使用 Vitest 进行 React 组件测试
+- **端到端**：使用 Playwright 进行端到端测试（未来）
 
-## Pull Request Process
+## Pull Request（拉取请求）流程
 
-1. **Update documentation** if needed
-2. **Ensure code follows style guidelines**
-3. **Test your changes thoroughly**
-4. **Update CHANGELOG.md** with your changes
-5. **Request review** from maintainers
+1. **如果需要，更新文档**
+2. **确保代码遵循风格指南**
+3. **彻底测试您的更改**
+4. **使用您的更改更新 CHANGELOG.md**
+5. **请求维护者审查**
 
-### PR Checklist
+### PR 检查清单
 
-- [ ] Code follows style guidelines
-- [ ] Documentation updated
-- [ ] Changes tested
-- [ ] No breaking changes (or documented)
-- [ ] CHANGELOG.md updated
+- [ ] 代码遵循风格指南
+- [ ] 文档已更新
+- [ ] 更改已测试
+- [ ] 无破坏性更改（或已记录）
+- [ ] CHANGELOG.md 已更新
 
-## Release Process
+## 发布流程
 
-Releases are managed by maintainers:
+发布由维护者管理：
 
-1. **Bump version using bumpversion:**
+1. **使用 bumpversion 升级版本：**
    ```bash
-   # Install bumpversion (if not already installed)
+   # 安装 bumpversion（如果尚未安装）
    pip install bumpversion
    
-   # Bump patch version (0.1.0 -> 0.1.1)
+   # 升级补丁版本（0.1.0 -> 0.1.1）
    bumpversion patch
    
-   # Or bump minor version (0.1.0 -> 0.2.0)
+   # 或升级次版本（0.1.0 -> 0.2.0）
    bumpversion minor
    
-   # Or bump major version (0.1.0 -> 1.0.0)
+   # 或升级主版本（0.1.0 -> 1.0.0）
    bumpversion major
    ```
    
-   This automatically:
-   - Updates version numbers in all files (`tauri.conf.json`, `Cargo.toml`, all `package.json` files, `backend/main.py`)
-   - Creates a git commit with the version bump
-   - Creates a git tag (e.g., `v0.1.1`, `v0.2.0`)
+   这会自动：
+   - 更新所有文件中的版本号（`tauri.conf.json`、`Cargo.toml`、所有 `package.json` 文件、`backend/main.py`）
+   - 创建一个包含版本升级的 git 提交
+   - 创建一个 git 标签（例如，`v0.1.1`、`v0.2.0`）
 
-2. **Update CHANGELOG.md** with release notes
+2. **使用发布说明更新 CHANGELOG.md**
 
-3. **Push commits and tags:**
+3. **推送提交和标签：**
    ```bash
    git push
    git push --tags
    ```
 
-4. **GitHub Actions builds and releases** automatically when tags are pushed
+4. **推送标签时，GitHub Actions 自动构建和发布**
 
-## Troubleshooting
+## 故障排除
 
-See [docs/content/docs/overview/troubleshooting.mdx](docs/content/docs/overview/troubleshooting.mdx) for common issues and solutions.
+请参阅 [docs/content/docs/overview/troubleshooting.mdx](docs/content/docs/overview/troubleshooting.mdx) 了解常见问题和解决方案。
 
-**Quick fixes:**
+**快速修复：**
 
-- **Backend won't start:** Check Python version (3.11+), ensure venv is activated, install dependencies
-- **Tauri build fails:** Ensure Rust is installed, clean build with `cd tauri/src-tauri && cargo clean`
-- **OpenAPI client generation fails:** Ensure backend is running, check `curl http://localhost:17493/openapi.json`
+- **后端无法启动：** 检查 Python 版本（3.11+），确保 venv 已激活，安装依赖
+- **Tauri 构建失败：** 确保已安装 Rust，使用 `cd tauri/src-tauri && cargo clean` 清理构建
+- **OpenAPI 客户端生成失败：** 确保后端正在运行，检查 `curl http://localhost:17493/openapi.json`
 
-## Questions?
+## 有问题？
 
-- Open an issue for bugs or feature requests
-- Check existing issues and discussions
-- Review the codebase to understand patterns
-- See [docs/content/docs/overview/troubleshooting.mdx](docs/content/docs/overview/troubleshooting.mdx) for common issues
+- 为 bug 或功能请求打开 issue
+- 检查现有的 issues 和讨论
+- 审查代码库以理解模式
+- 查看 [docs/content/docs/overview/troubleshooting.mdx](docs/content/docs/overview/troubleshooting.mdx) 了解常见问题
 
-## Additional Resources
+## 其他资源
 
-- [README.md](README.md) - Project overview
-- [backend/README.md](backend/README.md) - API documentation
-- [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) - Living engineering roadmap: architecture, shipped vs in-flight work, prioritized open issues, candidate TTS engines under evaluation, architectural bottlenecks. Keep this updated when you ship significant features, close or backlog a model integration, or identify new bottlenecks.
-- [docs/AUTOUPDATER_QUICKSTART.md](docs/AUTOUPDATER_QUICKSTART.md) - Auto-updater setup
-- [SECURITY.md](SECURITY.md) - Security policy
-- [CHANGELOG.md](CHANGELOG.md) - Version history
+- [README.md](README.md) - 项目概览
+- [backend/README.md](backend/README.md) - API 文档
+- [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) - 实时工程路线图：架构、已发布与进行中的工作、优先处理的开放 issues、正在评估的候选 TTS 引擎、架构瓶颈。当您发布重要功能、关闭或搁置模型集成、或发现新的瓶颈时，请保持此文档更新。
+- [docs/AUTOUPDATER_QUICKSTART.md](docs/AUTOUPDATER_QUICKSTART.md) - 自动更新程序设置
+- [SECURITY.md](SECURITY.md) - 安全策略
+- [CHANGELOG.md](CHANGELOG.md) - 版本历史
 
-## License
+## 许可协议
 
-By contributing, you agree that your contributions will be licensed under the MIT License.
+通过贡献，您同意您的贡献将根据 MIT 许可证进行许可。
 
 ---
 
-Thank you for contributing to Voicebox! 🎉
+感谢您为 Voicebox 做出贡献！🎉

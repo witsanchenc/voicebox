@@ -1,38 +1,38 @@
 ---
-title: "Documentation README"
-description: "Voicebox documentation development guide"
+title: "文档说明"
+description: "Voicebox 文档开发指南"
 ---
 
-This directory contains the documentation for Voicebox, built with [Fumadocs](https://fumadocs.dev).
+本目录包含 Voicebox 的文档，基于 [Fumadocs](https://fumadocs.dev) 构建。
 
-## Development
+## 开发
 
-### Running Locally
+### 本地运行
 
-From the `docs/` directory:
+在 `docs/` 目录下执行：
 
 ```bash
 bun install
 bun run dev
 ```
 
-The docs will be available at `http://localhost:3000`.
+文档将在 `http://localhost:3000` 上可用。
 
-### Structure
+### 结构
 
-- `content/docs/overview/` — user-facing guides (installation, quick start, feature walkthroughs)
-- `content/docs/developer/` — architecture, backend internals, and contributor guides
-- `content/docs/api-reference/` — auto-generated from the backend's OpenAPI schema
-- `content/docs/index.mdx` — landing page
-- `public/` — static assets (images, screenshots, videos)
+- `content/docs/overview/` — 面向用户的指南（安装、快速入门、功能详解）
+- `content/docs/developer/` — 架构、后端内部机制及贡献者指南
+- `content/docs/api-reference/` — 从后端的 OpenAPI 模式自动生成
+- `content/docs/index.mdx` — 着陆页
+- `public/` — 静态资源（图片、截图、视频）
 
-### Writing Docs
+### 编写文档
 
-- Use `.mdx` files for all documentation pages
-- Navigation is generated from `content/docs/meta.json` files
-- Fumadocs components available: `Callout`, `Cards` / `Card`, `Tabs` / `Tab`, `Steps` / `Step`, `Accordion` / `AccordionGroup`, `Files` / `Folder` / `File`
-- API reference pages under `api-reference/` are regenerated from the backend's OpenAPI schema — don't edit them by hand
+- 所有文档页面均使用 `.mdx` 文件
+- 导航由 `content/docs/meta.json` 文件生成
+- 可用的 Fumadocs 组件：`Callout`、`Cards` / `Card`、`Tabs` / `Tab`、`Steps` / `Step`、`Accordion` / `AccordionGroup`、`Files` / `Folder` / `File`
+- `api-reference/` 下的 API 参考页面从后端的 OpenAPI 模式重新生成——请勿手动编辑
 
-## Deployment
+## 部署
 
-Docs are automatically deployed when changes land on `main`.
+当变更合并到 `main` 分支时，文档将自动部署。

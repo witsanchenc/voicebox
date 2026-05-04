@@ -1,41 +1,38 @@
 # fumadocs-ui-template
 
-This is a Next.js application generated with
-[Create Fumadocs](https://github.com/fuma-nama/fumadocs).
+这是一个使用 [Create Fumadocs](https://github.com/fuma-nama/fumadocs) 生成的 Next.js 应用程序。
 
-Run development server:
+启动开发服务器：
 
 ```bash
 bun run dev
 ```
 
-Open http://localhost:3000 with your browser to see the result.
+在浏览器中打开 http://localhost:3000 查看结果。
 
-## Explore
+## 探索
 
-In the project, you can see:
+在项目中，你可以看到：
 
-- `lib/source.ts`: Code for content source adapter, [`loader()`](https://fumadocs.dev/docs/headless/source-api) provides the interface to access your content.
-- `lib/layout.shared.tsx`: Shared options for layouts, optional but preferred to keep.
+- `lib/source.ts`：内容源适配器（Content Source Adapter）的代码，[`loader()`](https://fumadocs.dev/docs/headless/source-api) 提供了访问内容的接口。
+- `lib/layout.shared.tsx`：布局的共享选项，可选但建议保留。
 
-| Route                     | Description                                            |
-| ------------------------- | ------------------------------------------------------ |
-| `app/(home)`              | The route group for your landing page and other pages. |
-| `app/docs`                | The documentation layout and pages.                    |
-| `app/api/search/route.ts` | The Route Handler for search.                          |
+| 路由                      | 描述                         |
+| ------------------------- | ---------------------------- |
+| `app/(home)`              | 着陆页及其他页面的路由组。   |
+| `app/docs`                | 文档布局和页面。             |
+| `app/api/search/route.ts` | 搜索功能的路由处理器（Route Handler）。 |
 
 ### Fumadocs MDX
 
-A `source.config.ts` config file has been included, you can customise different options like frontmatter schema.
+已包含一个 `source.config.ts` 配置文件，你可以自定义不同的选项，例如 frontmatter 模式（Frontmatter Schema）。
 
-Read the [Introduction](https://fumadocs.dev/docs/mdx) for further details.
+阅读[简介](https://fumadocs.dev/docs/mdx)以获取更多详细信息。
 
-## Learn More
+## 了解更多
 
-To learn more about Next.js and Fumadocs, take a look at the following
-resources:
+要了解更多关于 Next.js 和 Fumadocs 的信息，请查看以下资源：
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js
-  features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-- [Fumadocs](https://fumadocs.dev) - learn about Fumadocs
+- [Next.js 文档](https://nextjs.org/docs) - 了解 Next.js 的功能和 API。
+- [学习 Next.js](https://nextjs.org/learn) - 交互式 Next.js 教程。
+- [Fumadocs](https://fumadocs.dev) - 了解 Fumadocs。

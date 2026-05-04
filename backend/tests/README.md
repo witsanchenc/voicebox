@@ -1,58 +1,58 @@
-# Backend Tests
+# 后端测试（Backend Tests）
 
-Manual test scripts for debugging and validating backend functionality.
+用于调试和验证后端功能的手动测试脚本。
 
-## Test Files
+## 测试文件
 
 ### `test_generation_progress.py`
-Tests TTS generation with SSE progress monitoring to identify UX issues where users see download progress even when the model is already cached.
+测试带有 SSE（Server-Sent Events，服务器推送事件）进度监控的 TTS（Text-to-Speech，文本转语音）生成，以识别用户即使在模型已缓存时仍看到下载进度的 UX（User Experience，用户体验）问题。
 
-**Usage:**
+**使用方法：**
 ```bash
 cd backend
 python tests/test_generation_progress.py
 ```
 
-**Prerequisites:**
-- Server must be running (`python main.py`)
-- At least one voice profile must exist
+**前置条件：**
+- 服务器必须正在运行（`python main.py`）
+- 至少存在一个语音配置文件（voice profile）
 
 ### `test_real_download.py`
-Tests real model download with SSE progress monitoring.
+测试带有 SSE 进度监控的实际模型下载。
 
-**Usage:**
+**使用方法：**
 ```bash
 cd backend
-# Delete cache first to force fresh download
+# 先删除缓存以强制重新下载
 rm -rf ~/.cache/huggingface/hub/models--openai--whisper-base
 python tests/test_real_download.py
 ```
 
-**Prerequisites:**
-- Server must be running (`python main.py`)
+**前置条件：**
+- 服务器必须正在运行（`python main.py`）
 
 ### `test_progress.py`
-Unit tests for ProgressManager and HFProgressTracker functionality.
+针对 ProgressManager 和 HFProgressTracker 功能的单元测试。
 
-**Usage:**
+**使用方法：**
 ```bash
 cd backend
 python tests/test_progress.py
 ```
 
 ### `test_check_progress_state.py`
-Debugging script to inspect the internal state of ProgressManager and TaskManager.
+用于检查 ProgressManager 和 TaskManager 内部状态的调试脚本。
 
-**Usage:**
+**使用方法：**
 ```bash
 cd backend
 python tests/test_check_progress_state.py
 ```
 
-## Notes
+## 说明
 
-These are manual test scripts, not automated unit tests. They're designed for:
-- Debugging progress tracking issues
-- Validating SSE event streams
-- Monitoring real-time download behavior
-- Inspecting internal state during development
+这些是手动测试脚本，而非自动化单元测试。它们旨在用于：
+- 调试进度跟踪问题
+- 验证 SSE 事件流
+- 监控实时下载行为
+- 在开发过程中检查内部状态
