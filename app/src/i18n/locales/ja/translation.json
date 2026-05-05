@@ -20,7 +20,8 @@
     "audio": "オーディオ",
     "models": "モデル",
     "settings": "設定",
-    "updateBadge": "更新"
+    "updateBadge": "更新",
+    "videoTranslate": "翻訳"
   },
   "captures": {
     "title": "キャプチャ",
@@ -760,8 +761,13 @@
       }
     },
     "general": {
-      "docs": { "title": "ドキュメントを読む" },
-      "discord": { "title": "Discord に参加", "subtitle": "ヘルプやボイスの共有" },
+      "docs": {
+        "title": "ドキュメントを読む"
+      },
+      "discord": {
+        "title": "Discord に参加",
+        "subtitle": "ヘルプやボイスの共有"
+      },
       "serverUrl": {
         "title": "サーバー URL",
         "description": "Voicebox バックエンドサーバーのアドレス。",
@@ -1237,5 +1243,27 @@
       "migrationFailedGeneric": "モデルの移行に失敗しました",
       "migrationConnectionLost": "移行中に接続が切断されました"
     }
+  },
+  "videoTranslate": {
+    "title": "ビデオ翻訳",
+    "upload": "ビデオをアップロード",
+    "uploadHint": "ビデオファイルをドロップまたはクリックして選択",
+    "sourceLanguage": "元言語",
+    "targetLanguage": "対象言語",
+    "ttsEngine": "TTS",
+    "transcript": "トランスクリプト",
+    "translation": "翻訳",
+    "original": "元の音声",
+    "translated": "翻訳された音声",
+    "transcribe": "文字起こし",
+    "translate": "翻訳",
+    "generate": "TTS生成",
+    "processing": "処理中...",
+    "downloadVideo": "ダウンロード",
+    "readyToTranscribe": "ビデオの準備ができました。「文字起こし」をクリックして開始。",
+    "empty": "ビデオをアップロードして開始",
+    "noSegments": "セグメントがありません",
+    "editHint": "(クリックして編集)",
+    "addTranslation": "翻訳を追加..."
   }
 }

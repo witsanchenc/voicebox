@@ -521,3 +521,50 @@ export interface MCPClientBindingUpsert {
 export interface MCPClientBindingListResponse {
   items: MCPClientBinding[];
 }
+
+/* ─── Video Translate V2 ──────────────────────────────────────────────── */
+
+export interface VideoTranslateUploadResponse {
+  work_id: string;
+  duration: number;
+  filename: string;
+}
+
+export interface TranscriptSegment {
+  start: number;
+  end: number;
+  text: string;
+}
+
+export interface TranslationSegment {
+  start: number;
+  end: number;
+  original: string;
+  translated: string;
+}
+
+export interface VideoTranslateSegmentsResponse {
+  segments: TranscriptSegment[];
+}
+
+export interface VideoTranslateTranslationsResponse {
+  translations: TranslationSegment[];
+}
+
+export interface VideoTranslateResult {
+  output_video: string;
+  transcript: string;
+  translation: string;
+  original_duration: number;
+  translated_duration: number;
+}
+
+export type VideoTranslateStep =
+  | 'idle'
+  | 'uploaded'
+  | 'transcribing'
+  | 'transcribed'
+  | 'translating'
+  | 'translated'
+  | 'generating'
+  | 'complete';

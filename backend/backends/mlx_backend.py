@@ -330,6 +330,9 @@ class MLXSTTBackend:
         """
         Transcribe audio to text.
 
+        Uses chunked transcription for audio longer than 30 seconds
+        to work around Whisper's segment limit (issue #609).
+
         Args:
             audio_path: Path to audio file
             language: Optional language hint
@@ -340,20 +343,14 @@ class MLXSTTBackend:
         """
         await self.load_model_async(model_size)
 
-        def _transcribe_sync():
-            """Run synchronous transcription in thread pool."""
-            # MLX Whisper transcription using generate method
-            # The generate method accepts audio path directly
+        def _transcribe_single(path: str) -> str:
+            """Transcribe a single audio file (no chunking)."""
             decode_options = {}
             if language:
                 decode_options["language"] = language
 
-            # Inference runs with the process's default HF_HUB_OFFLINE
-            # state — see the comment in MLXTTSBackend.generate for the
-            # regression this revert fixes (issue #462).
-            result = self.model.generate(str(audio_path), **decode_options)
+            result = self.model.generate(str(path), **decode_options)
 
-            # Extract text from result
             if isinstance(result, str):
                 return result.strip()
             elif isinstance(result, dict):
@@ -363,5 +360,11 @@ class MLXSTTBackend:
             else:
                 return str(result).strip()
 
-        # Run blocking transcription in thread pool
-        return await asyncio.to_thread(_transcribe_sync)
+        # Use chunked transcription for long audio
+        from ..utils.chunked_stt import chunked_transcribe
+        import asyncio
+
+        async def _transcribe_chunk(path: str) -> str:
+            return await asyncio.to_thread(_transcribe_single, path)
+
+        return await chunked_transcribe(audio_path, _transcribe_chunk, language)

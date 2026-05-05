@@ -20,7 +20,8 @@
     "audio": "音频",
     "models": "模型",
     "settings": "设置",
-    "updateBadge": "更新"
+    "updateBadge": "更新",
+    "videoTranslate": "视频翻译"
   },
   "captures": {
     "title": "捕获",
@@ -760,8 +761,13 @@
       }
     },
     "general": {
-      "docs": { "title": "阅读文档" },
-      "discord": { "title": "加入 Discord", "subtitle": "获取帮助 & 分享声音" },
+      "docs": {
+        "title": "阅读文档"
+      },
+      "discord": {
+        "title": "加入 Discord",
+        "subtitle": "获取帮助 & 分享声音"
+      },
       "serverUrl": {
         "title": "服务器 URL",
         "description": "Voicebox 后端服务器的地址。",
@@ -1237,5 +1243,27 @@
       "migrationFailedGeneric": "迁移模型失败",
       "migrationConnectionLost": "迁移期间丢失连接"
     }
+  },
+  "videoTranslate": {
+    "title": "视频翻译",
+    "upload": "上传视频",
+    "uploadHint": "拖放视频文件或点击浏览",
+    "sourceLanguage": "源语言",
+    "targetLanguage": "目标语言",
+    "ttsEngine": "语音合成",
+    "transcript": "原文",
+    "translation": "译文",
+    "original": "原始音频",
+    "translated": "翻译音频",
+    "transcribe": "转录",
+    "translate": "翻译",
+    "generate": "生成语音",
+    "processing": "处理中...",
+    "downloadVideo": "下载",
+    "readyToTranscribe": "视频已就绪，点击「转录」开始。",
+    "empty": "上传视频以开始",
+    "noSegments": "暂无片段",
+    "editHint": "(点击编辑)",
+    "addTranslation": "添加翻译..."
   }
 }

@@ -8,6 +8,7 @@ import {
 import { AppFrame } from '@/components/AppFrame/AppFrame';
 import { CapturesTab } from '@/components/CapturesTab/CapturesTab';
 import { EffectsTab } from '@/components/EffectsTab/EffectsTab';
+import { VideoTranslateTab } from '@/components/VideoTranslateTab/VideoTranslateTab';
 import { MainEditor } from '@/components/MainEditor/MainEditor';
 import { ModelsTab } from '@/components/ModelsTab/ModelsTab';
 import { AboutPage } from '@/components/ServerTab/AboutPage';
@@ -127,6 +128,13 @@ const effectsRoute = createRoute({
   component: EffectsTab,
 });
 
+// Video Translate route
+const videoTranslateRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/video-translate',
+  component: VideoTranslateTab,
+});
+
 // Models route
 const modelsRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -206,6 +214,7 @@ const routeTree = rootRoute.addChildren([
   capturesRoute,
   voicesRoute,
   effectsRoute,
+  videoTranslateRoute,
   modelsRoute,
   settingsRoute.addChildren([
     settingsGeneralRoute,

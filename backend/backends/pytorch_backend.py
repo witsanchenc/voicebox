@@ -323,6 +323,9 @@ class PyTorchSTTBackend:
         """
         Transcribe audio to text.
 
+        Uses chunked transcription for audio longer than 30 seconds
+        to work around Whisper's segment limit (issue #609).
+
         Args:
             audio_path: Path to audio file
             language: Optional language hint
@@ -333,16 +336,10 @@ class PyTorchSTTBackend:
         """
         await self.load_model_async(model_size)
 
-        def _transcribe_sync():
-            """Run synchronous transcription in thread pool."""
-            # Load audio
-            audio, _sr = load_audio(audio_path, sample_rate=16000)
+        def _transcribe_single(path: str) -> str:
+            """Transcribe a single audio file (no chunking)."""
+            audio, _sr = load_audio(path, sample_rate=16000)
 
-            # Inference runs with the process's default HF_HUB_OFFLINE
-            # state — forcing offline here (issue #462) broke online users
-            # whose `get_decoder_prompt_ids` / tokenizer calls issue
-            # legitimate metadata lookups.
-            # Process audio
             inputs = self.processor(
                 audio,
                 sampling_rate=16000,
@@ -350,8 +347,6 @@ class PyTorchSTTBackend:
             )
             inputs = inputs.to(self.device)
 
-            # Generate transcription
-            # If language is provided, force it; otherwise let Whisper auto-detect
             generate_kwargs = {}
             if language:
                 forced_decoder_ids = self.processor.get_decoder_prompt_ids(
@@ -366,7 +361,6 @@ class PyTorchSTTBackend:
                     **generate_kwargs,
                 )
 
-            # Decode
             transcription = self.processor.batch_decode(
                 predicted_ids,
                 skip_special_tokens=True,
@@ -374,5 +368,11 @@ class PyTorchSTTBackend:
 
             return transcription.strip()
 
-        # Run blocking transcription in thread pool
-        return await asyncio.to_thread(_transcribe_sync)
+        # Use chunked transcription for long audio
+        from ..utils.chunked_stt import chunked_transcribe
+        import asyncio
+
+        async def _transcribe_chunk(path: str) -> str:
+            return await asyncio.to_thread(_transcribe_single, path)
+
+        return await chunked_transcribe(audio_path, _transcribe_chunk, language)

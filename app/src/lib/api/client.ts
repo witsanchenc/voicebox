@@ -50,6 +50,9 @@ import type {
   MCPClientBinding,
   MCPClientBindingListResponse,
   MCPClientBindingUpsert,
+  VideoTranslateUploadResponse,
+  VideoTranslateSegmentsResponse,
+  VideoTranslateTranslationsResponse,
 } from './types';
 
 function formatErrorDetail(detail: unknown, fallback: string): string {
@@ -919,6 +922,93 @@ class ApiClient {
     }
 
     return response.blob();
+  }
+
+  // ── Video Translate V2 ──────────────────────────────────────────────
+
+  async uploadVideoForTranslation(
+    file: File,
+  ): Promise<VideoTranslateUploadResponse> {
+    const formData = new FormData();
+    formData.append('file', file);
+    const url = `${this.getBaseUrl()}/v2/video-translate/upload`;
+    const response = await fetch(url, { method: 'POST', body: formData });
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({ detail: response.statusText }));
+      throw new Error(formatErrorDetail(error.detail, `HTTP error! status: ${response.status}`));
+    }
+    return response.json();
+  }
+
+  async getVideoTranslateSegments(
+    workId: string,
+    sourceLanguage: string = 'en',
+  ): Promise<VideoTranslateSegmentsResponse> {
+    const params = new URLSearchParams({ source_language: sourceLanguage });
+    return this.request<VideoTranslateSegmentsResponse>(
+      `/v2/video-translate/${workId}/segments?${params}`,
+    );
+  }
+
+  async translateVideoSegments(
+    workId: string,
+    sourceLanguage: string = 'en',
+    targetLanguage: string = 'zh',
+  ): Promise<VideoTranslateTranslationsResponse> {
+    const params = new URLSearchParams({
+      source_language: sourceLanguage,
+      target_language: targetLanguage,
+    });
+    return this.request<VideoTranslateTranslationsResponse>(
+      `/v2/video-translate/${workId}/translate?${params}`,
+    );
+  }
+
+  async updateVideoTranslation(
+    workId: string,
+    index: number,
+    text: string,
+  ): Promise<VideoTranslateTranslationsResponse> {
+    return this.request<VideoTranslateTranslationsResponse>(
+      `/v2/video-translate/${workId}/translation`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify({ index, text }),
+      },
+    );
+  }
+
+  getVideoTranslateGenerateUrl(
+    workId: string,
+    targetLanguage: string = 'zh',
+    ttsEngine: string = 'kokoro',
+  ): string {
+    const params = new URLSearchParams({
+      target_language: targetLanguage,
+      tts_engine: ttsEngine,
+    });
+    return `${this.getBaseUrl()}/v2/video-translate/${workId}/generate?${params}`;
+  }
+
+  getVideoTranslatePreviewUrl(
+    workId: string,
+    type: 'original' | 'translated' = 'original',
+  ): string {
+    return `${this.getBaseUrl()}/v2/video-translate/${workId}/preview?type=${type}`;
+  }
+
+  getVideoTranslateDownloadUrl(workId: string): string {
+    return `${this.getBaseUrl()}/v2/video-translate/${workId}/download`;
+  }
+
+  async getVideoTranslateStatus(workId: string): Promise<any> {
+    return this.request<any>(`/v2/video-translate/${workId}/status`);
+  }
+
+  async deleteVideoTranslateWork(workId: string): Promise<void> {
+    await this.request<void>(`/v2/video-translate/${workId}`, {
+      method: 'DELETE',
+    });
   }
 }
 

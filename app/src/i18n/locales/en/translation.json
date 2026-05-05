@@ -20,7 +20,8 @@
     "audio": "Audio",
     "models": "Models",
     "settings": "Settings",
-    "updateBadge": "Update"
+    "updateBadge": "Update",
+    "videoTranslate": "Translate"
   },
   "captures": {
     "title": "Captures",
@@ -760,8 +761,13 @@
       }
     },
     "general": {
-      "docs": { "title": "Read the Docs" },
-      "discord": { "title": "Join the Discord", "subtitle": "Get help & share voices" },
+      "docs": {
+        "title": "Read the Docs"
+      },
+      "discord": {
+        "title": "Join the Discord",
+        "subtitle": "Get help & share voices"
+      },
       "serverUrl": {
         "title": "Server URL",
         "description": "The address of your voicebox backend server.",
@@ -1237,5 +1243,27 @@
       "migrationFailedGeneric": "Failed to migrate models",
       "migrationConnectionLost": "Lost connection during migration"
     }
+  },
+  "videoTranslate": {
+    "title": "Video Translate",
+    "upload": "Upload Video",
+    "uploadHint": "Drop a video file or click to browse",
+    "sourceLanguage": "Source",
+    "targetLanguage": "Target",
+    "ttsEngine": "TTS",
+    "transcript": "Transcript",
+    "translation": "Translation",
+    "original": "Original Audio",
+    "translated": "Translated Audio",
+    "transcribe": "Transcribe",
+    "translate": "Translate",
+    "generate": "Generate TTS",
+    "processing": "Processing...",
+    "downloadVideo": "Download",
+    "readyToTranscribe": "Video ready. Click \"Transcribe\" to start.",
+    "empty": "Upload a video to get started",
+    "noSegments": "No segments to display",
+    "editHint": "(click to edit)",
+    "addTranslation": "Add translation..."
   }
 }
